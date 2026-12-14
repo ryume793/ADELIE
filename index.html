@@ -61,9 +61,24 @@ label.lab{font-weight:800;text-align:center;display:block;margin:12px 0 6px}
 .cell.star::after{content:"★";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#f5b301;font-size:var(--star,20px)}
 .piece{position:absolute;transform:translate(-50%,-50%);text-align:center;transition:left .45s ease,top .45s ease;z-index:5;pointer-events:none}
 .piece .body{width:var(--piece,40px);height:var(--piece,40px);margin:0 auto;border-radius:50%;background:#fff;border:3px solid #999;
- display:flex;align-items:center;justify-content:center;font-size:calc(var(--piece,40px)*.62);box-shadow:0 3px 7px rgba(0,40,70,.4);position:relative}
-.piece.water .body{background:#bfe9fb;transform:rotate(38deg)}
-.piece.water.dirback .body{transform:rotate(-38deg) scaleX(-1)}
+ display:flex;align-items:center;justify-content:center;font-size:calc(var(--piece,40px)*.62);box-shadow:0 3px 7px rgba(0,40,70,.4);position:relative;
+ transition:width .35s ease,height .35s ease,border-radius .35s ease,background .35s ease}
+.piece .pengIcon{display:block;line-height:1;transition:transform .45s ease}
+/* 氷上では立つ（よちよち） */
+.piece.surface .body{border-radius:48% 48% 44% 44%/56% 56% 40% 40%;animation:waddle 1.9s ease-in-out infinite}
+.piece.surface .pengIcon{transform:rotate(0deg)}
+@keyframes waddle{0%,100%{transform:rotate(-3.5deg) translateY(0)}50%{transform:rotate(3.5deg) translateY(-1.5px)}}
+/* 泳ぐときはうつ伏せ（頭を進行方向へ、水面を横長に） */
+.piece.water .body{width:calc(var(--piece,40px)*1.5);height:calc(var(--piece,40px)*.74);border-radius:999px;
+ background:linear-gradient(180deg,#e3f6ff,#9fdcf5);animation:swimBob 1.15s ease-in-out infinite}
+.piece.water .pengIcon{transform:rotate(82deg)}
+.piece.water.dirback .pengIcon{transform:rotate(-82deg)}
+.piece.water::before{content:"〰️";position:absolute;top:38%;left:-1.15em;font-size:calc(var(--piece,40px)*.5);
+ opacity:.75;z-index:-1;pointer-events:none}
+.piece.water.dirback::before{left:auto;right:-1.15em}
+.piece.water .carry{right:-4px;top:-11px}
+@keyframes swimBob{0%,100%{transform:translateY(1.5px) rotate(-2deg)}50%{transform:translateY(-2px) rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){.piece .body{animation:none}}
 .piece .nm{font-size:9.5px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,30,50,.9);white-space:nowrap}
 .piece .carry{position:absolute;right:-9px;top:-9px;font-size:calc(var(--piece,40px)*.42)}
 .orca{position:absolute;transform:translate(-50%,-50%);font-size:var(--orca,34px);z-index:4;pointer-events:none;transition:left .5s ease,top .5s ease;
@@ -73,6 +88,19 @@ label.lab{font-weight:800;text-align:center;display:block;margin:12px 0 6px}
 #minimap{position:absolute;right:6px;top:8px;bottom:8px;width:16px;background:rgba(255,255,255,.35);border-radius:9px;z-index:8}
 #minimap .mdot{position:absolute;left:50%;width:11px;height:11px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #fff}
 #minimap .mgoal{position:absolute;left:50%;transform:translate(-50%,-50%);font-size:11px}
+.skyDecor,.seaDecor{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;
+ padding:0 16px;pointer-events:none;z-index:1;white-space:nowrap;overflow:hidden}
+.skyDecor{top:0;height:var(--skyH,30px);color:rgba(255,255,255,.95);font-weight:900;
+ letter-spacing:.4em;font-size:calc(var(--skyH,30px)*.52);text-shadow:0 2px 0 rgba(43,127,184,.8),0 3px 8px rgba(0,40,70,.45)}
+.seaDecor{bottom:0;height:var(--seaH,30px);color:rgba(220,248,255,.8);
+ font-size:calc(var(--seaH,30px)*.62);letter-spacing:.3em}
+#rotateGuide{display:none;position:fixed;inset:0;z-index:200;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+ background:linear-gradient(180deg,#5db6e8,#bfe9fb 55%,#0e7c9c);text-align:center;padding:24px;color:#08324d}
+#rotateGuide .phone{font-size:76px;display:block;animation:rotatePhone 2.2s ease-in-out infinite}
+#rotateGuide .ttl{font-size:30px;font-weight:900;color:#fff;text-shadow:0 3px 0 #2b7fb8}
+#rotateGuide .msg{font-size:17px;font-weight:700;line-height:1.7}
+@keyframes rotatePhone{0%,25%{transform:rotate(0deg)}60%,100%{transform:rotate(90deg)}}
+@media (orientation:portrait) and (max-width:1024px){#rotateGuide{display:flex}}
 @media (orientation:landscape){#minimap{display:none}}
 #boardWrap[data-view="fit"] #minimap{display:none}
 #viewBtn{position:absolute;left:8px;top:8px;z-index:9;border:none;background:rgba(255,255,255,.92);
@@ -111,22 +139,53 @@ table.rank td,table.rank th{padding:8px;border-bottom:1px solid #e2eef5;text-ali
 footer{text-align:center;color:#eaf7ff;font-size:12.5px;line-height:1.9;padding:14px}
 footer a{color:#fff}
 @media (orientation:landscape){
- #gameScreen{max-width:none;grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr);
-  grid-template-rows:auto auto auto minmax(0,1fr) auto;
-  grid-template-areas:"board top" "board players" "board hint" "board controls" "board log"}
- #boardWrap{margin:6px 4px 6px 8px}
- #players{flex-wrap:wrap;overflow-x:visible}
- .pchip{min-width:108px}
- #hintBar{margin:2px 8px 0 4px}
- #controls{overflow-y:auto;min-height:0;padding:4px 8px 4px 4px}
- #log{height:52px;margin:0 8px 6px 4px}
- .mcard{width:42px;height:54px;font-size:24px}
- #cards{flex-wrap:wrap}
+ /* 横画面固定：上=空（タイトル・情報）、中=盤面いっぱい、下=海（ヒント・ログ・操作） */
+ #gameScreen{max-width:none;grid-template-columns:minmax(230px,33%) minmax(0,67%);
+  grid-template-rows:auto minmax(0,1fr) auto auto;
+  grid-template-areas:"top players" "board board" "hint controls" "log controls"}
+ #topbar{padding:3px 6px 3px 12px;font-size:11.5px;min-width:0}
+ #topbar .ttl{font-size:16px;white-space:nowrap}
+ #turnInfo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #players{padding:2px 8px 2px 2px;overflow-x:visible}
+ .pchip{flex:1 1 0;min-width:0;font-size:10.5px;line-height:1.25;padding:2px 6px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .pchip b{font-size:11.5px}
+ #boardWrap{margin:2px 6px}
+ #hintBar{margin:4px 3px 2px 6px;font-size:11.5px;line-height:1.45;overflow-y:auto;max-height:82px}
+ #log{height:auto;min-height:32px;margin:0 3px 5px 6px;font-size:11px}
+ #controls{display:grid;grid-template-columns:auto minmax(0,1fr);
+  grid-template-areas:"dir cards" "chance chance" "action action";column-gap:8px;
+  padding:3px 8px 5px 6px;margin:2px 6px 5px 0;border-radius:14px;
+  background:linear-gradient(180deg,rgba(10,110,150,.28),rgba(4,58,94,.5))}
+ #dirRow{grid-area:dir;flex-wrap:wrap;align-content:center;justify-content:flex-start;
+  margin-bottom:0!important;max-width:232px}
+ #dirRow .btn{flex:1 1 44%;padding:5px 8px;font-size:13px;white-space:nowrap}
+ #chanceRow{grid-area:chance;max-height:56px;padding:2px}
+ #chanceRow:empty{display:none}
+ .chcard{width:104px}
+ #cards{grid-area:cards;align-items:center;flex-wrap:wrap}
+ .mcard{width:40px;height:50px;font-size:23px}
+ #controls>.row:last-child{grid-area:action;margin-top:4px!important;justify-content:flex-end}
+ #controls .btn.big{padding:9px 22px!important}
  #boardWrap[data-view="fit"] .piece .nm{display:none}
+ /* ホーム／入口も横画面で収まるように */
+ #gate{gap:8px;padding:10px}
+ #gate .peng{font-size:52px}
+ h1.logo{font-size:clamp(32px,7vh,54px)}
+ .wrap{max-width:1180px;padding:6px 14px}
+ .hero{height:34dvh;object-fit:cover;object-position:center 62%}
+ .panel{margin:8px 0;padding:10px 14px}
+ label.lab{margin:8px 0 4px}
 }
 </style>
 </head>
 <body>
+
+<div id="rotateGuide" aria-hidden="true">
+  <span class="phone">📱</span>
+  <div class="ttl">横向きにしてね 🐧</div>
+  <div class="msg">ADELIEは横画面専用です。<br>スマホを横に回してください。</div>
+</div>
 
 <div id="gate">
   <div class="peng">🐧</div>
@@ -166,9 +225,9 @@ footer a{color:#fff}
   </div>
   <div class="panel hint" style="text-align:left">
     <b>📱 画面の向きについて</b><br>
-    縦画面でも横画面でも、岸から小石の山まで盤面全体が一度に見えます（横画面は盤面が左、操作が右）。<br>
+    ADELIEは横画面専用です。上が空、下が海で、岸から小石の山まで盤面全体が一度に見えます。<br>
     盤面左上の「🔍 拡大」を押すと、あなたのペンギンを追いかける大きな表示にも切り替えられます。<br>
-    どちらでも遊べるので、好きな向きでどうぞ。途中で回しても大丈夫です。
+    縦向きのときは、横向き案内が出ます。
   </div>
   <footer>
     つくった人：ryuichi umeda<br>
@@ -885,6 +944,7 @@ function logLines(lines){const el=$("log");
   for(const l of lines){const d=document.createElement("div");d.textContent=l;el.appendChild(d)}
   el.scrollTop=el.scrollHeight}
 function startGame(){
+  lockLandscape();
   G=newGame({players:cfg.players,level:cfg.level,stones:cfg.stones,chance:cfg.chance,chunkMode:cfg.chunkMode});
   $("home").classList.add("hidden");$("gameScreen").classList.remove("hidden");
   $("log").innerHTML="";busy=false;placeSel=[];chunkMoved=new Set();
@@ -1029,10 +1089,12 @@ function effView(){return uiPhase==="place"?"zoom":viewMode} /* 配置はタッ�
 function boardGeom(){
   const wrap=$("boardWrap"),W=wrap.clientWidth,H=wrap.clientHeight,fit=effView()==="fit";
   if(landscape()){
-    if(fit){const cw=(W-8)/(MAXPOS+1),ch=(H-8)/LANES;
-      return{land:true,fit,cw,ch,W:W,H:H}}
-    const cw=46,ch=Math.max(44,(H-16)/LANES);
-    return{land:true,fit,cw,ch,W:cw*(MAXPOS+1)+8,H:ch*LANES+8};
+    /* 盤面の上=空、下=海の帯を確保し、その間で盤面を最大化 */
+    const pad=Math.max(20,Math.min(36,H*.13));
+    if(fit){const cw=(W-8)/(MAXPOS+1),ch=(H-pad*2-4)/LANES;
+      return{land:true,fit,cw,ch,W:W,H:H,topPad:pad,botPad:pad}}
+    const cw=46,ch=Math.max(40,(H-pad*2-8)/LANES);
+    return{land:true,fit,cw,ch,W:cw*(MAXPOS+1)+8,H:H,topPad:pad,botPad:pad};
   }
   if(fit){const cw=(W-8)/LANES,ch=(H-8)/(MAXPOS+1);
     return{land:false,fit,cw,ch,W:W,H:H}}
@@ -1040,11 +1102,11 @@ function boardGeom(){
   return{land:false,fit,cw,ch,W:cw*LANES+8,H:ch*(MAXPOS+1)+8};
 }
 function xy(g,pos,lane){
-  if(g.land)return{x:4+(pos+0.5)*g.cw,y:4+(lane+0.5)*g.ch};
+  if(g.land)return{x:4+(pos+0.5)*g.cw,y:(g.topPad||0)+2+(lane+0.5)*g.ch};
   return{x:4+(lane+0.5)*g.cw,y:4+(MAXPOS-pos+0.5)*g.ch};
 }
 function bandRect(g,p0,p1){
-  if(g.land)return{left:4+p0*g.cw,top:4,width:(p1-p0+1)*g.cw,height:g.ch*LANES};
+  if(g.land)return{left:4+p0*g.cw,top:(g.topPad||0)+2,width:(p1-p0+1)*g.cw,height:g.ch*LANES};
   return{left:4,top:4+(MAXPOS-p1)*g.ch,width:g.cw*LANES,height:(p1-p0+1)*g.ch};
 }
 function drawBoard(follow){
@@ -1058,6 +1120,14 @@ function drawBoard(follow){
   board.style.setProperty("--chunk",Math.max(14,piece*.8)+"px");
   board.style.setProperty("--blab",Math.max(9,Math.min(13,cellMin*.6))+"px");
   board.style.setProperty("--star",Math.max(11,Math.min(20,cellMin*.9))+"px");
+  if(g.land){
+    board.style.setProperty("--skyH",g.topPad+"px");
+    board.style.setProperty("--seaH",g.botPad+"px");
+    const sky=document.createElement("div");sky.className="skyDecor";
+    sky.innerHTML="<span>🏔️</span><span>ADELIE</span><span>🏔️</span>";board.appendChild(sky);
+    const sea=document.createElement("div");sea.className="seaDecor";
+    sea.innerHTML="<span>〰️🫧</span><span>🦈</span><span>🫧〰️</span>";board.appendChild(sea);
+  }
   const bands=[{p:[0,0],cls:"shore",lab:"岸🏠"}]
     .concat(CRACKS.map(c=>({p:[c,c],cls:"crack",lab:"すき間💨"})))
     .concat(FLOES.map((f,i)=>({p:f,cls:i===3?"stone":"floe",lab:i===3?"小石の山":"流氷"+(i+1)})));
@@ -1089,7 +1159,7 @@ function drawBoard(follow){
     const pt=xy(g,p.pos,p.lane);const d=document.createElement("div");
     d.className="piece "+p.mode+(p.dir<0?" dirback":"");
     d.style.left=pt.x+"px";d.style.top=pt.y+"px";d.style.zIndex=i===0?7:5;
-    d.innerHTML='<div class="body" style="border-color:'+p.color+'">🐧'+
+    d.innerHTML='<div class="body" style="border-color:'+p.color+'"><span class="pengIcon">🐧</span>'+
       (p.carrying?'<span class="carry">🪨</span>':"")+'</div><div class="nm">'+p.name+'</div>';
     board.appendChild(d)});
   const mm=$("minimap");mm.innerHTML='<div class="mgoal" style="top:4%">★</div><div class="mgoal" style="top:96%">🏠</div>';
@@ -1208,9 +1278,13 @@ function drawHint(){
   $("hintBar").textContent=h;
 }
 window.addEventListener("resize",()=>{if(G&&!$("gameScreen").classList.contains("hidden"))render()});
+window.addEventListener("orientationchange",()=>setTimeout(()=>{
+  if(G&&!$("gameScreen").classList.contains("hidden"))render()},120));
 $("viewBtn").onclick=()=>{viewMode=viewMode==="fit"?"zoom":"fit";SE.card();render()};
 /* ---- 入口 ---- */
-$("gateBtn").onclick=()=>{audio();SE.bell();$("gate").classList.add("hidden");
+function lockLandscape(){try{const o=screen.orientation;
+  if(o&&o.lock)o.lock("landscape").catch(()=>{})}catch(e){}}
+$("gateBtn").onclick=()=>{lockLandscape();audio();SE.bell();$("gate").classList.add("hidden");
   $("home").classList.remove("hidden");
   if(!store.get("adelie_seen_story",false)){store.set("adelie_seen_story",true);
     showPages(STORY,()=>showPages(TUTORIAL,()=>startBGM("home")))}
