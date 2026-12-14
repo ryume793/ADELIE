@@ -33,17 +33,19 @@ label.lab{font-weight:800;text-align:center;display:block;margin:12px 0 6px}
 #gate .peng{font-size:84px;animation:bob 1.6s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
 /* ===== game layout ===== */
-#gameScreen{display:flex;flex-direction:column;height:100dvh;max-width:1200px;margin:0 auto}
-#topbar{display:flex;align-items:center;gap:8px;padding:6px 10px;color:#fff;font-weight:800}
-#topbar .ttl{font-size:20px;letter-spacing:.06em;text-shadow:0 2px 4px rgba(0,40,70,.5)}
-#topbar button{margin-left:auto;border:none;background:rgba(255,255,255,.9);border-radius:999px;padding:7px 13px;font-weight:800}
+#gameScreen{display:grid;height:100dvh;max-width:1200px;margin:0 auto;
+ grid-template-rows:auto auto minmax(0,1fr) auto auto auto;
+ grid-template-areas:"top" "players" "board" "hint" "controls" "log"}
+#topbar{grid-area:top;display:flex;align-items:center;gap:8px;padding:3px 10px;color:#fff;font-weight:800;font-size:13px}
+#topbar .ttl{font-size:17px;letter-spacing:.06em;text-shadow:0 2px 4px rgba(0,40,70,.5)}
+#topbar button{margin-left:auto;border:none;background:rgba(255,255,255,.9);border-radius:999px;padding:4px 11px;font-weight:800}
 #topbar button+button{margin-left:0}
-#players{display:flex;gap:6px;padding:2px 8px;overflow-x:auto}
-.pchip{flex:1 0 auto;min-width:104px;background:rgba(255,255,255,.92);border-radius:12px;padding:5px 8px;font-size:12.5px;line-height:1.45;border:3px solid transparent}
+#players{grid-area:players;display:flex;gap:5px;padding:1px 8px;overflow-x:auto}
+.pchip{flex:1 0 auto;min-width:96px;background:rgba(255,255,255,.92);border-radius:10px;padding:2px 7px;font-size:11.5px;line-height:1.3;border:3px solid transparent}
 .pchip.me{border-color:var(--accent)}
 .pchip.out{opacity:.5}
-.pchip b{font-size:13.5px}
-#boardWrap{flex:1;position:relative;margin:6px 8px;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,40,70,.35);
+.pchip b{font-size:12.5px}
+#boardWrap{grid-area:board;min-height:0;position:relative;margin:4px 8px;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,40,70,.35);
  background:linear-gradient(180deg,#8fd4f5,#cdeffb 18%,#35a8c9 45%,#0b6d94 100%)}
 #boardScroll{position:absolute;inset:0;overflow:auto;scrollbar-width:none}
 #boardScroll::-webkit-scrollbar{display:none}
@@ -54,38 +56,42 @@ label.lab{font-weight:800;text-align:center;display:block;margin:12px 0 6px}
 .band.crack{background:linear-gradient(180deg,#7fd8e8,#1593b8)}
 .band.stone{background:linear-gradient(180deg,#f4fbff,#cfe9f7 60%,#8fb8cc)}
 .band .blab{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;color:rgba(8,60,90,.55);
- font-size:13px;letter-spacing:.1em;pointer-events:none;text-align:center}
+ font-size:var(--blab,13px);letter-spacing:.1em;pointer-events:none;text-align:center}
 .cell{position:absolute;border:1px solid rgba(255,255,255,.5);border-radius:4px}
-.cell.star::after{content:"★";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#f5b301;font-size:20px}
+.cell.star::after{content:"★";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#f5b301;font-size:var(--star,20px)}
 .piece{position:absolute;transform:translate(-50%,-50%);text-align:center;transition:left .45s ease,top .45s ease;z-index:5;pointer-events:none}
-.piece .body{width:40px;height:40px;margin:0 auto;border-radius:50%;background:#fff;border:3px solid #999;
- display:flex;align-items:center;justify-content:center;font-size:25px;box-shadow:0 3px 7px rgba(0,40,70,.4);position:relative}
+.piece .body{width:var(--piece,40px);height:var(--piece,40px);margin:0 auto;border-radius:50%;background:#fff;border:3px solid #999;
+ display:flex;align-items:center;justify-content:center;font-size:calc(var(--piece,40px)*.62);box-shadow:0 3px 7px rgba(0,40,70,.4);position:relative}
 .piece.water .body{background:#bfe9fb;transform:rotate(38deg)}
 .piece.water.dirback .body{transform:rotate(-38deg) scaleX(-1)}
-.piece .nm{font-size:10.5px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,30,50,.9);white-space:nowrap}
-.piece .carry{position:absolute;right:-9px;top:-9px;font-size:16px}
-.orca{position:absolute;transform:translate(-50%,-50%);font-size:34px;z-index:4;pointer-events:none;transition:left .5s ease,top .5s ease;
+.piece .nm{font-size:9.5px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,30,50,.9);white-space:nowrap}
+.piece .carry{position:absolute;right:-9px;top:-9px;font-size:calc(var(--piece,40px)*.42)}
+.orca{position:absolute;transform:translate(-50%,-50%);font-size:var(--orca,34px);z-index:4;pointer-events:none;transition:left .5s ease,top .5s ease;
  filter:drop-shadow(0 3px 4px rgba(0,30,50,.5))}
-.orca .obody{font-size:22px;opacity:.75}
-.chunk{position:absolute;transform:translate(-50%,-50%);font-size:27px;z-index:3;pointer-events:none;transition:left .5s,top .5s}
+.orca .obody{font-size:calc(var(--orca,34px)*.62);opacity:.75}
+.chunk{position:absolute;transform:translate(-50%,-50%);font-size:var(--chunk,27px);z-index:3;pointer-events:none;transition:left .5s,top .5s}
 #minimap{position:absolute;right:6px;top:8px;bottom:8px;width:16px;background:rgba(255,255,255,.35);border-radius:9px;z-index:8}
 #minimap .mdot{position:absolute;left:50%;width:11px;height:11px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #fff}
 #minimap .mgoal{position:absolute;left:50%;transform:translate(-50%,-50%);font-size:11px}
 @media (orientation:landscape){#minimap{display:none}}
-#hintBar{margin:0 8px;background:rgba(6,58,94,.88);color:#eaf7ff;border-radius:12px;padding:7px 12px;font-size:13.5px;line-height:1.5;min-height:38px}
-#controls{padding:8px}
+#boardWrap[data-view="fit"] #minimap{display:none}
+#viewBtn{position:absolute;left:8px;top:8px;z-index:9;border:none;background:rgba(255,255,255,.92);
+ border-radius:999px;padding:6px 12px;font-weight:900;font-size:13px;color:var(--ink);
+ box-shadow:0 2px 8px rgba(0,40,70,.35)}
+#hintBar{grid-area:hint;margin:0 8px;background:rgba(6,58,94,.88);color:#eaf7ff;border-radius:10px;padding:4px 10px;font-size:12.5px;line-height:1.4;min-height:28px}
+#controls{grid-area:controls;padding:4px 8px}
 #cards{display:flex;gap:7px;justify-content:center}
-.mcard{width:54px;height:72px;border-radius:10px;border:3px solid #d7e6ef;background:#fff;font-size:32px;font-weight:900;
+.mcard{width:48px;height:60px;border-radius:10px;border:3px solid #d7e6ef;background:#fff;font-size:28px;font-weight:900;
  box-shadow:0 4px 0 #b9d2e2;position:relative}
 .mcard small{position:absolute;left:5px;top:2px;font-size:11px}
 .mcard.sel{border-color:var(--accent);transform:translateY(-8px);background:#fff4e8}
 .mcard.used{opacity:.28;box-shadow:none}
 .mcard:disabled{cursor:default}
 .c1{color:#d93a2b}.c2{color:#e67e22}.c3{color:#d9a400}.c4{color:#1e9e57}.c5{color:#1479c9}.c6{color:#7b3fc9}.c7{color:#111;background:linear-gradient(180deg,#fff8e1,#ffe9a8)}
-#log{margin:0 8px 8px;background:rgba(255,255,255,.9);border-radius:12px;padding:7px 12px;font-size:13px;line-height:1.55;
- height:64px;overflow-y:auto}
+#log{grid-area:log;margin:0 8px 6px;background:rgba(255,255,255,.9);border-radius:10px;padding:4px 10px;font-size:12px;line-height:1.45;
+ height:38px;overflow-y:auto}
 #chanceRow{display:flex;gap:6px;overflow-x:auto;padding:4px 2px}
-.chcard{flex:0 0 auto;width:118px;background:linear-gradient(180deg,#fff8e1,#ffe9a8);border:2px solid #e8b93c;border-radius:12px;
+.chcard{flex:0 0 auto;width:112px;background:linear-gradient(180deg,#fff8e1,#ffe9a8);border:2px solid #e8b93c;border-radius:12px;
  padding:6px 8px;font-size:11.5px;line-height:1.4;text-align:left}
 .chcard b{font-size:13px;display:block}
 .chcard:disabled{opacity:.5}
@@ -105,9 +111,18 @@ table.rank td,table.rank th{padding:8px;border-bottom:1px solid #e2eef5;text-ali
 footer{text-align:center;color:#eaf7ff;font-size:12.5px;line-height:1.9;padding:14px}
 footer a{color:#fff}
 @media (orientation:landscape){
- #log{height:44px}
- .mcard{width:46px;height:58px;font-size:26px}
- #hintBar{min-height:32px}
+ #gameScreen{max-width:none;grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr);
+  grid-template-rows:auto auto auto minmax(0,1fr) auto;
+  grid-template-areas:"board top" "board players" "board hint" "board controls" "board log"}
+ #boardWrap{margin:6px 4px 6px 8px}
+ #players{flex-wrap:wrap;overflow-x:visible}
+ .pchip{min-width:108px}
+ #hintBar{margin:2px 8px 0 4px}
+ #controls{overflow-y:auto;min-height:0;padding:4px 8px 4px 4px}
+ #log{height:52px;margin:0 8px 6px 4px}
+ .mcard{width:42px;height:54px;font-size:24px}
+ #cards{flex-wrap:wrap}
+ #boardWrap[data-view="fit"] .piece .nm{display:none}
 }
 </style>
 </head>
@@ -151,8 +166,8 @@ footer a{color:#fff}
   </div>
   <div class="panel hint" style="text-align:left">
     <b>📱 画面の向きについて</b><br>
-    縦画面：盤面が縦向きになり、あなたのペンギンをカメラが追いかけます。右端の細いバーが全体マップです。<br>
-    横画面：岸から小石の山まで、盤面全体が一度に見えます。<br>
+    縦画面でも横画面でも、岸から小石の山まで盤面全体が一度に見えます（横画面は盤面が左、操作が右）。<br>
+    盤面左上の「🔍 拡大」を押すと、あなたのペンギンを追いかける大きな表示にも切り替えられます。<br>
     どちらでも遊べるので、好きな向きでどうぞ。途中で回しても大丈夫です。
   </div>
   <footer>
@@ -171,6 +186,7 @@ footer a{color:#fff}
   <div id="players"></div>
   <div id="boardWrap">
     <div id="boardScroll"><div id="board"></div></div>
+    <button id="viewBtn" type="button">🔍 拡大</button>
     <div id="minimap"></div>
   </div>
   <div id="hintBar"></div>
@@ -863,6 +879,7 @@ $("glossaryBtn").onclick=showGlossary;
 /* ---- ゲーム進行 ---- */
 let G=null,sel={card:null,card2:null,dir:1,crack:"jump",treasure:null,climb:false},busy=false;
 let uiPhase="play",placeSel=[],chunkSel=0,chunkMoved=new Set();
+let viewMode="fit"; /* fit=盤面全体 / zoom=拡大して追従 */
 const landscape=()=>window.innerWidth>window.innerHeight;
 function logLines(lines){const el=$("log");
   for(const l of lines){const d=document.createElement("div");d.textContent=l;el.appendChild(d)}
@@ -1008,14 +1025,19 @@ function render(follow){
     (p.fatigue?'　😮‍💨最大'+(6-p.fatigue):"")+'</div>').join("");
   drawBoard(follow);drawControls();drawHint();
 }
+function effView(){return uiPhase==="place"?"zoom":viewMode} /* 配置はタップしやすい拡大表示 */
 function boardGeom(){
-  const wrap=$("boardWrap"),W=wrap.clientWidth,H=wrap.clientHeight;
+  const wrap=$("boardWrap"),W=wrap.clientWidth,H=wrap.clientHeight,fit=effView()==="fit";
   if(landscape()){
-    const cw=Math.max(26,(W-16)/(MAXPOS+1)),ch=Math.max(34,(H-16)/LANES);
-    return{land:true,cw,ch,W:cw*(MAXPOS+1)+8,H:ch*LANES+8};
+    if(fit){const cw=(W-8)/(MAXPOS+1),ch=(H-8)/LANES;
+      return{land:true,fit,cw,ch,W:W,H:H}}
+    const cw=46,ch=Math.max(44,(H-16)/LANES);
+    return{land:true,fit,cw,ch,W:cw*(MAXPOS+1)+8,H:ch*LANES+8};
   }
+  if(fit){const cw=(W-8)/LANES,ch=(H-8)/(MAXPOS+1);
+    return{land:false,fit,cw,ch,W:W,H:H}}
   const cw=Math.max(44,(W-34)/LANES),ch=54;
-  return{land:false,cw,ch,W:cw*LANES+8,H:ch*(MAXPOS+1)+8};
+  return{land:false,fit,cw,ch,W:cw*LANES+8,H:ch*(MAXPOS+1)+8};
 }
 function xy(g,pos,lane){
   if(g.land)return{x:4+(pos+0.5)*g.cw,y:4+(lane+0.5)*g.ch};
@@ -1028,6 +1050,14 @@ function bandRect(g,p0,p1){
 function drawBoard(follow){
   const g=boardGeom(),board=$("board");
   board.style.width=g.W+"px";board.style.height=g.H+"px";board.innerHTML="";
+  $("boardWrap").dataset.view=g.fit?"fit":"zoom";
+  $("viewBtn").textContent=g.fit?"🔍 拡大":"🗺 全体";
+  const cellMin=Math.min(g.cw,g.ch),piece=Math.max(17,Math.min(40,cellMin*1.3));
+  board.style.setProperty("--piece",piece+"px");
+  board.style.setProperty("--orca",Math.max(16,piece*.95)+"px");
+  board.style.setProperty("--chunk",Math.max(14,piece*.8)+"px");
+  board.style.setProperty("--blab",Math.max(9,Math.min(13,cellMin*.6))+"px");
+  board.style.setProperty("--star",Math.max(11,Math.min(20,cellMin*.9))+"px");
   const bands=[{p:[0,0],cls:"shore",lab:"岸🏠"}]
     .concat(CRACKS.map(c=>({p:[c,c],cls:"crack",lab:"すき間💨"})))
     .concat(FLOES.map((f,i)=>({p:f,cls:i===3?"stone":"floe",lab:i===3?"小石の山":"流氷"+(i+1)})));
@@ -1067,12 +1097,14 @@ function drawBoard(follow){
     d.className="mdot";d.style.background=p.color;
     d.style.top=(96-(p.pos/MAXPOS)*92)+"%";mm.appendChild(d)});
   const sc=$("boardScroll"),me=G.players[0],pt=xy(g,me.pos,me.lane);
-  if(uiPhase==="place"){
+  if(g.fit)sc.scrollTo({left:0,top:0});
+  else if(uiPhase==="place"){
     const cpt=xy(g,12,2);
-    if(!g.land)sc.scrollTo({top:Math.max(0,cpt.y-sc.clientHeight/2),behavior:"auto"});
+    sc.scrollTo({left:Math.max(0,cpt.x-sc.clientWidth/2),
+      top:Math.max(0,cpt.y-sc.clientHeight/2),behavior:"auto"});
   }
-  else if(!g.land)sc.scrollTo({top:Math.max(0,pt.y-sc.clientHeight/2),behavior:follow?"smooth":"auto"});
-  else sc.scrollTo({left:0,top:0});
+  else sc.scrollTo({left:Math.max(0,pt.x-sc.clientWidth/2),
+    top:Math.max(0,pt.y-sc.clientHeight/2),behavior:follow?"smooth":"auto"});
 }
 function drawControls(){
   const me=G.players[0],drift=me.mode==="water"&&!me.hand.length&&!sel.climb;
@@ -1176,6 +1208,7 @@ function drawHint(){
   $("hintBar").textContent=h;
 }
 window.addEventListener("resize",()=>{if(G&&!$("gameScreen").classList.contains("hidden"))render()});
+$("viewBtn").onclick=()=>{viewMode=viewMode==="fit"?"zoom":"fit";SE.card();render()};
 /* ---- 入口 ---- */
 $("gateBtn").onclick=()=>{audio();SE.bell();$("gate").classList.add("hidden");
   $("home").classList.remove("hidden");
