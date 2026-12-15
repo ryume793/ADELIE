@@ -106,28 +106,30 @@ label.lab{font-weight:800;text-align:center;display:block;margin:12px 0 6px}
 .nest .slot.full{border-style:solid;border-color:#d8dde0;background:radial-gradient(circle at 35% 30%,#cfd6da,#7d8a91 70%)}
 .cell.star::after{content:"★";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#f5b301;font-size:var(--star,20px)}
 .piece{position:absolute;transform:translate(-50%,-50%);text-align:center;transition:left .95s cubic-bezier(.45,.05,.35,1),top .95s cubic-bezier(.45,.05,.35,1);z-index:5;pointer-events:none}
-.piece .body{width:var(--piece,40px);height:calc(var(--piece,40px)*1.12);margin:0 auto;border-radius:50%;background:rgba(255,255,255,.55);border:3px solid #999;
- display:flex;align-items:center;justify-content:center;box-shadow:0 3px 7px rgba(0,40,70,.4);position:relative;
- transition:width .35s ease,height .35s ease,border-radius .35s ease,background .35s ease}
-.piece .pengIcon{display:block;width:88%;height:94%;transition:transform .45s ease}
-.piece .pengSvg{width:100%;height:100%;overflow:visible}
-.piece .flipper{transform-origin:50% 18%}
+/* 駒デザインv3：枠なし、体色そのもので見分ける。姿勢は奥=上/手前=下が基準で、
+   横画面では90°回して奥=右/手前=左に合わせる（landscape側で指定） */
+.piece .body{width:var(--piece,40px);height:calc(var(--piece,40px)*1.12);margin:0 auto;
+ background:none;border:none;box-shadow:none;position:relative;
+ transition:width .35s ease,height .35s ease}
+.piece .pengIcon{display:block;position:absolute;left:50%;top:50%;width:100%;height:100%;
+ transform:translate(-50%,-50%);transition:transform .45s ease;
+ filter:drop-shadow(0 3px 3px rgba(0,40,70,.35))}
+.piece .pengSvg{width:100%;height:100%;display:block;overflow:visible}
+.piece .flipper{transform-box:fill-box;transform-origin:50% 12%}
 .piece .flipperL{animation:flapL 1.9s ease-in-out infinite}
 .piece .flipperR{animation:flapR 1.9s ease-in-out infinite}
 @keyframes flapL{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-9deg)}}
 @keyframes flapR{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(9deg)}}
-/* 氷上では立つ（よちよち） */
-.piece.surface .body{border-radius:48% 48% 44% 44%/56% 56% 40% 40%;animation:waddle 1.9s ease-in-out infinite}
+/* 氷上では立つ（よちよち）。奥へは背中向き、手前へは顔向きのSVGに切り替わる */
+.piece.surface .body{animation:waddle 1.9s ease-in-out infinite}
 @keyframes waddle{0%,100%{transform:rotate(-3.5deg) translateY(0)}50%{transform:rotate(3.5deg) translateY(-1.5px)}}
 /* 歩く：速いよちよち＋上下 */
 .piece.act-walk .body{animation:walkBob .24s ease-in-out 4}
 .piece.act-walk .flipperL,.piece.act-walk .flipperR{animation-duration:.24s}
 @keyframes walkBob{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(7deg) translateY(-4px)}}
-/* 泳ぐときはうつ伏せ（頭を進行方向へ）＋波乗り */
-.piece.water .body{width:calc(var(--piece,40px)*1.5);height:calc(var(--piece,40px)*.78);border-radius:999px;
- background:linear-gradient(180deg,rgba(227,246,255,.95),rgba(159,220,245,.9));animation:swimBob 1.15s ease-in-out infinite}
-.piece.water .pengIcon{transform:rotate(82deg)}
-.piece.water.dirback .pengIcon{transform:rotate(-82deg)}
+/* 泳ぐときはうつ伏せ。奥へは足の裏、手前へは頭側（顔）＋背中は体色のSVG */
+.piece.water .body{width:calc(var(--piece,40px)*1.04);height:calc(var(--piece,40px)*1.34);
+ animation:swimBob 1.15s ease-in-out infinite}
 .piece.water .flipperL,.piece.water .flipperR{animation-duration:.55s}
 .piece.water::before{content:"〰️";position:absolute;top:38%;left:-1.15em;font-size:calc(var(--piece,40px)*.5);
  opacity:.75;z-index:-1;pointer-events:none}
@@ -160,7 +162,7 @@ label.lab{font-weight:800;text-align:center;display:block;margin:12px 0 6px}
 .orca{position:absolute;z-index:4;pointer-events:none;transition:left 1.05s cubic-bezier(.4,.05,.3,1),top 1.05s cubic-bezier(.4,.05,.3,1);animation:orcaSwim 1.05s ease-in-out infinite;
  filter:drop-shadow(0 4px 5px rgba(0,30,50,.45))}
 .orca svg{width:100%;height:100%;display:block;overflow:visible}
-.orca .tail{transform-origin:16% 50%;animation:tailWag 1.1s ease-in-out infinite}
+.orca .tail{transform-box:fill-box;transform-origin:94% 50%;animation:tailWag 1.1s ease-in-out infinite}
 @keyframes tailWag{0%,100%{transform:rotate(-11deg)}50%{transform:rotate(12deg)}}
 @keyframes orcaSwim{0%,100%{margin-top:2px}50%{margin-top:-3px}}
 .orca::before{content:"🫧〰️";position:absolute;left:-1.5em;top:58%;font-size:13px;opacity:.8;animation:wakeFade 1.05s ease-in-out infinite}
@@ -288,10 +290,9 @@ footer a{color:#fff}
  .sideGoal small{display:block;font-size:10.5px;font-weight:800;color:#37586b}
  #boardWrap{margin:0}
  .piece .nm{display:none}
- /* 泳ぐ向き：沖（上）へは頭が上、岸（下）へは頭が下。体も縦長に */
- .piece.water .body{width:calc(var(--piece,40px)*.8);height:calc(var(--piece,40px)*1.42)}
- .piece.water .pengIcon{transform:rotate(0deg)}
- .piece.water.dirback .pengIcon{transform:rotate(180deg)}
+ /* 縦画面：姿勢SVGの基準どおり奥=上（背中・足裏）、手前=下（顔・頭側）。回転なし */
+ .piece.water .body{width:calc(var(--piece,40px)*1.04);height:calc(var(--piece,40px)*1.34)}
+ .piece .pengIcon,.piece.water .pengIcon,.piece.water.dirback .pengIcon{transform:translate(-50%,-50%)}
  .piece.water::before{left:50%;top:auto;bottom:-1.05em;transform:translateX(-50%)}
  .piece.water.dirback::before{right:auto;bottom:auto;top:-1.05em}
  .piece.water .carry{right:-7px;top:-7px}
@@ -331,6 +332,15 @@ footer a{color:#fff}
 @media (orientation:landscape){
  .sideInfo{display:none!important}
  #alignBtn{display:none}
+ /* 横画面：姿勢SVGを90°回す。奥（上向きの背中・足裏）→右、手前（下向きの顔・頭側）→左 */
+ .piece .body{width:calc(var(--piece,40px)*1.12);height:var(--piece,40px)}
+ .piece .pengIcon{width:var(--piece,40px);height:calc(var(--piece,40px)*1.12);
+  transform:translate(-50%,-50%) rotate(90deg)}
+ /* 顔向き歩行だけは頭が上向きの正面図なので、反対に回して頭を左（手前）へ */
+ .piece.surface.dirback .pengIcon{transform:translate(-50%,-50%) rotate(-90deg)}
+ .piece.water .body{width:calc(var(--piece,40px)*1.34);height:calc(var(--piece,40px)*1.04)}
+ .piece.water .pengIcon{width:calc(var(--piece,40px)*1.04);height:calc(var(--piece,40px)*1.34);
+  transform:translate(-50%,-50%) rotate(90deg)}
  /* 横画面固定：上=空（タイトル・情報）、中=盤面いっぱい、下=海（ヒント・ログ・操作） */
  #gameScreen{max-width:none;grid-template-columns:minmax(270px,36%) minmax(0,64%);
   grid-template-rows:auto minmax(0,1fr) auto;
@@ -1405,27 +1415,110 @@ function bandRect(g,p0,p1){
   if(g.land)return{left:4+p0*g.cw,top:(g.topPad||0)+2,width:(p1-p0+1)*g.cw,height:g.ch*LANES};
   return{left:4,top:4+(MAXPOS-p1)*g.ch,width:g.cw*LANES,height:(p1-p0+1)*g.ch};
 }
-/* アデリーペンギン（黒い頭・白い目の輪・オレンジのくちばし） */
-const PENG_SVG='<svg class="pengSvg" viewBox="0 0 60 70" aria-hidden="true">'+
- '<ellipse cx="22" cy="67" rx="8" ry="3.2" fill="#f39c2c"/><ellipse cx="39" cy="67" rx="8" ry="3.2" fill="#f39c2c"/>'+
- '<path class="flipper flipperL" d="M13 30 Q2 42 7 56 Q15 50 16 38 Z" fill="#17242e"/>'+
- '<path class="flipper flipperR" d="M47 30 Q58 42 53 56 Q45 50 44 38 Z" fill="#17242e"/>'+
- '<ellipse cx="30" cy="42" rx="17" ry="24" fill="#1d2c38"/>'+
- '<ellipse cx="30" cy="47" rx="11.5" ry="18" fill="#ffffff"/>'+
- '<circle cx="30" cy="17" r="13.5" fill="#17242e"/>'+
- '<circle cx="24.5" cy="15" r="4.6" fill="#ffffff"/><circle cx="35.5" cy="15" r="4.6" fill="#ffffff"/>'+
- '<circle cx="24.5" cy="15.5" r="2.1" fill="#10181f"/><circle cx="35.5" cy="15.5" r="2.1" fill="#10181f"/>'+
- '<path d="M25.5 21 L34.5 21 L30 27 Z" fill="#f39c2c"/></svg>';
-/* シャチ（2マス分：右が頭。白い目の後ろの斑・白い腹・背びれ・尾びれ） */
-const ORCA_SVG='<svg viewBox="0 0 220 96" preserveAspectRatio="none" aria-hidden="true">'+
- '<path class="tail" d="M34 48 L6 24 Q14 48 6 72 Z" fill="#14232f"/>'+
- '<path d="M30 48 Q52 16 118 12 Q186 10 210 40 Q218 48 210 56 Q184 84 112 84 Q54 82 30 48 Z" fill="#172a38"/>'+
- '<path d="M52 66 Q104 88 168 76 Q204 66 210 52 Q196 74 150 80 Q92 84 52 66 Z" fill="#ffffff"/>'+
- '<path d="M104 14 Q112 -8 128 -12 Q126 6 122 15 Z" fill="#14232f"/>'+
- '<path d="M118 72 Q128 92 146 96 Q140 76 130 68 Z" fill="#14232f"/>'+
- '<ellipse cx="176" cy="34" rx="17" ry="8" fill="#ffffff" transform="rotate(-14 176 34)"/>'+
- '<circle cx="196" cy="46" r="3.4" fill="#ffffff"/><circle cx="196.8" cy="46" r="1.8" fill="#0b141c"/>'+
- '<path d="M188 62 Q200 66 211 56" stroke="#8fa9b8" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+/* 駒デザインv3（提案 piece-design-proposals-v3.png / 背びれ1・雄実物で確定）
+   ペンギンB修正版：枠なしで体そのものが黒・白・青・黄・赤。
+   姿勢は奥=上／手前=下が基準。横画面ではCSSで90°回し奥=右／手前=左に合わせる。
+   奥へ歩く=背中向き／奥へ泳ぐ=うつ伏せ後ろ姿で足の裏／
+   手前へ歩く=顔が見える／手前へ泳ぐ=頭側から顔・くちばし、背中は体色（白は喉元と目の輪だけ） */
+const PENG_PAL={
+ "#222222":{body:"#262c36",belly:"#ffffff",dark:"#161c25",ridge:"#3a4452"},
+ "#ffffff":{body:"#eef4f9",belly:"#ffffff",dark:"#b2c8dc",ridge:"#b9cfe2",edge:"#a9c2d6"},
+ "#2471c9":{body:"#2f6fd0",belly:"#fffaf0",dark:"#20549f",ridge:"#2760b5"},
+ "#f1b90c":{body:"#f2b705",belly:"#fffbe6",dark:"#c48f04",ridge:"#d29d06"},
+ "#e74c3c":{body:"#d93a2b",belly:"#fff4eb",dark:"#a82c20",ridge:"#bc3226"}};
+function pengSvg(color,mode,dir){
+  const pal=PENG_PAL[color]||PENG_PAL["#2471c9"],OR="#f58c1e",DK="#191f28";
+  const edge=pal.edge?' stroke="'+pal.edge+'" stroke-width="1.7"':"";
+  const flip=(x,y,ang,len,wid,side)=>'<g transform="translate('+x+' '+y+') rotate('+ang+')">'+
+    '<path class="flipper flipper'+side+'" d="M0 0 Q'+wid+' '+(len*.38)+' 0 '+len+
+    ' Q'+(-wid)+' '+(len*.38)+' 0 0 Z" fill="'+pal.dark+'"/></g>';
+  const foot=(cx,cy,rx,ry)=>'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="'+OR+'"/>'+
+    '<path d="M'+(cx-rx*.38)+' '+(cy-ry*.2)+' L'+(cx-rx*.38)+' '+(cy+ry*.75)+
+    ' M'+(cx+rx*.38)+' '+(cy-ry*.2)+' L'+(cx+rx*.38)+' '+(cy+ry*.75)+
+    '" stroke="#be5f0a" stroke-width="1.6" fill="none"/>';
+  const sole=(cx,cy)=>[-8,0,8].map(dx=>'<circle cx="'+(cx+dx)+'" cy="'+(cy-15)+'" r="4.4" fill="'+OR+'"/>').join("")+
+    '<ellipse cx="'+cx+'" cy="'+cy+'" rx="13" ry="17" fill="'+OR+'"/>'+
+    '<ellipse cx="'+cx+'" cy="'+(cy+1)+'" rx="8" ry="11" fill="#ffc46e"/>'+
+    '<path d="M'+(cx-8)+' '+(cy-9)+' L'+(cx-8)+' '+(cy-2)+' M'+cx+' '+(cy-10)+' L'+cx+' '+(cy-2)+
+    ' M'+(cx+8)+' '+(cy-9)+' L'+(cx+8)+' '+(cy-2)+'" stroke="#be5f0a" stroke-width="1.8" fill="none"/>';
+  const face=(cx,cy,r)=>{
+    const ex=r*.4,ey=cy-r*.16,er=r*.31;
+    return [-1,1].map(sg=>'<circle cx="'+(cx+sg*ex)+'" cy="'+ey+'" r="'+er+'" fill="#ffffff"'+
+      (pal.edge?' stroke="#b9cbda" stroke-width="1.2"':"")+'/>'+
+      '<circle cx="'+(cx+sg*ex)+'" cy="'+(ey+er*.12)+'" r="'+(er*.46)+'" fill="'+DK+'"/>'+
+      '<circle cx="'+(cx+sg*ex-er*.16)+'" cy="'+(ey-er*.2)+'" r="'+(er*.2)+'" fill="#ffffff"/>').join("")+
+      '<path d="M'+(cx-r*.3)+' '+(cy+r*.14)+' L'+(cx+r*.3)+' '+(cy+r*.14)+' L'+cx+' '+(cy+r*.52)+' Z" fill="'+OR+'"/>'+
+      [-1,1].map(sg=>'<ellipse cx="'+(cx+sg*r*.72)+'" cy="'+(cy+r*.24)+'" rx="'+(r*.24)+'" ry="'+(r*.15)+
+        '" fill="#ff9696" opacity=".55"/>').join("");
+  };
+  const shine=(cx,cy,rx,ry)=>'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+
+    '" fill="#ffffff" opacity=".28" transform="rotate(-18 '+cx+' '+cy+')"/>';
+  let pose,inner;
+  if(mode!=="water"&&dir>0){ /* 奥へ歩く：背中向き */
+    pose="back-walk";
+    inner=foot(35,103,11,6)+foot(65,101,11,6)+
+      flip(23,50,30,34,8.5,"L")+flip(77,50,-30,34,8.5,"R")+
+      '<ellipse cx="50" cy="62" rx="31" ry="37" fill="'+pal.body+'"'+edge+'/>'+
+      '<circle cx="50" cy="25" r="22" fill="'+pal.body+'"'+edge+'/>'+shine(42,16,7,10)+
+      '<path d="M29 60 Q50 88 71 60" stroke="#ffffff" stroke-width="4" fill="none" opacity=".25"/>'+
+      '<path d="M42 90 L58 90 L50 103 Z" fill="'+pal.dark+'"/>';
+    return '<svg class="pengSvg" data-pose="'+pose+'" viewBox="0 0 100 112" aria-hidden="true">'+inner+'</svg>';
+  }
+  if(mode!=="water"){ /* 手前へ歩く：顔が見える */
+    pose="front-walk";
+    inner=foot(35,103,11,6)+foot(65,103,11,6)+
+      flip(23,50,27,35,8.5,"L")+flip(77,50,-27,35,8.5,"R")+
+      '<ellipse cx="50" cy="62" rx="31" ry="37" fill="'+pal.body+'"'+edge+'/>'+
+      '<ellipse cx="50" cy="71" rx="19" ry="27" fill="'+pal.belly+'"/>'+
+      '<circle cx="50" cy="24" r="23" fill="'+pal.body+'"'+edge+'/>'+face(50,24,23);
+    return '<svg class="pengSvg" data-pose="'+pose+'" viewBox="0 0 100 112" aria-hidden="true">'+inner+'</svg>';
+  }
+  if(dir>0){ /* 奥へ泳ぐ：うつ伏せ後ろ姿、足の裏が手前 */
+    pose="back-swim";
+    inner='<path d="M16 112 Q55 128 94 112 M28 122 Q55 133 82 122" stroke="#8fd0f0" stroke-width="3" fill="none" opacity=".55"/>'+
+      flip(29,54,68,38,9,"L")+flip(81,54,-68,38,9,"R")+
+      '<ellipse cx="55" cy="63" rx="29" ry="41" fill="'+pal.body+'"'+edge+'/>'+
+      '<circle cx="55" cy="23" r="20" fill="'+pal.body+'"'+edge+'/>'+shine(47,14,6,9)+
+      '<path d="M34 58 Q55 86 76 58" stroke="#ffffff" stroke-width="4" fill="none" opacity=".28"/>'+
+      '<path d="M46 90 L64 90 L55 103 Z" fill="'+pal.dark+'"/>'+sole(38,110)+sole(72,110);
+    return '<svg class="pengSvg" data-pose="'+pose+'" viewBox="0 0 110 132" aria-hidden="true">'+inner+'</svg>';
+  }
+  /* 手前へ泳ぐ：頭側から顔・くちばし。背中（奥側の体）は全部体色、白は喉元と目の輪だけ */
+  pose="front-swim";
+  inner='<path d="M16 18 Q55 3 94 18 M28 9 Q55 -1 82 9" stroke="#8fd0f0" stroke-width="3" fill="none" opacity=".55"/>'+
+    foot(41,10,9,5.5)+foot(69,10,9,5.5)+
+    flip(31,62,76,40,9.5,"L")+flip(79,62,-76,40,9.5,"R")+
+    '<path d="M55 9 C78 9 84 34 82 58 C80 84 70 99 55 99 C40 99 30 84 28 58 C26 34 32 9 55 9 Z" fill="'+
+      pal.body+'"'+edge+'/>'+
+    '<path d="M33 30 Q55 13 77 30" stroke="#ffffff" stroke-width="4" fill="none" opacity=".3"/>'+
+    '<path d="M55 14 Q50 42 55 72" stroke="'+pal.ridge+'" stroke-width="3" fill="none" opacity=".75"/>'+
+    '<ellipse cx="55" cy="81" rx="13" ry="6" fill="'+pal.belly+'"/>'+
+    '<circle cx="55" cy="102" r="25" fill="'+pal.body+'"'+edge+'/>'+face(55,102,25);
+  return '<svg class="pengSvg" data-pose="'+pose+'" viewBox="0 0 110 132" aria-hidden="true">'+inner+'</svg>';
+}
+/* シャチ（2マス分：右が頭。背びれ1=雄・実物の高くまっすぐな三角、目は写真の斜め半月、
+   キバ上下・脇腹の白斑・灰色サドル・目の後ろ上の白斑、体の厚みはシャープに） */
+const ORCA_SVG=(()=>{
+  let teeth="";
+  [[184,101],[192,103],[200,104],[208,103],[216,100],[224,96]].forEach(t=>{
+    teeth+='<polygon points="'+(t[0]-3)+','+t[1]+' '+(t[0]+3)+','+t[1]+' '+t[0]+','+(t[1]+7)+'" fill="#ffffff"/>'});
+  [[188,111],[196,112],[204,111],[212,108],[220,103]].forEach(t=>{
+    teeth+='<polygon points="'+(t[0]-2.5)+','+t[1]+' '+(t[0]+2.5)+','+t[1]+' '+t[0]+','+(t[1]-6)+'" fill="#eef2f0"/>'});
+  return '<svg viewBox="0 0 240 150" preserveAspectRatio="none" aria-hidden="true">'+
+  '<g class="tail"><path d="M54 80 C40 60 26 47 12 41 C16 61 20 74 27 82 C20 90 16 104 12 123 C27 116 42 101 54 90 Z" fill="#18202a"/></g>'+
+  '<path d="M44 76 C70 54 120 46 168 50 C205 53 228 66 231 82 C233 96 218 108 190 114 C140 124 78 116 54 96 C44 88 40 82 44 76 Z" fill="#18202a"/>'+
+  '<path d="M231 88 C224 104 198 116 164 119 C146 120 132 118 124 112 C132 100 136 84 138 67 C147 86 159 98 177 102 C199 106 218 100 231 88 Z" fill="#fafcfd"/>'+
+  '<path d="M76 59 C90 50 104 48 113 52 C107 62 98 68 88 69 C79 69 74 65 76 59 Z" fill="#7d91a5" opacity=".55"/>'+
+  '<path d="M103 57 C111 36 118 17 124 5 C130 24 138 42 149 55 C134 50 116 50 103 57 Z" fill="#18202a"/>'+
+  '<path d="M58 72 C100 52 160 50 205 62" stroke="#ffffff" stroke-width="4" fill="none" opacity=".16"/>'+
+  '<g transform="translate(152 102) rotate(18)"><path d="M0 0 Q13 14 7 37 Q-9 22 -7 2 Z" fill="#141c26"/></g>'+
+  '<path d="M181 62 C194 51 212 51 221 60 C212 69 193 70 181 62 Z" fill="#fafcfd"/>'+
+  '<path d="M196 76 L221 84 C217 95 204 98 197 91 C193 86 193 80 196 76 Z" fill="#fcfcfa" stroke="#5a6470" stroke-width="1.4"/>'+
+  '<path d="M210 80 L221 84 C219 92 212 95 208 92 C205 88 206 82 210 80 Z" fill="#120e12"/>'+
+  '<path d="M176 100 C194 106 216 104 231 92 C228 104 214 112 196 112 C184 112 176 108 176 100 Z" fill="#6e232a"/>'+
+  teeth+
+  '<path d="M176 100 C196 107 218 103 231 91" stroke="#46545f" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+})();
 /* 氷の塊 */
 const CHUNK_SVG='<svg viewBox="0 0 80 64" aria-hidden="true">'+
  '<path d="M8 54 L18 26 L34 10 L54 16 L70 34 L74 54 Z" fill="#cfeefc" stroke="#7fc6e8" stroke-width="3"/>'+
@@ -1505,11 +1598,12 @@ function drawBoard(follow){
     const bodyOut=bodyPos<0||bodyPos>MAXPOS; /* 操りの笛で胴体が盤外のときは尾を切らさない */
     if(bodyOut&&g.land)mid.x=head.x-o.dir*g.cw*.24;
     if(bodyOut&&!g.land)mid.y=head.y+o.dir*g.ch*.24;
+    /* 背びれまで含めて読める高さに。長さは2マス分、体の厚みはシャープに保つ */
     if(g.land){d.style.width=(g.cw*(bodyOut?1.52:2.02))+"px";
-      d.style.height=Math.min(g.ch*1.45,g.cw*.95)+"px"}
-    else{ /* 縦：回転後の長さ=2マス分（縦）、太さ=1レーン分 */
+      d.style.height=Math.min(g.ch*1.3,g.cw*1.45)+"px"}
+    else{ /* 縦：回転後の長さ=2マス分（縦）、太さ=1レーン分以下 */
       d.style.width=(g.ch*(bodyOut?1.52:2.02))+"px";
-      d.style.height=Math.min(g.cw*.98,g.ch*1.7)+"px"}
+      d.style.height=Math.min(g.cw*.9,g.ch*1.35)+"px"}
     const flip=g.land?(o.dir>0?1:-1):1,rot=g.land?0:(o.dir>0?-90:90);
     d.style.transform="translate(-50%,-50%) scaleX("+flip+") rotate("+rot+"deg)";
     const pv=prevOrcas[i];
@@ -1532,8 +1626,8 @@ function drawBoard(follow){
     const d=document.createElement("div");
     d.className="piece "+p.mode+(p.dir<0?" dirback":"")+act;
     d.style.zIndex=i===0?7:5;
-    d.innerHTML='<div class="body" style="border-color:'+p.color+'">'+
-      '<span class="pengIcon">'+PENG_SVG+'</span>'+
+    d.innerHTML='<div class="body">'+
+      '<span class="pengIcon">'+pengSvg(p.color,p.mode,p.dir)+'</span>'+
       (p.carrying?'<span class="carry">🪨</span>':"")+
       '<span class="splash"></span></div><div class="nm">'+p.name+'</div>';
     if(pv&&(pv.pos!==p.pos||pv.lane!==p.lane)){
