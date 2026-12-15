@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ADELIE アデリーペンギンの石拾いレース</title>
 <meta name="description" content="流氷を渡って沖の小石を拾い、岸へ運ぶアデリーペンギンのレースゲーム。潮流・呼吸・シャチを読み切れ！">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e7c9c">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐧</text></svg>">
 <style>
 :root{--ink:#0b2a3d;--sea:#0e7c9c;--deep:#063a5e;--ice:#eaf7ff;--accent:#ff8a3d;--card:#fff;--sal:max(30px,env(safe-area-inset-left,0px));--sar:max(30px,env(safe-area-inset-right,0px));--sat:max(4px,env(safe-area-inset-top,0px));--sab:max(4px,env(safe-area-inset-bottom,0px))}
@@ -176,13 +178,6 @@ label.lab{font-weight:800;text-align:center;display:block;margin:12px 0 6px}
  letter-spacing:.4em;font-size:calc(var(--skyH,30px)*.52);text-shadow:0 2px 0 rgba(43,127,184,.8),0 3px 8px rgba(0,40,70,.45)}
 .seaDecor{bottom:0;height:var(--seaH,30px);color:rgba(220,248,255,.8);
  font-size:calc(var(--seaH,30px)*.62);letter-spacing:.3em}
-#rotateGuide{display:none;position:fixed;inset:0;z-index:200;flex-direction:column;align-items:center;justify-content:center;gap:16px;
- background:linear-gradient(180deg,#5db6e8,#bfe9fb 55%,#0e7c9c);text-align:center;padding:24px;color:#08324d}
-#rotateGuide .phone{font-size:76px;display:block;animation:rotatePhone 2.2s ease-in-out infinite}
-#rotateGuide .ttl{font-size:30px;font-weight:900;color:#fff;text-shadow:0 3px 0 #2b7fb8}
-#rotateGuide .msg{font-size:17px;font-weight:700;line-height:1.7}
-@keyframes rotatePhone{0%,25%{transform:rotate(0deg)}60%,100%{transform:rotate(90deg)}}
-@media (orientation:portrait) and (max-width:1024px){#rotateGuide{display:flex}}
 #hintBar{grid-area:hint;margin:0 8px;background:rgba(6,58,94,.88);color:#eaf7ff;border-radius:10px;padding:4px 10px;font-size:12.5px;line-height:1.4;min-height:28px}
 #controls{grid-area:controls;padding:4px 8px}
 #cards{display:flex;gap:7px;justify-content:center}
@@ -261,7 +256,81 @@ table.rank{width:100%;border-collapse:collapse;font-size:16px}
 table.rank td,table.rank th{padding:8px;border-bottom:1px solid #e2eef5;text-align:left}
 footer{text-align:center;color:#eaf7ff;font-size:12.5px;line-height:1.9;padding:14px}
 footer a{color:#fff}
+
+/* ===== 縦表示：盤面を回転（下=岸、上=小石の山）、配置は中央/左寄せ/右寄せ ===== */
+.sideInfo{display:none}
+@media (orientation:portrait){
+ #gameScreen{grid-template-rows:auto minmax(0,1fr) auto;column-gap:6px;
+  padding:var(--sat) max(6px,env(safe-area-inset-right,0px)) var(--sab) max(6px,env(safe-area-inset-left,0px));
+  grid-template-columns:74px minmax(0,1fr) 74px;
+  grid-template-areas:"top top top" "sideL board sideR" "controls controls controls"}
+ #gameScreen.align-left{grid-template-columns:minmax(0,1fr) 116px;
+  grid-template-areas:"top top" "board sideR" "controls controls"}
+ #gameScreen.align-right{grid-template-columns:116px minmax(0,1fr);
+  grid-template-areas:"top top" "sideL board" "controls controls"}
+ #gameScreen.align-left #sideL,#gameScreen.align-right #sideR{display:none}
+ #players{display:none} /* プレイヤー情報は両サイドへ */
+ #topbar{padding:2px 2px;font-size:11px;gap:4px;min-width:0}
+ #topbar .ttl{font-size:14px;white-space:nowrap}
+ #topbar button{padding:3px 7px;font-size:11px;white-space:nowrap}
+ #turnInfo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .sideInfo{display:flex;flex-direction:column;gap:6px;min-height:0;overflow-y:auto;
+  padding:2px 0;scrollbar-width:thin}
+ #sideL{grid-area:sideL}#sideR{grid-area:sideR}
+ .sideCard{background:rgba(255,255,255,.92);border-radius:12px;padding:7px 6px;
+  font-size:11px;line-height:1.45;box-shadow:0 4px 12px rgba(0,40,70,.22)}
+ .sideCard h4{margin:0 0 4px;font-size:11px;color:#37586b}
+ .sidePlayer{border:3px solid transparent;border-radius:10px;padding:4px 5px;margin:4px 0;
+  background:rgba(255,255,255,.75);font-size:11px;line-height:1.35;word-break:break-all}
+ .sidePlayer.me{border-color:var(--accent)}
+ .sidePlayer.out{opacity:.5}
+ .sideGoal{text-align:center;font-size:20px;line-height:1.5}
+ .sideGoal small{display:block;font-size:10.5px;font-weight:800;color:#37586b}
+ #boardWrap{margin:0}
+ .piece .nm{display:none}
+ /* 泳ぐ向き：沖（上）へは頭が上、岸（下）へは頭が下。体も縦長に */
+ .piece.water .body{width:calc(var(--piece,40px)*.8);height:calc(var(--piece,40px)*1.42)}
+ .piece.water .pengIcon{transform:rotate(0deg)}
+ .piece.water.dirback .pengIcon{transform:rotate(180deg)}
+ .piece.water::before{left:50%;top:auto;bottom:-1.05em;transform:translateX(-50%)}
+ .piece.water.dirback::before{right:auto;bottom:auto;top:-1.05em}
+ .piece.water .carry{right:-7px;top:-7px}
+ .orca::before{content:"🫧";left:-1em;top:32%}
+ #revealBar{gap:3px;max-width:98%}
+ .rvDice{font-size:16px;padding:2px 9px;border-width:2px}
+ .rvCard{min-width:29px;height:38px;font-size:20px;border-width:3px;border-radius:9px}
+ #cardUsePanel{max-width:96%;right:2%;font-size:11px;padding:7px 8px}
+ .cuRow{flex-wrap:wrap;white-space:normal;row-gap:2px}
+ .cuRow .cuName{width:auto;min-width:52px}
+ .cuCard{width:19px;height:23px;font-size:13px}
+ #treasureFx .tcardFx{width:min(270px,88%)}
+ #controls{padding:3px 2px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(10,110,150,.28),rgba(4,58,94,.5))}
+ #dirRow{margin-bottom:3px!important;gap:5px}
+ #dirRow .btn{padding:5px 9px;font-size:13px}
+ #cards{gap:5px}
+ .mcard{width:42px;height:54px;font-size:24px}
+ .chcard{width:150px;max-height:52px;overflow-y:auto;font-size:10.5px}
+ #controls>.row:last-child{margin-top:4px!important}
+ #controls .btn.big{padding:8px 26px!important}
+ .wrap{padding:max(8px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) calc(8px + var(--sab)) max(10px,env(safe-area-inset-left,0px))}
+ #gate{padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+}
+@media (orientation:portrait) and (max-height:700px){
+ .mcard{width:38px;height:46px;font-size:21px}
+ #dirRow .btn{padding:4px 7px;font-size:12px}
+ #controls .btn.big{padding:6px 22px!important}
+ .sideCard{padding:5px 4px;font-size:10.5px}
+ .sidePlayer{padding:3px 4px;margin:3px 0;font-size:10.5px;line-height:1.3}
+ .sideGoal{font-size:16px;line-height:1.35}
+}
+@media (orientation:portrait) and (max-width:340px){
+ .mcard{width:36px;height:47px;font-size:20px}
+ #cards{gap:3px}
+}
 @media (orientation:landscape){
+ .sideInfo{display:none!important}
+ #alignBtn{display:none}
  /* 横画面固定：上=空（タイトル・情報）、中=盤面いっぱい、下=海（ヒント・ログ・操作） */
  #gameScreen{max-width:none;grid-template-columns:minmax(270px,36%) minmax(0,64%);
   grid-template-rows:auto minmax(0,1fr) auto;
@@ -304,12 +373,6 @@ footer a{color:#fff}
 </head>
 <body>
 
-<div id="rotateGuide" aria-hidden="true">
-  <span class="phone">📱</span>
-  <div class="ttl">横向きにしてね 🐧</div>
-  <div class="msg">ADELIEは横画面専用です。<br>スマホを横に回してください。</div>
-</div>
-
 <div id="gate">
   <div class="peng">🐧</div>
   <h1 class="logo">ADELIE</h1>
@@ -341,6 +404,9 @@ footer a{color:#fff}
     <label class="lab">氷の塊の配置・動き</label>
     <div class="seg" id="segChunk"></div>
     <div class="hint" style="margin-top:6px">手動：シャチコロ係が交代で氷の塊を動かします。ランダム：故意の嫌がらせをしにくい設定です。</div>
+    <label class="lab">縦画面の盤面配置</label>
+    <div class="seg" id="segAlign"></div>
+    <div class="hint" style="margin-top:6px">中央：盤面の両サイドに情報。左寄せ／右寄せ：反対側に情報をまとめて表示します。選んだ配置は保存されます。</div>
     <label class="lab" style="display:none">財宝カード</label>
     <div class="hint" id="chanceHint" style="margin-top:6px"></div>
     <div class="row" style="margin-top:16px"><button class="btn big" id="startBtn">レース開始！</button></div>
@@ -348,9 +414,9 @@ footer a{color:#fff}
   </div>
   <div class="panel hint" style="text-align:left">
     <b>📱 画面の向きについて</b><br>
-    ADELIEは横画面専用です。上が空、下が海で、岸から小石の山まで盤面全体が一度に見えます。<br>
+    横画面でも縦画面でも遊べます。横画面は上が空・下が海、縦画面は下が岸・上が小石の山で、盤面全体が一度に見えます。<br>
     5つのレーンは常に全部見えています。財宝カードやお知らせは盤面の上に重ねて表示されます。<br>
-    縦向きのときは、横向き案内が出ます。
+    縦画面の盤面配置（中央／左寄せ／右寄せ）は上の設定、またはゲーム中の⇄ボタンで選べます。
   </div>
   <footer>
     つくった人：ryuichi umeda<br>
@@ -363,15 +429,17 @@ footer a{color:#fff}
 <div id="gameScreen" class="hidden">
   <div id="topbar">
     <span class="ttl">🐧 ADELIE</span><span id="turnInfo"></span>
-    <button id="gRulesBtn">📘</button><button id="gSoundBtn">🔊</button><button id="quitBtn">✕</button>
+    <button id="alignBtn" title="縦画面の盤面配置">⇄</button><button id="gRulesBtn">📘</button><button id="gSoundBtn">🔊</button><button id="quitBtn">✕</button>
   </div>
   <div id="players"></div>
+  <aside id="sideL" class="sideInfo" aria-label="情報"></aside>
   <div id="boardWrap">
     <div id="boardScroll"><div id="board"></div></div>
     <div id="revealBar"></div>
     <div id="cardUsePanel" class="hidden"></div>
     <div id="treasureFx" class="hidden"></div>
   </div>
+  <aside id="sideR" class="sideInfo" aria-label="情報"></aside>
   <div id="hintBar"></div>
   <div id="controls">
     <div class="row" id="dirRow" style="margin-bottom:6px"></div>
@@ -958,7 +1026,9 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)stopBGM();
   else if(bgmMode===null)startBGM(G&&!$("gameScreen").classList.contains("hidden")?"game":"home")});
 
 /* ---- 設定 ---- */
-const cfg={players:3,level:1,stones:3,chance:true,chunkMode:"manual"};
+const cfg={players:3,level:1,stones:3,chance:true,chunkMode:"manual",
+  align:["center","left","right"].includes(store.get("adelie_board_align","center"))?
+    store.get("adelie_board_align","center"):"center"};
 function seg(el,items,key,fmt,onChange){el.innerHTML="";
   items.forEach(v=>{const b=document.createElement("button");b.textContent=fmt(v);
     if(cfg[key]===v)b.className="on";
@@ -975,6 +1045,17 @@ seg($("segLevel"),[0,1,2],"level",v=>["かんたん","ふつう","つよい"][v]
 seg($("segStones"),[1,2,3],"stones",v=>v+"個");
 seg($("segChance"),[true,false],"chance",v=>v?"あり 💎":"なし");
 seg($("segChunk"),["manual","random"],"chunkMode",v=>v==="manual"?"手動 🧊":"ランダム 🎲");
+function applyAlign(renderGame){const gs=$("gameScreen");
+  gs.classList.remove("align-center","align-left","align-right");
+  gs.classList.add("align-"+cfg.align);
+  $("alignBtn").textContent=cfg.align==="center"?"⇄中央":cfg.align==="left"?"◀左寄せ":"右寄せ▶";
+  seg($("segAlign"),["center","left","right"],"align",
+    v=>v==="center"?"⇄ 中央":v==="left"?"◀ 左寄せ":"右寄せ ▶",
+    v=>{store.set("adelie_board_align",v);applyAlign(true)});
+  if(renderGame&&G&&!gs.classList.contains("hidden"))render()}
+applyAlign();
+$("alignBtn").onclick=()=>{cfg.align=cfg.align==="center"?"left":cfg.align==="left"?"right":"center";
+  store.set("adelie_board_align",cfg.align);SE.card();applyAlign(true)};
 updateChanceHint();
 function soundLabel(){$("soundBtn").textContent=soundOn?"🔊 音ON":"🔇 音OFF";
   $("gSoundBtn").textContent=soundOn?"🔊":"🔇"}
@@ -1095,8 +1176,7 @@ function waitTreasure(gen,cb){ /* アナウンスを見せてから次へ */
   setTimeout(()=>{if(G&&gen===gameGen)waitTreasure(gen,cb)},220)}
 function showNextTreasureFx(){
   const fx=$("treasureFx");
-  if(!$("modal").classList.contains("hidden")||
-     (window.innerHeight>window.innerWidth&&window.innerWidth<=1024)){
+  if(!$("modal").classList.contains("hidden")){
     treasureShowing=true;setTimeout(showNextTreasureFx,500);return}
   const item=treasureQueue.shift();
   if(!item){treasureShowing=false;fx.classList.add("hidden");fx.innerHTML="";return}
@@ -1133,7 +1213,6 @@ function drawCardUse(){
   $("cuClose").onclick=()=>{cardUseOpen=false;SE.card();drawCardUse()};
 }
 function startGame(){
-  lockLandscape();
   G=newGame({players:cfg.players,level:cfg.level,stones:cfg.stones,chance:cfg.chance,chunkMode:cfg.chunkMode});
   $("home").classList.add("hidden");$("gameScreen").classList.remove("hidden");
   $("log").innerHTML="";busy=false;gameGen++;reveal={dice:null,cards:null};placeSel=[];chunkMoved=new Set();
@@ -1287,7 +1366,25 @@ function render(follow){
     (p.finished?"🏆"+p.rank:p.retired?"🏳️":(p.mode==="water"?"🤿":"🧊"))+
     ' 🐧×'+Math.max(0,p.lives)+(G.opts.chance?' 💎×'+p.chance.length:"")+
     (p.fatigue?' 😮‍💨'+(6-p.fatigue):"")+'</div>').join("");
+  drawSideInfo();
   drawBoard(follow);drawControls();drawHint();drawCardUse();drawReveal();
+}
+/* 縦表示の両サイド情報（中央=左右に分け、寄せ=反対側にまとめる） */
+function drawSideInfo(){
+  const playersHtml='<div class="sideCard"><h4>🐧 みんな</h4>'+G.players.map((p,i)=>
+    '<div class="sidePlayer'+(i===0?" me":"")+(p.retired||p.finished?" out":"")+'">'+
+    '<b><span style="color:'+p.color+';text-shadow:0 0 3px #7d99aa">●</span> '+p.name+'</b><br>'+
+    (p.finished?"🏆"+p.rank+"位":p.retired?"🏳️":(p.mode==="water"?"🤿 水中":"🧊 氷上"))+
+    ' 🐧×'+Math.max(0,p.lives)+(G.opts.chance?'<br>💎×'+p.chance.length:"")+
+    (p.fatigue?'<br>😮‍💨 最大'+(6-p.fatigue):"")+'</div>').join("")+'</div>';
+  const me=G.players[0];
+  const goalHtml='<div class="sideCard"><div class="sideGoal">🪨<small>小石の山</small>⬆<small>'+
+    (G.turn+1)+'ターン目</small>🎲<small>係 '+G.players[G.roller].name+'</small>⬇<small>岸</small>🏠</div></div>'+
+    '<div class="sideCard"><h4>あなた</h4>'+(me.carrying?"🪨 運搬中<br>⬇ 岸へ":"⬆ 小石へ")+
+    '<br>🃏 残り'+me.hand.length+'枚</div>';
+  if(cfg.align==="center"){$("sideL").innerHTML=playersHtml;$("sideR").innerHTML=goalHtml}
+  else if(cfg.align==="left"){$("sideL").innerHTML="";$("sideR").innerHTML=goalHtml+playersHtml}
+  else{$("sideR").innerHTML="";$("sideL").innerHTML=goalHtml+playersHtml}
 }
 /* 5レーンは常に全部表示（拡大・スクロールなし）。表示や決定ボタンは盤面オーバーレイで */
 function boardGeom(){
@@ -1298,7 +1395,7 @@ function boardGeom(){
     return{land:true,cw,ch,W:W,H:H,topPad:pad,botPad:pad};
   }
   const cw=(W-8)/LANES,ch=(H-8)/(MAXPOS+1);
-  return{land:false,cw,ch,W:W,H:H};
+  return{land:false,cw,ch,W:W,H:H,topPad:4,botPad:4};
 }
 function xy(g,pos,lane){
   if(g.land)return{x:4+(pos+0.5)*g.cw,y:(g.topPad||0)+2+(lane+0.5)*g.ch};
@@ -1320,7 +1417,7 @@ const PENG_SVG='<svg class="pengSvg" viewBox="0 0 60 70" aria-hidden="true">'+
  '<circle cx="24.5" cy="15.5" r="2.1" fill="#10181f"/><circle cx="35.5" cy="15.5" r="2.1" fill="#10181f"/>'+
  '<path d="M25.5 21 L34.5 21 L30 27 Z" fill="#f39c2c"/></svg>';
 /* シャチ（2マス分：右が頭。白い目の後ろの斑・白い腹・背びれ・尾びれ） */
-const ORCA_SVG='<svg viewBox="0 0 220 96" aria-hidden="true">'+
+const ORCA_SVG='<svg viewBox="0 0 220 96" preserveAspectRatio="none" aria-hidden="true">'+
  '<path class="tail" d="M34 48 L6 24 Q14 48 6 72 Z" fill="#14232f"/>'+
  '<path d="M30 48 Q52 16 118 12 Q186 10 210 40 Q218 48 210 56 Q184 84 112 84 Q54 82 30 48 Z" fill="#172a38"/>'+
  '<path d="M52 66 Q104 88 168 76 Q204 66 210 52 Q196 74 150 80 Q92 84 52 66 Z" fill="#ffffff"/>'+
@@ -1337,7 +1434,7 @@ const CHUNK_SVG='<svg viewBox="0 0 80 64" aria-hidden="true">'+
 function drawBoard(follow){
   const g=boardGeom(),board=$("board");
   board.style.width=g.W+"px";board.style.height=g.H+"px";board.innerHTML="";
-  const cellMin=Math.min(g.cw,g.ch),piece=Math.max(17,Math.min(42,g.ch*.92));
+  const cellMin=Math.min(g.cw,g.ch),piece=g.land?Math.max(17,Math.min(42,g.ch*.92)):Math.max(18,Math.min(40,g.cw*.92,g.ch*1.35));
   board.style.setProperty("--piece",piece+"px");
   board.style.setProperty("--cw",g.cw+"px");board.style.setProperty("--ch",g.ch+"px");
   board.style.setProperty("--blab",Math.max(9,Math.min(13,cellMin*.6))+"px");
@@ -1368,11 +1465,15 @@ function drawBoard(follow){
       else if(placeSel.length<2)placeSel.push({pos,lane});
       SE.card();render()};
     board.appendChild(d)}
-  if(g.land)for(let lane=1;lane<LANES;lane++){const d=document.createElement("div");
-    d.className="laneLine";d.style.top=((g.topPad||0)+2+lane*g.ch)+"px";board.appendChild(d)}
+  for(let lane=1;lane<LANES;lane++){const d=document.createElement("div");
+    d.className="laneLine";
+    if(g.land)d.style.top=((g.topPad||0)+2+lane*g.ch)+"px";
+    else{d.style.cssText="left:"+(4+lane*g.cw)+"px;right:auto;top:4px;bottom:4px;"+
+      "border-top:none;border-left:1.5px dashed rgba(10,90,135,.28)"}
+    board.appendChild(d)}
   /* 岸の巣：運んだ小石はボード上で見える（目標の数だけ枠、運ぶと石が入る） */
   G.players.forEach(p=>{const pt=xy(g,0,p.lane);const d=document.createElement("div");
-    d.className="nest";d.style.left=pt.x+"px";d.style.top=(pt.y+g.ch*.34)+"px";
+    d.className="nest";d.style.left=pt.x+"px";d.style.top=(pt.y+(g.land?g.ch*.34:-g.ch*.42))+"px";
     let slots="";for(let k=0;k<G.opts.stones;k++)
       slots+='<span class="slot'+(k<p.stones?" full":"")+'"></span>';
     d.innerHTML='<div class="slots">'+slots+'</div>';board.appendChild(d)});
@@ -1400,10 +1501,15 @@ function drawBoard(follow){
     hd.style.width=(g.cw*.96)+"px";hd.style.height=(g.ch*.96)+"px";
     hd.style.left=head.x+"px";hd.style.top=head.y+"px";board.appendChild(hd);
     const mid=xy(g,o.pos-o.dir*.5,o.lane),d=document.createElement("div");
-    d.className="orca";d.innerHTML=ORCA_SVG;
+    d.className="orca"+(o.dir<0?" dirback":"");d.innerHTML=ORCA_SVG;
     const bodyOut=bodyPos<0||bodyPos>MAXPOS; /* 操りの笛で胴体が盤外のときは尾を切らさない */
     if(bodyOut&&g.land)mid.x=head.x-o.dir*g.cw*.24;
-    d.style.width=(g.cw*(bodyOut?1.52:2.02))+"px";d.style.height=Math.min(g.ch*1.45,g.cw*.95)+"px";
+    if(bodyOut&&!g.land)mid.y=head.y+o.dir*g.ch*.24;
+    if(g.land){d.style.width=(g.cw*(bodyOut?1.52:2.02))+"px";
+      d.style.height=Math.min(g.ch*1.45,g.cw*.95)+"px"}
+    else{ /* 縦：回転後の長さ=2マス分（縦）、太さ=1レーン分 */
+      d.style.width=(g.ch*(bodyOut?1.52:2.02))+"px";
+      d.style.height=Math.min(g.cw*.98,g.ch*1.7)+"px"}
     const flip=g.land?(o.dir>0?1:-1):1,rot=g.land?0:(o.dir>0?-90:90);
     d.style.transform="translate(-50%,-50%) scaleX("+flip+") rotate("+rot+"deg)";
     const pv=prevOrcas[i];
@@ -1530,9 +1636,7 @@ window.addEventListener("resize",()=>{if(G&&!$("gameScreen").classList.contains(
 window.addEventListener("orientationchange",()=>setTimeout(()=>{
   if(G&&!$("gameScreen").classList.contains("hidden"))render()},120));
 /* ---- 入口 ---- */
-function lockLandscape(){try{const o=screen.orientation;
-  if(o&&o.lock)o.lock("landscape").catch(()=>{})}catch(e){}}
-$("gateBtn").onclick=()=>{lockLandscape();audio();SE.bell();$("gate").classList.add("hidden");
+$("gateBtn").onclick=()=>{audio();SE.bell();$("gate").classList.add("hidden");
   $("home").classList.remove("hidden");
   if(!store.get("adelie_seen_story",false)){store.set("adelie_seen_story",true);
     showPages(STORY,()=>showPages(TUTORIAL,()=>startBGM("home")))}
