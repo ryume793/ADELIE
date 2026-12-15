@@ -60,7 +60,7 @@ body.gate-open{overflow:hidden}
  grid-template-rows:auto auto minmax(0,1fr) auto;
  grid-template-areas:"top" "players" "board" "controls"}
 #hintBar,#log{display:none!important} /* 言葉の説明は盤面の開示と動きで。ログが伸びて盤面を潰す事故も防ぐ */
-#topbar{grid-area:top;display:flex;align-items:center;gap:8px;padding:3px 10px;color:#fff;font-weight:800;font-size:13px}
+#topbar{grid-area:top;display:flex;align-items:center;gap:8px;padding:3px 10px;color:#08324d;font-weight:800;font-size:13px;background:rgba(255,255,255,.9);border-radius:0 0 14px 14px;box-shadow:0 3px 10px rgba(0,40,70,.18)}
 #topbar .ttl{font-size:17px;letter-spacing:.06em;text-shadow:0 2px 4px rgba(0,40,70,.5)}
 #topbar button{margin-left:auto;border:none;background:rgba(255,255,255,.9);border-radius:999px;padding:4px 11px;font-weight:800}
 #topbar button+button{margin-left:0}
@@ -108,13 +108,9 @@ body.gate-open{overflow:hidden}
  background-size:37px 29px,auto,auto;
  box-shadow:inset 5px 0 8px rgba(4,70,110,.4),inset -5px 0 8px rgba(4,70,110,.4)}
 .band.stone{background:
-  radial-gradient(circle at 30% 24%,#9aa7ad 0 6%,transparent 7%),
-  radial-gradient(circle at 66% 40%,#7e8b92 0 7%,transparent 8%),
-  radial-gradient(circle at 44% 68%,#aeb9be 0 6%,transparent 7%),
-  radial-gradient(circle at 80% 78%,#8b979d 0 6%,transparent 7%),
   radial-gradient(circle,rgba(255,255,255,.95) 1.2px,transparent 1.8px),
   linear-gradient(180deg,#ffffff,#e3f3fb 55%,#b5d9ec);
- background-size:auto,auto,auto,auto,47px 39px,auto;
+ background-size:47px 39px,auto;
  box-shadow:inset 0 7px 0 rgba(255,255,255,.9),inset 0 -9px 0 rgba(84,166,219,.45)}
 .band .blab{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;color:rgba(8,60,90,.55);
  font-size:var(--blab,13px);letter-spacing:.1em;pointer-events:none;text-align:center}
@@ -123,24 +119,25 @@ body.gate-open{overflow:hidden}
 .nest{position:absolute;transform:translate(-50%,-50%);z-index:8;pointer-events:none;text-align:center;line-height:1}
 .nest .slots{display:flex;gap:2px;justify-content:center}
 .nest .slot{width:9px;height:7px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.75);background:rgba(0,0,0,.18)}
-.nest .slot.full{border-style:solid;border-color:#d8dde0;background:radial-gradient(circle at 35% 30%,#cfd6da,#7d8a91 70%)}
-.cellMark{position:absolute;z-index:2;pointer-events:none;border:3px solid var(--mark,#333);border-radius:8px;
- box-sizing:border-box;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9),0 0 0 1.5px rgba(0,45,75,.35)}
-.cellMark.me{border-width:3.5px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.95),0 0 0 2px rgba(0,45,75,.45),0 0 10px var(--mark,#333)}
+.nest .slot.full{border-style:solid;border-color:#6f7d84;background:radial-gradient(circle at 32% 26%,#f4f7f8 0 18%,#b9c4ca 38%,#77868e 72%,#55636b);box-shadow:inset -1px -2px 2px rgba(0,0,0,.3),0 1px 2px rgba(0,40,70,.35)}
+.cellMark{position:absolute;z-index:2;pointer-events:none;border:1.6px solid var(--mark,#333);border-radius:8px;opacity:.68;
+ box-sizing:border-box;box-shadow:inset 0 0 0 1px rgba(255,255,255,.65)}
+.cellMark.me{border-width:2px;opacity:.92;box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),0 0 5px var(--mark,#333)}
 #crackChoice{position:absolute;z-index:27;transform:translate(-50%,-50%);display:flex;gap:6px;align-items:center;
  background:rgba(6,58,94,.94);border:3px solid #ffd35e;border-radius:999px;padding:5px 7px;box-shadow:0 8px 22px rgba(0,40,70,.5)}
 #crackChoice.hidden{display:none!important}
 #crackChoice .ccLab{color:#fff;font-weight:900;font-size:12px;white-space:nowrap;padding:0 2px}
 #crackChoice button{border:none;border-radius:999px;padding:8px 13px;font-size:16px;font-weight:900;cursor:pointer;background:#fff;color:#084a6e;white-space:nowrap}
 #crackChoice button.sel{background:#ffd35e;color:#5c3d00;box-shadow:inset 0 0 0 2px #e8b93c}
-#chanceGuide{grid-area:chanceGuide;font-size:12px;font-weight:800;color:#fff8e1;text-align:center;line-height:1.35;padding:1px 4px}
+#chanceGuide{grid-area:chanceGuide;font-size:12px;font-weight:800;color:#fff8e1;background:rgba(6,58,94,.94);border-radius:999px;text-align:center;line-height:1.35;padding:3px 10px;max-width:100%;overflow-wrap:anywhere}
 #chanceGuide:empty{display:none}
 .chcard .badge{display:inline-block;border-radius:999px;padding:1px 7px;font-size:10.5px;font-weight:900;margin:2px 0}
 .chcard .badge.ok{background:#1e9e57;color:#fff}
 .chcard .badge.wait{background:#8a9aa5;color:#fff}
 .chcard .badge.now{background:#e67e22;color:#fff}
 .chcard.sel .badge{background:#e56f1d;color:#fff}
-.cell.star::after{content:"★";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#f5b301;font-size:var(--star,20px)}
+.cell.star::after{content:"★";position:absolute;right:1px;top:0;color:#f5b301;font-size:calc(var(--star,20px)*.62);text-shadow:0 1px 2px rgba(90,55,0,.45);pointer-events:none}
+.cell .stoneArt{position:absolute;inset:4%;width:92%;height:92%;pointer-events:none}
 .piece{position:absolute;transform:translate(-50%,-50%);text-align:center;transition:left .95s cubic-bezier(.45,.05,.35,1),top .95s cubic-bezier(.45,.05,.35,1);z-index:5;pointer-events:none}
 /* 駒デザインv3：枠なし、体色そのもので見分ける。姿勢は奥=上/手前=下が基準で、
    横画面では90°回して奥=右/手前=左に合わせる（landscape側で指定） */
@@ -219,9 +216,8 @@ body.gate-open{overflow:hidden}
 #hintBar{grid-area:hint;margin:0 8px;background:rgba(6,58,94,.88);color:#eaf7ff;border-radius:10px;padding:4px 10px;font-size:12.5px;line-height:1.4;min-height:28px}
 #controls{grid-area:controls;padding:4px 8px}
 #cards{display:flex;gap:7px;justify-content:center}
-.mcard{width:48px;height:60px;border-radius:10px;border:3px solid #d7e6ef;background:#fff;font-size:28px;font-weight:900;
+.mcard{width:48px;height:60px;border-radius:10px;border:3px solid #d7e6ef;background:#fff;font-size:36px;font-weight:900;
  box-shadow:0 4px 0 #b9d2e2;position:relative}
-.mcard small{position:absolute;left:5px;top:2px;font-size:11px}
 .mcard.sel{border-color:var(--accent);transform:translateY(-8px);background:#fff4e8}
 .mcard.used{opacity:.28;box-shadow:none}
 .mcard:disabled{cursor:default}
@@ -282,6 +278,39 @@ body.gate-open{overflow:hidden}
 .rvCard{background:#fff;border:4px solid #999;border-radius:11px;min-width:38px;height:48px;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:900;box-shadow:0 6px 14px rgba(0,40,70,.4);animation:rvPop .45s cubic-bezier(.2,1.6,.4,1) 1}
 @keyframes rvPop{0%{transform:translateY(-16px) rotateY(90deg) scale(.6);opacity:0}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){#revealBar .rvDice,#revealBar .rvCard,.orca{animation:none}}
+/* 氷の塊：上下左右の移動先マスを出してタップで動かす */
+.chunkTarget{position:absolute;z-index:9;transform:translate(-50%,-50%);border:2.5px dashed #ff8a3d;border-radius:10px;
+ background:rgba(255,214,150,.55);color:#8a4a00;font-weight:900;display:flex;align-items:center;justify-content:center;
+ cursor:pointer;box-shadow:0 0 0 2px rgba(255,255,255,.75),0 4px 12px rgba(90,45,0,.3);animation:chunkTargetPulse 1s ease-in-out infinite}
+.chunkTarget:active{background:rgba(255,170,80,.85)}
+@keyframes chunkTargetPulse{0%,100%{opacity:.82}50%{opacity:1}}
+.chunk.selectable{pointer-events:auto;cursor:pointer}
+/* シャチコロ：クルクルクル！ピタッ！ */
+#diceFx{position:absolute;inset:0;z-index:29;display:flex;align-items:center;justify-content:center;pointer-events:none;
+ background:radial-gradient(ellipse at center,rgba(6,58,94,.34),transparent 64%)}
+#diceFx.hidden{display:none!important}
+#diceFx .diceBox{text-align:center}
+#diceFx .diceFace{display:inline-flex;align-items:center;justify-content:center;min-width:118px;padding:14px 22px;
+ background:linear-gradient(160deg,#ffffff,#dff3fd);border:4px solid #ffd35e;border-radius:22px;color:#08324d;
+ font-size:42px;font-weight:900;letter-spacing:.04em;box-shadow:0 16px 38px rgba(0,40,70,.45)}
+#diceFx.spinning .diceFace{animation:diceSpin .34s linear infinite}
+#diceFx.stopped .diceFace{animation:diceStop .42s cubic-bezier(.2,1.8,.35,1) 1;border-color:#ff8a3d}
+#diceFx .diceNote{margin-top:8px;color:#fff;font-weight:900;font-size:17px;text-shadow:0 2px 6px rgba(0,40,70,.75)}
+@keyframes diceSpin{0%{transform:perspective(500px) rotateX(0) rotate(-4deg) scale(.94)}50%{transform:perspective(500px) rotateX(180deg) rotate(4deg) scale(1.04)}100%{transform:perspective(500px) rotateX(360deg) rotate(-4deg) scale(.94)}}
+@keyframes diceStop{0%{transform:scale(1.28) rotate(-5deg)}55%{transform:scale(.94) rotate(2deg)}100%{transform:scale(1) rotate(0)}}
+@media (prefers-reduced-motion:reduce){#diceFx.spinning .diceFace,#diceFx.stopped .diceFace,.chunkTarget{animation:none}}
+/* 呼吸で体力回復 */
+.piece .breathFx{position:absolute;left:50%;top:-16px;transform:translateX(-50%);z-index:8;pointer-events:none;
+ font-size:calc(var(--piece,40px)*.52);font-weight:900;color:#0b6b4f;text-shadow:0 1px 0 #fff,0 2px 6px rgba(0,80,60,.45);
+ white-space:nowrap;animation:breathRise 1.15s ease-out 1 forwards}
+.piece .breathRing{position:absolute;left:50%;top:50%;width:70%;height:70%;transform:translate(-50%,-50%);border-radius:50%;
+ border:3px solid rgba(110,240,190,.95);box-shadow:0 0 14px rgba(80,230,180,.8);pointer-events:none;animation:breathRing 1.15s ease-out 1 forwards}
+@keyframes breathRise{0%{opacity:0;transform:translate(-50%,8px) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-22px) scale(1.12)}}
+@keyframes breathRing{0%{opacity:0;transform:translate(-50%,-50%) scale(.45)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.55)}}
+@media (prefers-reduced-motion:reduce){.piece .breathFx,.piece .breathRing{animation:none;opacity:1}}
+/* 沖側／岸側：非選択側は薄く */
+#dirRow .btn.dirOff{opacity:.38;filter:saturate(.35);transform:scale(.96)}
+#dirRow .btn.dirOn{box-shadow:0 3px 0 rgba(4,80,110,.55),0 0 0 2px rgba(255,211,94,.9)}
 /* modal */
 .modal{position:fixed;inset:0;z-index:50;background:rgba(4,38,60,.62);display:flex;align-items:center;justify-content:center;padding:14px var(--sar) 14px var(--sal)}
 .modal .box{background:#fff;border-radius:20px;max-width:620px;width:100%;max-height:92dvh;overflow-y:auto;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.4)}
@@ -308,18 +337,18 @@ footer a{color:#fff}
   grid-template-areas:"top top" "sideL board" "controls controls"}
  #gameScreen.align-left #sideL,#gameScreen.align-right #sideR{display:none}
  #players{display:none} /* プレイヤー情報は両サイドへ */
- #topbar{padding:2px 2px;font-size:11px;gap:4px;min-width:0}
+ #topbar{padding:2px 4px;font-size:11px;gap:4px;min-width:0;color:#08324d}
  #topbar .ttl{font-size:14px;white-space:nowrap}
  #topbar button{padding:3px 7px;font-size:11px;white-space:nowrap}
  #turnInfo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .sideInfo{display:flex;flex-direction:column;gap:6px;min-height:0;overflow-y:auto;
   padding:2px 0;scrollbar-width:thin}
  #sideL{grid-area:sideL}#sideR{grid-area:sideR}
- .sideCard{background:rgba(255,255,255,.92);border-radius:12px;padding:7px 6px;
-  font-size:11px;line-height:1.45;box-shadow:0 4px 12px rgba(0,40,70,.22)}
+ .sideCard{background:rgba(255,255,255,.96);color:var(--ink);border-radius:12px;padding:7px 6px;
+  font-size:11px;line-height:1.45;box-shadow:0 4px 12px rgba(0,40,70,.22);min-width:0;overflow-wrap:anywhere}
  .sideCard h4{margin:0 0 4px;font-size:11px;color:#37586b}
- .sidePlayer{border:3px solid transparent;border-radius:10px;padding:4px 5px;margin:4px 0;
-  background:rgba(255,255,255,.75);font-size:11px;line-height:1.35;word-break:break-all}
+ .sidePlayer{border:3px solid transparent;border-radius:10px;padding:4px 5px;margin:4px 0;color:var(--ink);
+  background:rgba(255,255,255,.88);font-size:11px;line-height:1.35;word-break:break-all}
  .sidePlayer.me{border-color:var(--accent)}
  .sidePlayer.out{opacity:.5}
  .sideGoal{text-align:center;font-size:20px;line-height:1.5}
@@ -341,12 +370,15 @@ footer a{color:#fff}
  .cuRow .cuName{width:auto;min-width:52px}
  .cuCard{width:19px;height:23px;font-size:13px}
  #treasureFx .tcardFx{width:min(270px,88%)}
- #controls{padding:3px 2px;border-radius:14px;
-  background:linear-gradient(180deg,rgba(10,110,150,.28),rgba(4,58,94,.5))}
+ #controls{padding:3px 2px;border-radius:14px;color:var(--ink);
+  background:linear-gradient(180deg,rgba(235,248,255,.94),rgba(190,228,246,.94));box-shadow:0 -3px 14px rgba(0,40,70,.2)}
+ #chanceGuide{font-size:11.5px;margin:2px 4px}
+ .chcard{color:var(--ink)}
+ #cardUsePanel{color:var(--ink)}
  #dirRow{margin-bottom:3px!important;gap:5px}
  #dirRow .btn{padding:5px 9px;font-size:13px}
  #cards{gap:5px}
- .mcard{width:42px;height:54px;font-size:24px}
+ .mcard{width:42px;height:54px;font-size:32px}
  .chcard{width:150px;max-height:52px;overflow-y:auto;font-size:10.5px}
  #controls>.row:last-child{margin-top:4px!important}
  #controls .btn.big{padding:8px 26px!important}
@@ -354,7 +386,7 @@ footer a{color:#fff}
  #gate{padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
 }
 @media (orientation:portrait) and (max-height:700px){
- .mcard{width:38px;height:46px;font-size:21px}
+ .mcard{width:38px;height:46px;font-size:28px}
  #dirRow .btn{padding:4px 7px;font-size:12px}
  #controls .btn.big{padding:6px 22px!important}
  .sideCard{padding:5px 4px;font-size:10.5px}
@@ -362,7 +394,7 @@ footer a{color:#fff}
  .sideGoal{font-size:16px;line-height:1.35}
 }
 @media (orientation:portrait) and (max-width:340px){
- .mcard{width:36px;height:47px;font-size:20px}
+ .mcard{width:36px;height:47px;font-size:27px}
  #cards{gap:3px}
 }
 @media (orientation:landscape){
@@ -372,8 +404,8 @@ footer a{color:#fff}
  .piece .body{width:calc(var(--piece,40px)*1.12);height:var(--piece,40px)}
  .piece .pengIcon{width:var(--piece,40px);height:calc(var(--piece,40px)*1.12);
   transform:translate(-50%,-50%) rotate(90deg)}
- /* 顔向き歩行だけは頭が上向きの正面図なので、反対に回して頭を左（手前）へ */
- .piece.surface.dirback .pengIcon{transform:translate(-50%,-50%) rotate(-90deg)}
+ /* 真上歩行：奥向きは頭が上、手前向きは頭が下。どちらも90°回すと進行方向（右／左）を向く */
+ .piece.surface.dirback .pengIcon{transform:translate(-50%,-50%) rotate(90deg)}
  .piece.water .body{width:calc(var(--piece,40px)*1.34);height:calc(var(--piece,40px)*1.04)}
  .piece.water .pengIcon{width:calc(var(--piece,40px)*1.04);height:calc(var(--piece,40px)*1.34);
   transform:translate(-50%,-50%) rotate(90deg)}
@@ -401,7 +433,7 @@ footer a{color:#fff}
  #dirRow .btn{flex:1 1 auto;padding:5px 7px;font-size:12px;white-space:nowrap}
  .chcard{width:auto;max-width:300px;max-height:44px;overflow-y:auto;font-size:10.5px;line-height:1.3;background:linear-gradient(180deg,rgba(255,248,225,.96),rgba(255,233,168,.96))}
  #cards{grid-area:cards;align-items:center;flex-wrap:wrap}
- .mcard{width:36px;height:46px;font-size:21px}
+ .mcard{width:36px;height:46px;font-size:28px}
  #controls>.row:last-child{grid-area:action;margin-top:0!important;justify-content:center;flex-direction:column;gap:4px;flex-wrap:nowrap}
  #controls .btn.big{padding:8px 20px!important}
  #waitBtn{padding:5px 10px;font-size:13px}
@@ -481,6 +513,7 @@ footer a{color:#fff}
   <div id="boardWrap">
     <div id="boardScroll"><div id="board"></div></div>
     <div id="revealBar"></div>
+    <div id="diceFx" class="hidden"></div>
     <div id="crackChoice" class="hidden"></div>
     <div id="cardUsePanel" class="hidden"></div>
     <div id="treasureFx" class="hidden"></div>
@@ -599,17 +632,24 @@ function checkFinish(G,p,idx,events){
 /* 初期配置は岸側から2つ目の流氷（位置10-14）の列の中。配置担当は最後のシャチコロ係 */
 const CHUNK_ROW=[10,14];
 function chunkAt(G,pos,lane,except){return G.chunks.some((c,i)=>i!==except&&c.pos===pos&&c.lane===lane)}
+/* 泳いでいるペンギンのマスには氷の塊を置けない・動かせない */
+function swimmingAt(G,pos,lane){return G.players.some(p=>!p.retired&&!p.finished&&p.mode==="water"&&p.pos===pos&&p.lane===lane)}
 function placeChunks(G,cells){
   if(!cells||cells.length!==2)return false;
-  const ok=cells.every(c=>c.pos>=CHUNK_ROW[0]&&c.pos<=CHUNK_ROW[1]&&c.lane>=0&&c.lane<LANES);
+  const ok=cells.every(c=>c.pos>=CHUNK_ROW[0]&&c.pos<=CHUNK_ROW[1]&&c.lane>=0&&c.lane<LANES&&!swimmingAt(G,c.pos,c.lane));
   if(!ok||(cells[0].pos===cells[1].pos&&cells[0].lane===cells[1].lane))return false;
   G.chunks=cells.map(c=>({pos:c.pos,lane:c.lane}));return true;
 }
 function autoPlaceChunks(G){
-  const cells=[];
-  while(cells.length<2){
+  const cells=[];let guard=0;
+  while(cells.length<2&&guard++<500){
     const c={pos:CHUNK_ROW[0]+ri(CHUNK_ROW[1]-CHUNK_ROW[0]+1),lane:ri(LANES)};
-    if(!cells.some(x=>x.pos===c.pos&&x.lane===c.lane))cells.push(c);
+    if(!swimmingAt(G,c.pos,c.lane)&&!cells.some(x=>x.pos===c.pos&&x.lane===c.lane))cells.push(c);
+  }
+  if(cells.length<2){ /* 泳ぐペンギンで埋まっている異常時のみ、空きを順に探す */
+    for(let pos=CHUNK_ROW[0];pos<=CHUNK_ROW[1]&&cells.length<2;pos++)
+      for(let lane=0;lane<LANES&&cells.length<2;lane++)
+        if(!swimmingAt(G,pos,lane)&&!cells.some(x=>x.pos===pos&&x.lane===lane))cells.push({pos,lane});
   }
   return placeChunks(G,cells);
 }
@@ -617,7 +657,7 @@ function chunkMoves(G,idx){
   const c=G.chunks[idx],out=[];
   for(const[dpos,dlane]of[[1,0],[-1,0],[0,1],[0,-1]]){
     const pos=c.pos+dpos,lane=c.lane+dlane;
-    if(pos>=1&&pos<=MAXPOS-1&&lane>=0&&lane<LANES&&!chunkAt(G,pos,lane,idx))out.push({dpos,dlane,pos,lane});
+    if(pos>=1&&pos<=MAXPOS-1&&lane>=0&&lane<LANES&&!chunkAt(G,pos,lane,idx)&&!swimmingAt(G,pos,lane))out.push({dpos,dlane,pos,lane});
   }
   return out;
 }
@@ -1041,7 +1081,7 @@ function cpuUseChance(G,idx,events){
 if(typeof module!=="undefined"&&module.exports){
   module.exports={newGame,autoPlaceChunks,placeChunks,autoChunkPhase,moveChunk,chunkMoves,
     orcaPhase,orcaFace,orcaBody,orcaStep,resolveTurn,cpuChoice,cpuDeclareChance,cpuUseChance,declareChance,
-    resolveChanceDeclarations,useChance,applyChance,movePlayer,CHANCE,MAXPOS,playerColors};
+    resolveChanceDeclarations,useChance,applyChance,movePlayer,CHANCE,MAXPOS,playerColors,swimmingAt,DICE};
 }
 
 
@@ -1079,6 +1119,9 @@ const SE={bell:()=>{tone(659,0,.5,"sine",.09);tone(988,.1,.65,"sine",.06)},
   orca:()=>{tone(98,0,.8,"triangle",.07,82);tone(147,.05,.7,"sine",.035,123)},
   stone:()=>{tone(784,0,.4,"sine",.08);tone(1175,.14,.55,"sine",.06)},
   treasure:()=>[659,784,988,1175].forEach((f,i)=>tone(f,i*.11,.6,"sine",.06)),
+  diceTick:()=>tone(740,0,.07,"sine",.025,660),
+  diceStop:()=>{tone(523,0,.28,"triangle",.07);tone(784,.07,.42,"sine",.06)},
+  breathe:()=>{tone(392,0,.42,"sine",.045,587);tone(784,.18,.5,"sine",.04,988)},
   win:()=>[523,659,784,1046].forEach((f,i)=>tone(f,i*.16,.7,"triangle",.08))};
 const BGM_NOTES={home:[392,440,523,587,523,440,392,330],game:[349,392,440,523,440,392,330,392]};
 function startBGM(mode){stopBGM();if(!soundOn)return;bgmMode=mode;let i=0;
@@ -1213,10 +1256,14 @@ let uiPhase="play",placeSel=[],chunkSel=0,chunkMoved=new Set();
 let cardUseOpen=false; /* みんなの移動カード使用状況パネル */
 let reveal={dice:null,cards:null},gameGen=0; /* 盤面上の開示 */
 let prevPieces={},prevOrcas=[],prevChunks=[]; /* 移動アニメ用 */
+let breathFx={}; /* 呼吸で体力回復したペンギンの演出期限 */
 const treasureQueue=[];let treasureShowing=false,treasureGen=0;
 const landscape=()=>window.innerWidth>window.innerHeight;
 function logLines(lines){const el=$("log");
-  for(const l of lines){const d=document.createElement("div");d.textContent=l;el.appendChild(d);
+  for(const l of lines){
+    if(G&&/(呼吸|元気回復|カードを全部回収)/.test(l))
+      G.players.forEach((p,i)=>{if(l.includes(p.name))breathFx[i]=Date.now()+1250});
+    const d=document.createElement("div");d.textContent=l;el.appendChild(d);
     while(el.children.length>24)el.removeChild(el.firstChild); /* 伸び続けない */
     queueTreasureFx(l)}
   el.scrollTop=el.scrollHeight}
@@ -1246,7 +1293,14 @@ function showNextTreasureFx(){
     treasureShowing=true;setTimeout(showNextTreasureFx,500);return}
   const item=treasureQueue.shift();
   if(!item){treasureShowing=false;fx.classList.add("hidden");fx.innerHTML="";return}
-  treasureShowing=true;SE.treasure();
+  treasureShowing=true;
+  /* いきなり出さない：まず「財宝の予感」で予告してからカードを開く */
+  fx.innerHTML='<div class="tcardFx" role="status"><span class="tGem">💎✨</span>'+
+    '<div class="tWho">'+item.who+' に財宝の予感…</div>'+
+    '<div class="tDesc">なにか見つけたみたい！</div></div>';
+  fx.classList.remove("hidden");SE.breathe();
+  const gen0=treasureGen;let revealed=false;
+  const revealCard=()=>{if(revealed||gen0!==treasureGen)return;revealed=true;SE.treasure();
   const sparks=["✨","⭐","💎","✨","🌟","✨","💫","✨"].map((e,i)=>{
     const a=i/8*Math.PI*2,dx=Math.round(Math.cos(a)*150),dy=Math.round(Math.sin(a)*105);
     return '<span class="spark" style="left:50%;top:50%;--dx:'+dx+'px;--dy:'+dy+'px">'+e+'</span>'}).join("");
@@ -1258,7 +1312,9 @@ function showNextTreasureFx(){
   const card=fx.querySelector(".tcardFx");
   let done=false;const gen=treasureGen;
   const next=()=>{if(done||gen!==treasureGen)return;done=true;showNextTreasureFx()};
-  card.onclick=next;setTimeout(next,1750);
+  card.onclick=next;setTimeout(next,1750);};
+  const fore=fx.querySelector(".tcardFx");if(fore)fore.onclick=revealCard;
+  setTimeout(revealCard,680);
 }
 /* みんなの移動カード使用状況（自分のターンにボタンで盤面オーバーレイ表示） */
 function drawCardUse(){
@@ -1284,6 +1340,7 @@ function startGame(){
   $("log").innerHTML="";busy=false;gameGen++;reveal={dice:null,cards:null};placeSel=[];chunkMoved=new Set();
   cardUseOpen=false;prevPieces={};prevOrcas=[];prevChunks=[];
   treasureQueue.length=0;treasureShowing=false;treasureGen++;$("treasureFx").classList.add("hidden");
+  breathFx={};$("diceFx").className="hidden";$("diceFx").innerHTML="";
   logLines(["🏁 レース開始！小石を"+cfg.stones+"個、岸へ運ぼう。"+(cfg.chance?"財宝カードあり💎":"財宝カードなしモード"),
     "🎲 最初のシャチコロ係は"+G.players[G.roller].name+"。氷の塊の配置は"+G.players[G.placer].name+"。"]);
   startBGM("game");
@@ -1296,7 +1353,7 @@ function startGame(){
 }
 $("startBtn").onclick=startGame;
 $("quitBtn").onclick=()=>{G=null;gameGen++;busy=false;reveal={dice:null,cards:null};cardUseOpen=false;treasureQueue.length=0;treasureShowing=false;treasureGen++;
-  $("treasureFx").classList.add("hidden");$("gameScreen").classList.add("hidden");
+  $("treasureFx").classList.add("hidden");$("diceFx").className="hidden";$("diceFx").innerHTML="";breathFx={};$("gameScreen").classList.add("hidden");
   $("home").classList.remove("hidden");startBGM("home")};
 function beginTurn(){
   cardUseOpen=false;
@@ -1311,21 +1368,74 @@ function beginTurn(){
   }
   const ev=[];autoChunkPhase(G,ev);proceedTurn(ev);
 }
+function chunkStuck(){ /* 動かせる氷が1つもない（泳ぐペンギン等で塞がれた） */
+  return G.chunks.every((c,i)=>chunkMoved.has(i)||!chunkMoves(G,i).length)}
+function ensureChunkSel(){
+  if(uiPhase!=="chunk"||!G.chunks.length)return;
+  if(!chunkMoved.has(chunkSel)&&chunkMoves(G,chunkSel).length)return;
+  const nxt=G.chunks.findIndex((c,i)=>!chunkMoved.has(i)&&chunkMoves(G,i).length);
+  if(nxt>=0)chunkSel=nxt;
+}
+function doChunkMove(idx,dpos,dlane){
+  if(uiPhase!=="chunk"||chunkMoved.has(idx))return;
+  if(!moveChunk(G,idx,dpos,dlane))return; /* 泳ぐペンギンのマスへは moveChunk 側でも不可 */
+  chunkMoved.add(idx);SE.card();
+  if(chunkMoved.size>=2){
+    logLines(["🧊 あなた（シャチコロ係）が氷の塊を動かした"]);
+    proceedTurn([]);
+  }else{ensureChunkSel();render()}
+}
+/* シャチコロ：クルクルクル！と回ってピタッ！と止まり、出目を見せてからシャチが動く。
+   ★なら財宝の予感を先に見せるので、財宝入手が突然にならない。 */
+function spinDiceFaces(faces,gen,cb){
+  const fx=$("diceFx");
+  if(!faces.length)faces=["😴"];
+  const reduced=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let fi=0;
+  const show=(label,cls,note)=>{
+    fx.className=cls;
+    fx.innerHTML='<div class="diceBox"><span class="diceFace">🎲 '+label+'</span>'+
+      (note?'<div class="diceNote">'+note+'</div>':"")+'</div>'};
+  const spinOne=()=>{
+    if(!G||gen!==gameGen){fx.className="hidden";fx.innerHTML="";return}
+    if(fi>=faces.length){fx.className="hidden";fx.innerHTML="";cb();return}
+    const face=faces[fi],total=reduced?2:13;let step=0;
+    const tick=()=>{
+      if(!G||gen!==gameGen){fx.className="hidden";fx.innerHTML="";return}
+      if(step<total){
+        show(DICE[(step*3+fi*5)%DICE.length],"spinning","シャチコロ…");
+        if(step%2===0)SE.diceTick();
+        const delay=reduced?30:42+step*step*.55;step++;
+        setTimeout(tick,delay);
+      }else{
+        show(face,"stopped",face==="★"&&G.opts.chance?"★ 財宝の予感…💎":face==="😴"?"シャチは眠っている":"ピタッ！");
+        SE.diceStop();fi++;
+        setTimeout(spinOne,face==="★"&&G.opts.chance?780:540);
+      }};
+    tick();
+  };
+  spinOne();
+}
 function proceedTurn(ev){
   ev=ev||[];const gen=gameGen;
-  orcaPhase(G,ev);
-  if(ev.some(l=>l.includes("シャチコロ")))SE.orca();
-  busy=true;logLines(ev);
-  const faces=ev.filter(l=>l.startsWith("🎲 シャチコロ：")).map(l=>l.split("：")[1]);
-  reveal={dice:faces.length?faces.join(" → "):"😴",cards:null};
-  uiPhase="play"; /* シャチが泳ぎ終わるまで待つ */
+  busy=true;uiPhase="play"; /* シャチコロが止まってシャチが泳ぎ終わるまで待つ */
   const me=G.players[0];
   sel={card:null,card2:null,dir:me.carrying?-1:1,crack:null,crackAt:null,treasure:null,climb:false,swimFromCrack:false};
-  render();
-  setTimeout(()=>{if(!G||gen!==gameGen)return;reveal.dice=null;busy=false;render();
-    waitTreasure(gen,()=>{if(!G||gen!==gameGen)return;
-      if(me.retired||me.finished)setTimeout(()=>{if(G&&gen===gameGen)cpuOnlyTurn()},200);
-      else render()})},1100);
+  render(); /* 氷の塊の移動を見せてから回す（シャチはまだ動いていない） */
+  orcaPhase(G,ev);
+  const faces=ev.filter(l=>l.startsWith("🎲 シャチコロ：")).map(l=>l.split("：")[1]);
+  const sleep=ev.some(l=>l.includes("シャチは眠って"));
+  spinDiceFaces(sleep?["😴"]:faces,gen,()=>{
+    if(!G||gen!==gameGen)return;
+    if(ev.some(l=>l.includes("シャチコロ")))SE.orca();
+    logLines(ev); /* 財宝は予告つきでこの後に出る */
+    reveal={dice:faces.length?faces.join(" → "):"😴",cards:null};
+    render(); /* 出目を見せてからシャチが泳ぐ */
+    setTimeout(()=>{if(!G||gen!==gameGen)return;reveal.dice=null;busy=false;render();
+      waitTreasure(gen,()=>{if(!G||gen!==gameGen)return;
+        if(me.retired||me.finished)setTimeout(()=>{if(G&&gen===gameGen)cpuOnlyTurn()},200);
+        else render()})},1100);
+  });
 }
 function executeTurn(myC){
   cardUseOpen=false;
@@ -1338,6 +1448,7 @@ function executeTurn(myC){
   setTimeout(()=>{if(!G||gen!==gameGen)return;
     const res=resolveTurn(G,choices);
     logLines(ev.concat(res));
+    if(res.some(l=>/(呼吸|元気回復)/.test(l)))SE.breathe();
     if(res.some(l=>l.includes("小石を拾った")||l.includes("岸に運んだ")))SE.stone();
     render(true); /* ペンギンがよちよち／スイスイ動く */
     setTimeout(()=>{if(!G||gen!==gameGen)return;reveal.cards=null;busy=false;render();
@@ -1355,7 +1466,9 @@ function cpuOnlyTurn(){
   const choices=G.players.map((p,i)=>cpuChoice(G,i,G.opts.level));
   const gen=gameGen;reveal={dice:null,cards:choices};render();
   setTimeout(()=>{if(!G||gen!==gameGen)return;
-    logLines(ev.concat(resolveTurn(G,choices)));render(true);
+    const res2=resolveTurn(G,choices);logLines(ev.concat(res2));
+    if(res2.some(l=>/(呼吸|元気回復)/.test(l)))SE.breathe();
+    render(true);
     setTimeout(()=>{if(!G||gen!==gameGen)return;reveal.cards=null;busy=false;render();
       waitTreasure(gen,()=>{if(!G||gen!==gameGen)return;
         if(G.gameOver)showResult();
@@ -1453,23 +1566,30 @@ function drawSideInfo(){
   else{$("sideR").innerHTML="";$("sideL").innerHTML=goalHtml+playersHtml}
 }
 /* 5レーンは常に全部表示（拡大・スクロールなし）。表示や決定ボタンは盤面オーバーレイで */
+/* 盤面の比率は縦横で同じ：進行方向1マス : レーン方向1マス = 0.8 : 1。
+   縦は横を90°回した形（マスが縦横に伸び縮みしない）。余りは中央寄せ。 */
+const BOARD_CELL_RATIO=0.8;
 function boardGeom(){
   const wrap=$("boardWrap"),W=wrap.clientWidth,H=wrap.clientHeight;
   if(landscape()){
     const pad=Math.max(9,Math.min(16,H*.05)); /* 空・海の帯は薄く、盤面を大きく */
-    const cw=(W-8)/(MAXPOS+1),ch=(H-pad*2-4)/LANES;
-    return{land:true,cw,ch,W:W,H:H,topPad:pad,botPad:pad};
+    const availW=W-8,availH=H-pad*2-4;
+    const cw=Math.min(availW/(MAXPOS+1),BOARD_CELL_RATIO*availH/LANES),ch=cw/BOARD_CELL_RATIO;
+    return{land:true,cw,ch,W:W,H:H,topPad:pad,botPad:pad,
+      ox:(W-cw*(MAXPOS+1))/2,oy:pad+2+(availH-ch*LANES)/2};
   }
-  const cw=(W-8)/LANES,ch=(H-8)/(MAXPOS+1);
-  return{land:false,cw,ch,W:W,H:H,topPad:4,botPad:4};
+  const availW=W-8,availH=H-8;
+  const cw=Math.min(availW/LANES,availH/((MAXPOS+1)*BOARD_CELL_RATIO)),ch=cw*BOARD_CELL_RATIO;
+  return{land:false,cw,ch,W:W,H:H,topPad:4,botPad:4,
+    ox:(W-cw*LANES)/2,oy:(H-ch*(MAXPOS+1))/2};
 }
 function xy(g,pos,lane){
-  if(g.land)return{x:4+(pos+0.5)*g.cw,y:(g.topPad||0)+2+(lane+0.5)*g.ch};
-  return{x:4+(lane+0.5)*g.cw,y:4+(MAXPOS-pos+0.5)*g.ch};
+  if(g.land)return{x:g.ox+(pos+0.5)*g.cw,y:g.oy+(lane+0.5)*g.ch};
+  return{x:g.ox+(lane+0.5)*g.cw,y:g.oy+(MAXPOS-pos+0.5)*g.ch};
 }
 function bandRect(g,p0,p1){
-  if(g.land)return{left:4+p0*g.cw,top:(g.topPad||0)+2,width:(p1-p0+1)*g.cw,height:g.ch*LANES};
-  return{left:4,top:4+(MAXPOS-p1)*g.ch,width:g.cw*LANES,height:(p1-p0+1)*g.ch};
+  if(g.land)return{left:g.ox+p0*g.cw,top:g.oy,width:(p1-p0+1)*g.cw,height:g.ch*LANES};
+  return{left:g.ox,top:g.oy+(MAXPOS-p1)*g.ch,width:g.cw*LANES,height:(p1-p0+1)*g.ch};
 }
 /* 駒デザインv3（提案 piece-design-proposals-v3.png / 背びれ1・雄実物で確定）
    ペンギンB修正版：枠なしで体そのものが黒・白・青・黄・赤。
@@ -1510,24 +1630,24 @@ function pengSvg(color,mode,dir){
   const shine=(cx,cy,rx,ry)=>'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+
     '" fill="#ffffff" opacity=".28" transform="rotate(-18 '+cx+' '+cy+')"/>';
   let pose,inner;
-  if(mode!=="water"&&dir>0){ /* 奥へ歩く：背中向き */
-    pose="back-walk";
-    inner=foot(35,103,11,6)+foot(65,101,11,6)+
-      flip(23,50,30,34,8.5,"L")+flip(77,50,-30,34,8.5,"R")+
-      '<ellipse cx="50" cy="62" rx="31" ry="37" fill="'+pal.body+'"'+edge+'/>'+
-      '<circle cx="50" cy="25" r="22" fill="'+pal.body+'"'+edge+'/>'+shine(42,16,7,10)+
-      '<path d="M29 60 Q50 88 71 60" stroke="#ffffff" stroke-width="4" fill="none" opacity=".25"/>'+
-      '<path d="M42 90 L58 90 L50 103 Z" fill="'+pal.dark+'"/>';
-    return '<svg class="pengSvg" data-pose="'+pose+'" viewBox="0 0 100 112" aria-hidden="true">'+inner+'</svg>';
-  }
-  if(mode!=="water"){ /* 手前へ歩く：顔が見える */
-    pose="front-walk";
-    inner=foot(35,103,11,6)+foot(65,103,11,6)+
-      flip(23,50,27,35,8.5,"L")+flip(77,50,-27,35,8.5,"R")+
-      '<ellipse cx="50" cy="62" rx="31" ry="37" fill="'+pal.body+'"'+edge+'/>'+
-      '<ellipse cx="50" cy="71" rx="19" ry="27" fill="'+pal.belly+'"/>'+
-      '<circle cx="50" cy="24" r="23" fill="'+pal.body+'"'+edge+'/>'+face(50,24,23);
-    return '<svg class="pengSvg" data-pose="'+pose+'" viewBox="0 0 100 112" aria-hidden="true">'+inner+'</svg>';
+  if(mode!=="water"){ /* 歩く：真上から。頭・くちばしが進行方向、フリッパーと足で泳ぎと区別 */
+    pose="top-walk";
+    const canonical=
+      foot(33,98,10,6.5)+foot(67,104,10,6.5)+
+      '<path d="M41 94 L59 94 L50 108 Z" fill="'+pal.dark+'"/>'+
+      flip(25,47,38,36,9,"L")+flip(75,47,-38,36,9,"R")+
+      '<ellipse cx="50" cy="61" rx="30" ry="38" fill="'+pal.body+'"'+edge+'/>'+
+      '<path d="M50 34 Q45 61 50 90" stroke="'+pal.ridge+'" stroke-width="4" fill="none" opacity=".65" stroke-linecap="round"/>'+
+      shine(39,48,7,13)+
+      '<circle cx="50" cy="26" r="21" fill="'+pal.body+'"'+edge+'/>'+
+      '<polygon points="42,13 58,13 50,1" fill="'+OR+'"/>'+
+      [-1,1].map(sg=>'<circle cx="'+(50+sg*9)+'" cy="22" r="6.6" fill="#ffffff"'+
+        (pal.edge?' stroke="#b9cbda" stroke-width="1.2"':"")+'/>'+
+        '<circle cx="'+(50+sg*9)+'" cy="21" r="3.1" fill="'+DK+'"/>'+
+        '<circle cx="'+(50+sg*9-1.2)+'" cy="19.6" r="1.1" fill="#ffffff"/>'+
+        '<ellipse cx="'+(50+sg*16)+'" cy="31" rx="5" ry="3.2" fill="#ff9696" opacity=".5"/>').join("");
+    inner=dir>0?canonical:'<g transform="rotate(180 50 56)">'+canonical+'</g>';
+    return '<svg class="pengSvg" data-pose="'+pose+'" data-view="top" viewBox="0 0 100 112" aria-hidden="true">'+inner+'</svg>';
   }
   if(dir>0){ /* 奥へ泳ぐ：うつ伏せ後ろ姿、足の裏が手前 */
     pose="back-swim";
@@ -1552,38 +1672,49 @@ function pengSvg(color,mode,dir){
     '<circle cx="55" cy="102" r="25" fill="'+pal.body+'"'+edge+'/>'+face(55,102,25);
   return '<svg class="pengSvg" data-pose="'+pose+'" viewBox="0 0 110 132" aria-hidden="true">'+inner+'</svg>';
 }
-/* シャチ（2マス分：右が頭。背びれ1=雄・実物の高くまっすぐな三角、目は写真の斜め半月、
-   キバ上下・脇腹の白斑・灰色サドル・目の後ろ上の白斑、体の厚みはシャープに） */
-const ORCA_SVG=(()=>{
-  let teeth="";
-  [[184,101],[192,103],[200,104],[208,103],[216,100],[224,96]].forEach(t=>{
-    teeth+='<polygon points="'+(t[0]-3)+','+t[1]+' '+(t[0]+3)+','+t[1]+' '+t[0]+','+(t[1]+7)+'" fill="#ffffff"/>'});
-  [[188,111],[196,112],[204,111],[212,108],[220,103]].forEach(t=>{
-    teeth+='<polygon points="'+(t[0]-2.5)+','+t[1]+' '+(t[0]+2.5)+','+t[1]+' '+t[0]+','+(t[1]-6)+'" fill="#eef2f0"/>'});
-  return '<svg viewBox="0 0 240 150" preserveAspectRatio="none" aria-hidden="true">'+
-  '<g class="tail"><path d="M54 80 C40 60 26 47 12 41 C16 61 20 74 27 82 C20 90 16 104 12 123 C27 116 42 101 54 90 Z" fill="#18202a"/></g>'+
-  '<path d="M44 76 C70 54 120 46 168 50 C205 53 228 66 231 82 C233 96 218 108 190 114 C140 124 78 116 54 96 C44 88 40 82 44 76 Z" fill="#18202a"/>'+
-  '<path d="M231 88 C224 104 198 116 164 119 C146 120 132 118 124 112 C132 100 136 84 138 67 C147 86 159 98 177 102 C199 106 218 100 231 88 Z" fill="#fafcfd"/>'+
-  '<path d="M76 59 C90 50 104 48 113 52 C107 62 98 68 88 69 C79 69 74 65 76 59 Z" fill="#7d91a5" opacity=".55"/>'+
-  '<path d="M103 57 C111 36 118 17 124 5 C130 24 138 42 149 55 C134 50 116 50 103 57 Z" fill="#18202a"/>'+
-  '<path d="M58 72 C100 52 160 50 205 62" stroke="#ffffff" stroke-width="4" fill="none" opacity=".16"/>'+
-  '<g transform="translate(152 102) rotate(18)"><path d="M0 0 Q13 14 7 37 Q-9 22 -7 2 Z" fill="#141c26"/></g>'+
-  '<path d="M181 62 C194 51 212 51 221 60 C212 69 193 70 181 62 Z" fill="#fafcfd"/>'+
-  '<path d="M196 76 L221 84 C217 95 204 98 197 91 C193 86 193 80 196 76 Z" fill="#fcfcfa" stroke="#5a6470" stroke-width="1.4"/>'+
-  '<path d="M210 80 L221 84 C219 92 212 95 208 92 C205 88 206 82 210 80 Z" fill="#120e12"/>'+
-  '<path d="M176 100 C194 106 216 104 231 92 C228 104 214 112 196 112 C184 112 176 108 176 100 Z" fill="#6e232a"/>'+
-  teeth+
-  '<path d="M176 100 C196 107 218 103 231 91" stroke="#46545f" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
-})();
-/* 氷の塊 */
-const CHUNK_SVG='<svg viewBox="0 0 80 64" aria-hidden="true">'+
- '<path d="M8 54 L18 26 L34 10 L54 16 L70 34 L74 54 Z" fill="#cfeefc" stroke="#7fc6e8" stroke-width="3"/>'+
- '<path d="M18 26 L40 34 L34 10 M40 34 L54 16 M40 34 L70 34 M40 34 L46 54" stroke="#ffffff" stroke-width="3" fill="none"/>'+
- '<path d="M8 54 L74 54 L68 62 L14 62 Z" fill="#8fd0f0"/></svg>';
+/* シャチ（2マス分・真上から：右が頭。左右対称の体、胸びれ2枚、尾びれ、
+   背びれは真上では背中の細長い隆起として見える。目の後ろの白斑・灰色サドル・脇腹白斑） */
+const ORCA_SVG='<svg viewBox="0 0 240 150" preserveAspectRatio="none" data-view="top" aria-hidden="true">'+
+  '<g class="tail"><path d="M60 75 C40 57 23 37 8 27 C18 52 24 66 31 75 C24 84 18 98 8 123 C23 113 40 93 60 75 Z" fill="#18202a"/></g>'+
+  '<path d="M168 50 C181 31 197 21 213 23 C205 40 192 53 177 60 Z" fill="#141c26"/>'+
+  '<path d="M168 100 C181 119 197 129 213 127 C205 110 192 97 177 90 Z" fill="#141c26"/>'+
+  '<path d="M46 75 C68 47 120 33 172 39 C208 43 232 57 235 75 C232 93 208 107 172 111 C120 117 68 103 46 75 Z" fill="#18202a"/>'+
+  '<path d="M62 52 C78 43 96 42 104 49 C94 58 76 60 64 57 Z" fill="#fafcfd" opacity=".92"/>'+
+  '<path d="M62 98 C78 107 96 108 104 101 C94 92 76 90 64 93 Z" fill="#fafcfd" opacity=".92"/>'+
+  '<ellipse cx="108" cy="75" rx="30" ry="21" fill="#7d91a5" opacity=".42"/>'+
+  '<path d="M102 75 C117 65 141 65 158 75 C141 85 117 85 102 75 Z" fill="#44566a" stroke="rgba(255,255,255,.35)" stroke-width="1.6"/>'+
+  '<path d="M108 75 L152 75" stroke="#3d4c5c" stroke-width="2.4" stroke-linecap="round"/>'+
+  '<path d="M70 58 C112 43 176 42 214 58" stroke="#ffffff" stroke-width="4" fill="none" opacity=".15"/>'+
+  '<ellipse cx="195" cy="51" rx="18" ry="7.5" fill="#fafcfd" transform="rotate(-17 195 51)"/>'+
+  '<ellipse cx="195" cy="99" rx="18" ry="7.5" fill="#fafcfd" transform="rotate(17 195 99)"/>'+
+  '<circle cx="211" cy="59" r="4.2" fill="#0b0f14"/><circle cx="209.6" cy="57.6" r="1.3" fill="#fff"/>'+
+  '<circle cx="211" cy="91" r="4.2" fill="#0b0f14"/><circle cx="209.6" cy="89.6" r="1.3" fill="#fff"/>'+
+  '<path d="M221 57 C231 67 231 83 221 93" stroke="#46545f" stroke-width="2.6" fill="none" stroke-linecap="round"/>'+
+  '<path d="M198 75 Q205 70 212 75" stroke="#46545f" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+/* 氷の塊（真上寄り・正方形。縦横どちらの画面でも同じ見え方） */
+const CHUNK_SVG='<svg viewBox="0 0 80 80" data-view="top" aria-hidden="true">'+
+ '<ellipse cx="40" cy="71" rx="29" ry="6.5" fill="rgba(4,70,110,.28)"/>'+
+ '<polygon points="15,23 34,9 58,12 71,30 67,58 48,71 24,67 9,48" fill="#cfeefc" stroke="#6fb9de" stroke-width="3" stroke-linejoin="round"/>'+
+ '<polygon points="24,29 40,19 56,26 61,44 48,59 29,57 19,43" fill="#ffffff" opacity=".78"/>'+
+ '<path d="M24 29 L40 40 L56 26 M40 40 L61 44 M40 40 L48 59 M40 40 L29 57 M40 19 L40 40" stroke="#8fd0f0" stroke-width="2.6" fill="none" stroke-linejoin="round"/>'+
+ '<path d="M27 25 L35 17 M52 20 L59 27" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/>'+
+ '<path d="M63 17 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#ffffff"/></svg>';
+/* 小石の山（★列）：石が転がっているイラスト */
+const STONE_SVG='<svg viewBox="0 0 80 64" aria-hidden="true">'+
+ '<path d="M4 20 Q16 14 27 19 M2 34 Q14 28 25 33 M6 48 Q17 43 27 47" stroke="#7fb6cf" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-dasharray="4 3" opacity=".8"/>'+
+ '<ellipse cx="45" cy="55" rx="27" ry="5.5" fill="rgba(70,90,100,.28)"/>'+
+ '<g transform="rotate(-13 47 37)"><ellipse cx="47" cy="37" rx="24" ry="17" fill="#8b9aa2" stroke="#5d6d75" stroke-width="2.4"/>'+
+ '<ellipse cx="39" cy="30" rx="10" ry="5.5" fill="#e8eff2" opacity=".85"/><circle cx="55" cy="42" r="2.2" fill="#667680"/><circle cx="44" cy="45" r="1.7" fill="#aebbc1"/></g>'+
+ '<g transform="rotate(10 25 47)"><ellipse cx="25" cy="47" rx="16" ry="11.5" fill="#a7b4ba" stroke="#687982" stroke-width="2.2"/>'+
+ '<ellipse cx="20" cy="42" rx="6.5" ry="3.6" fill="#f2f6f8" opacity=".9"/></g>'+
+ '<g transform="rotate(-8 64 49)"><ellipse cx="64" cy="49" rx="13" ry="9.5" fill="#778891" stroke="#52636c" stroke-width="2.2"/>'+
+ '<ellipse cx="59" cy="44.5" rx="5.5" ry="3" fill="#dfe8ec" opacity=".9"/></g>'+
+ '<g transform="rotate(7 39 21)"><ellipse cx="39" cy="21" rx="14.5" ry="10" fill="#c0ccd1" stroke="#7b8b93" stroke-width="2.2"/>'+
+ '<ellipse cx="34" cy="17" rx="6" ry="3.2" fill="#ffffff" opacity=".95"/></g></svg>';
 function drawBoard(follow){
   const g=boardGeom(),board=$("board");
   board.style.width=g.W+"px";board.style.height=g.H+"px";board.innerHTML="";
-  const cellMin=Math.min(g.cw,g.ch),piece=g.land?Math.max(17,Math.min(42,g.ch*.92)):Math.max(18,Math.min(40,g.cw*.92,g.ch*1.35));
+  const cellMin=Math.min(g.cw,g.ch),piece=g.land?Math.max(17,Math.min(42,g.ch*.92)):Math.max(17,Math.min(40,g.cw*.92,g.ch*1.28));
   board.style.setProperty("--piece",piece+"px");
   board.style.setProperty("--cw",g.cw+"px");board.style.setProperty("--ch",g.ch+"px");
   board.style.setProperty("--blab",Math.max(9,Math.min(13,cellMin*.6))+"px");
@@ -1598,16 +1729,17 @@ function drawBoard(follow){
   }
   const bands=[{p:[0,0],cls:"shore",lab:"🏠"}]
     .concat(CRACKS.map(c=>({p:[c,c],cls:"crack",lab:"💨"})))
-    .concat(FLOES.map((f,i)=>({p:f,cls:i===3?"stone":"floe",lab:i===3?"🪨":""})));
+    .concat(FLOES.map((f,i)=>({p:f,cls:i===3?"stone":"floe",lab:""})));
   for(const b of bands){const r=bandRect(g,b.p[0],b.p[1]);const d=document.createElement("div");
     d.className="band "+b.cls;
     d.style.cssText="left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px";
     d.innerHTML='<div class="blab">'+b.lab+'</div>';board.appendChild(d)}
   for(let pos=0;pos<=MAXPOS;pos++)for(let lane=0;lane<LANES;lane++){
     const c=xy(g,pos,lane),d=document.createElement("div");
-    const pickable=uiPhase==="place"&&pos>=CHUNK_ROW[0]&&pos<=CHUNK_ROW[1];
+    const pickable=uiPhase==="place"&&pos>=CHUNK_ROW[0]&&pos<=CHUNK_ROW[1]&&!swimmingAt(G,pos,lane);
     d.className="cell"+(pos===MAXPOS?" star":"")+(pickable?" pick":"");
     d.style.cssText="left:"+(c.x-g.cw/2)+"px;top:"+(c.y-g.ch/2)+"px;width:"+g.cw+"px;height:"+g.ch+"px";
+    if(pos===MAXPOS)d.innerHTML='<span class="stoneArt" style="transform:rotate('+((lane-2)*7)+'deg)">'+STONE_SVG+'</span>';
     if(pickable)d.onclick=()=>{
       const at=placeSel.findIndex(x=>x.pos===pos&&x.lane===lane);
       if(at>=0)placeSel.splice(at,1);
@@ -1623,8 +1755,8 @@ function drawBoard(follow){
     d.title=p.name;board.appendChild(d)});
   for(let lane=1;lane<LANES;lane++){const d=document.createElement("div");
     d.className="laneLine";
-    if(g.land)d.style.top=((g.topPad||0)+2+lane*g.ch)+"px";
-    else{d.style.cssText="left:"+(4+lane*g.cw)+"px;right:auto;top:4px;bottom:4px;"+
+    if(g.land)d.style.cssText="left:"+g.ox+"px;right:auto;width:"+(g.cw*(MAXPOS+1))+"px;top:"+(g.oy+lane*g.ch)+"px";
+    else{d.style.cssText="left:"+(g.ox+lane*g.cw)+"px;right:auto;top:"+g.oy+"px;height:"+(g.ch*(MAXPOS+1))+"px;"+
       "border-top:none;border-left:1.5px dashed rgba(10,90,135,.28)"}
     board.appendChild(d)}
   /* 岸の巣：運んだ小石はボード上で見える（目標の数だけ枠、運ぶと石が入る） */
@@ -1633,12 +1765,15 @@ function drawBoard(follow){
     let slots="";for(let k=0;k<G.opts.stones;k++)
       slots+='<span class="slot'+(k<p.stones?" full":"")+'"></span>';
     d.innerHTML='<div class="slots">'+slots+'</div>';board.appendChild(d)});
+  if(uiPhase==="chunk")ensureChunkSel();
   const chunkList=uiPhase==="place"?placeSel:G.chunks;
   chunkList.forEach((c,i)=>{const pt=xy(g,c.pos,c.lane);const d=document.createElement("div");
-    d.className="chunk"+(uiPhase==="chunk"&&i===chunkSel?" sel":"");
+    d.className="chunk"+(uiPhase==="chunk"&&i===chunkSel?" sel":"")+
+      (uiPhase==="chunk"&&!chunkMoved.has(i)?" selectable":"");
+    if(uiPhase==="chunk"&&!chunkMoved.has(i))d.onclick=()=>{chunkSel=i;SE.card();render()};
     d.innerHTML=CHUNK_SVG;
-    d.style.width=Math.min(g.cw*1.25,g.ch*1.15)+"px";
-    d.style.height=Math.min(g.cw*1.0,g.ch*.95)+"px";
+    const chunkSize=Math.min(g.cw,g.ch)*1.14;
+    d.style.width=chunkSize+"px";d.style.height=chunkSize+"px";
     const pv=prevChunks[i];
     if(pv&&(pv.pos!==c.pos||pv.lane!==c.lane)){const pp=xy(g,pv.pos,pv.lane);
       d.style.left=pp.x+"px";d.style.top=pp.y+"px";
@@ -1646,6 +1781,22 @@ function drawBoard(follow){
     }else{d.style.left=pt.x+"px";d.style.top=pt.y+"px"}
     board.appendChild(d)});
   prevChunks=chunkList.map(c=>({pos:c.pos,lane:c.lane}));
+  /* 氷の塊を動かす時：上下左右の移動先マスを出して、タップでそこへ動かす。
+     泳いでいるペンギンのマスは chunkMoves に入らないので出てこない。 */
+  if(uiPhase==="chunk"&&G.chunks[chunkSel]&&!chunkMoved.has(chunkSel)){
+    const arrow=m=>g.land?(m.dpos>0?"▶":m.dpos<0?"◀":m.dlane>0?"▼":"▲")
+                         :(m.dpos>0?"▲":m.dpos<0?"▼":m.dlane>0?"▶":"◀");
+    for(const m of chunkMoves(G,chunkSel)){
+      const pt=xy(g,m.pos,m.lane),t=document.createElement("button");
+      t.type="button";t.className="chunkTarget";t.textContent=arrow(m);
+      t.title="ここへ氷の塊を動かす";
+      const sz=Math.min(g.cw,g.ch)*.94;
+      t.style.cssText="left:"+pt.x+"px;top:"+pt.y+"px;width:"+sz+"px;height:"+sz+"px;font-size:"+
+        Math.max(13,sz*.52)+"px";
+      t.onclick=()=>doChunkMove(chunkSel,m.dpos,m.dlane);
+      board.appendChild(t);
+    }
+  }
   /* シャチ：頭マス＋胴体マスの2マス分を1匹で描く（頭=赤い点線）。
      頭は最後に進んだ方向を向く（横移動＝レーン方向に頭が向く） */
   const orcaTransform=(f)=>{
@@ -1672,7 +1823,7 @@ function drawBoard(follow){
     const axisCell=g.land?(f.dpos?g.cw:g.ch):(f.dpos?g.ch:g.cw);
     const thickCell=g.land?(f.dpos?g.ch:g.cw):(f.dpos?g.cw:g.ch);
     d.style.width=(axisCell*(bodyOut?1.52:2.02))+"px";
-    d.style.height=Math.min(thickCell*(g.land?(f.dpos?1.3:1.15):(f.dpos?.9:1.3)),axisCell*(g.land?1.45:1.35))+"px";
+    d.style.height=Math.min(thickCell*1.08,axisCell*1.18)+"px"; /* 真上シャチ：レーン内に収まる幅 */
     const pv=prevOrcas[i];
     if(pv&&(pv.pos!==o.pos||pv.lane!==o.lane||pv.faceDpos!==f.dpos||pv.faceDlane!==f.dlane)){
       const pf={dpos:pv.faceDpos||pv.dir||-1,dlane:pv.faceDlane||0};
@@ -1693,11 +1844,13 @@ function drawBoard(follow){
       else if(p.pos!==pv.pos||p.lane!==pv.lane)act=p.mode==="water"?" act-swim":" act-walk";
     }
     const d=document.createElement("div");
-    d.className="piece "+p.mode+(p.dir<0?" dirback":"")+act;
+    const breathing=breathFx[i]&&Date.now()<breathFx[i];
+    d.className="piece "+p.mode+(p.dir<0?" dirback":"")+act+(breathing?" act-breathe":"");
     d.style.zIndex=i===0?7:5;
     d.innerHTML='<div class="body">'+
       '<span class="pengIcon">'+pengSvg(p.color,p.mode,p.dir)+'</span>'+
       (p.carrying?'<span class="carry">🪨</span>':"")+
+      (breathing?'<span class="breathRing"></span><span class="breathFx">💨 回復！</span>':"")+
       '<span class="splash"></span></div><div class="nm">'+p.name+'</div>';
     if(pv&&(pv.pos!==p.pos||pv.lane!==p.lane)){
       const pp=xy(g,pv.pos,pv.lane);
@@ -1778,8 +1931,8 @@ function drawControls(){
   const dirRow=$("dirRow");dirRow.innerHTML="";
   const cr=$("chanceRow");cr.innerHTML="";
   const cards=$("cards");cards.innerHTML="";
-  const mkBtn=(label,on,fn,disabled)=>{const b=document.createElement("button");
-    b.className="btn";b.textContent=label;b.disabled=!!disabled||(uiPhase==="play"&&busy);
+  const mkBtn=(label,on,fn,disabled,cls)=>{const b=document.createElement("button");
+    b.className="btn"+(cls?" "+cls:"");b.textContent=label;b.disabled=!!disabled||(uiPhase==="play"&&busy);
     if(on){b.style.background="var(--sea)";b.style.color="#fff";b.style.borderColor="var(--sea)"}
     b.onclick=fn;dirRow.appendChild(b);return b};
   if(uiPhase==="place"){
@@ -1793,31 +1946,24 @@ function drawControls(){
     return;
   }
   if(uiPhase==="chunk"){
+    ensureChunkSel();
     G.chunks.forEach((c,i)=>{
       mkBtn("🧊"+(i+1)+(chunkMoved.has(i)?" ✓":""),i===chunkSel,
         ()=>{chunkSel=i;render()},chunkMoved.has(i))});
-    const dirs=[["⬆",1,0],["⬇",-1,0],["◀",0,-1],["▶",0,1]];
-    for(const[label,dpos,dlane]of dirs){
-      const ok=chunkMoves(G,chunkSel).some(m=>m.dpos===dpos&&m.dlane===dlane);
-      mkBtn(label,false,()=>{
-        if(!moveChunk(G,chunkSel,dpos,dlane))return;
-        chunkMoved.add(chunkSel);SE.card();
-        if(chunkMoved.size>=2){
-          logLines(["🧊 あなた（シャチコロ係）が氷の塊を動かした"]);
-          proceedTurn([]);
-        }else{chunkSel=chunkMoved.has(0)?1:0;render()}
-      },!ok||chunkMoved.has(chunkSel));
-    }
+    mkBtn("👆 上下左右のマスをタップ",false,()=>{},true);
     $("waitBtn").style.display="none";
-    $("goBtn").disabled=true;$("goBtn").textContent="🧊🧊";
+    const stuck=chunkStuck()&&chunkMoved.size<2;
+    $("goBtn").disabled=!stuck;$("goBtn").textContent=stuck?"🧊▶":"🧊🧊";
+    $("goBtn").onclick=()=>{if(!chunkStuck())return;
+      logLines(["🧊 氷の塊は動かせるマスがなかった"]);proceedTurn([])};
     return;
   }
   $("goBtn").onclick=()=>{
     if(busy||!G||uiPhase!=="play")return;const c=myChoice();if(!c)return;
     busy=true;SE.splash();executeTurn(c)};
   mkBtn("🃏",cardUseOpen,()=>{cardUseOpen=!cardUseOpen;SE.card();drawCardUse()});
-  if(me.pos>0){mkBtn("⬆🪨",sel.dir>0,()=>{sel.dir=1;sel.crack=null;sel.crackAt=null;render()});
-               mkBtn("⬇🏠",sel.dir<0,()=>{sel.dir=-1;sel.crack=null;sel.crackAt=null;render()})}
+  if(me.pos>0){mkBtn("⬆🪨 沖",sel.dir>0,()=>{sel.dir=1;sel.crack=null;sel.crackAt=null;render()},false,sel.dir>0?"dirOn":"dirOff");
+               mkBtn("⬇🏠 岸",sel.dir<0,()=>{sel.dir=-1;sel.crack=null;sel.crackAt=null;render()},false,sel.dir<0?"dirOn":"dirOff")}
   /* 上がる／泳ぐは進んだ先のすき間で2択（drawCrackChoice） */
   /* 財宝カード：タップで選ぶ→移動カード→▶で同時出し（1ターン1枚・翌ターンから） */
   const guide=$("chanceGuide");
@@ -1849,7 +1995,7 @@ function drawControls(){
   for(let n=1;n<=maxCard;n++){const b=document.createElement("button");
     b.className="mcard c"+n+((me.hand.includes(n)||(n===7&&sel.treasure&&sel.treasure.id==="seven"))?"":" used")+
       ((sel.card===n||sel.card2===n)?" sel":"");
-    b.innerHTML="<small>"+n+"</small>"+n;
+    b.textContent=n;
     b.disabled=(!(me.hand.includes(n)||(n===7&&sel.treasure&&sel.treasure.id==="seven")))||busy||drift||sel.climb;
     b.onclick=()=>{
       const clockSel=sel.treasure&&sel.treasure.id==="clock";
