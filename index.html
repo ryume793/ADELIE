@@ -46,48 +46,123 @@ label.lab{font-weight:800;text-align:center;display:block;margin:12px 0 6px}
 .pchip.out{opacity:.5}
 .pchip b{font-size:12.5px}
 #boardWrap{grid-area:board;min-height:0;position:relative;margin:4px 8px;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,40,70,.35);
- background:linear-gradient(180deg,#8fd4f5,#cdeffb 18%,#35a8c9 45%,#0b6d94 100%)}
-#boardScroll{position:absolute;inset:0;overflow:auto;scrollbar-width:none}
-#boardScroll::-webkit-scrollbar{display:none}
+ background:
+  radial-gradient(ellipse 60% 26% at 78% -6%,rgba(140,255,205,.5),transparent 70%),
+  radial-gradient(ellipse 46% 20% at 22% -4%,rgba(190,160,255,.38),transparent 70%),
+  linear-gradient(180deg,#79c7ef 0,#c9f0fd 14%,#7fd0e8 30%,#1d9bbd 58%,#0a6a96 82%,#054a73 100%)}
+/* 雪（2層ドリフト） */
+#boardWrap::before,#boardWrap::after{content:"";position:absolute;inset:-40px 0;z-index:6;pointer-events:none;
+ background-image:radial-gradient(circle,rgba(255,255,255,.95) 1.4px,transparent 1.9px),
+  radial-gradient(circle,rgba(255,255,255,.75) 1px,transparent 1.5px);
+ background-size:97px 83px,61px 53px;background-position:0 0,31px 17px;animation:snowFall 9s linear infinite}
+#boardWrap::after{background-size:137px 113px,83px 71px;opacity:.55;animation-duration:14s}
+@keyframes snowFall{from{transform:translateY(-40px)}to{transform:translateY(40px)}}
+@media (prefers-reduced-motion:reduce){#boardWrap::before,#boardWrap::after{animation:none}}
+#boardScroll{position:absolute;inset:0;overflow:hidden} /* 5レーン常時表示：スクロールしない */
 #board{position:relative;margin:0 auto}
-.band{position:absolute;border-radius:6px}
-.band.shore{background:linear-gradient(180deg,#6b5a4a,#4a3d31)}
-.band.floe{background:linear-gradient(180deg,#ffffff,#dff2fd 70%,#b9e2f7);box-shadow:inset 0 -8px 0 rgba(90,170,220,.45)}
-.band.crack{background:linear-gradient(180deg,#7fd8e8,#1593b8)}
-.band.stone{background:linear-gradient(180deg,#f4fbff,#cfe9f7 60%,#8fb8cc)}
+.band{position:absolute;border-radius:7px;overflow:hidden}
+.band::before{content:"";position:absolute;inset:0;pointer-events:none}
+.band.shore{background:
+  radial-gradient(circle at 22% 30%,rgba(255,255,255,.85) 0 7%,transparent 8%),
+  radial-gradient(circle at 70% 72%,rgba(255,255,255,.7) 0 6%,transparent 7%),
+  radial-gradient(circle at 45% 55%,#8a7a68 0 9%,transparent 10%),
+  radial-gradient(circle at 82% 22%,#6e5f4f 0 8%,transparent 9%),
+  linear-gradient(180deg,#7d6c59,#57493a 60%,#3d3227);
+ box-shadow:inset -5px 0 8px rgba(0,0,0,.35),inset 0 6px 0 rgba(255,255,255,.55)}
+.band.floe{background:
+  radial-gradient(circle,rgba(255,255,255,.95) 1.2px,transparent 1.8px),
+  repeating-linear-gradient(115deg,transparent 0 34px,rgba(120,195,235,.28) 34px 36px,transparent 36px 71px),
+  repeating-linear-gradient(24deg,transparent 0 47px,rgba(160,215,245,.35) 47px 48.5px,transparent 48.5px 93px),
+  linear-gradient(180deg,#ffffff,#eef9ff 34%,#d3edfc 72%,#a9dcf6);
+ background-size:53px 41px,auto,auto,auto;
+ box-shadow:inset 0 7px 0 rgba(255,255,255,.9),inset 0 -9px 0 rgba(84,166,219,.5),
+  inset 5px 0 7px rgba(110,190,235,.45),inset -5px 0 7px rgba(110,190,235,.45)}
+.band.crack{background:
+  radial-gradient(circle,rgba(230,252,255,.85) 1.3px,transparent 2px),
+  repeating-radial-gradient(ellipse 26px 9px at 50% 0,transparent 0 12px,rgba(255,255,255,.35) 12px 14px,transparent 14px 26px),
+  linear-gradient(180deg,#69d7ea,#1499c2 45%,#076d9c);
+ background-size:37px 29px,auto,auto;
+ box-shadow:inset 5px 0 8px rgba(4,70,110,.4),inset -5px 0 8px rgba(4,70,110,.4)}
+.band.stone{background:
+  radial-gradient(circle at 30% 24%,#9aa7ad 0 6%,transparent 7%),
+  radial-gradient(circle at 66% 40%,#7e8b92 0 7%,transparent 8%),
+  radial-gradient(circle at 44% 68%,#aeb9be 0 6%,transparent 7%),
+  radial-gradient(circle at 80% 78%,#8b979d 0 6%,transparent 7%),
+  radial-gradient(circle,rgba(255,255,255,.95) 1.2px,transparent 1.8px),
+  linear-gradient(180deg,#ffffff,#e3f3fb 55%,#b5d9ec);
+ background-size:auto,auto,auto,auto,47px 39px,auto;
+ box-shadow:inset 0 7px 0 rgba(255,255,255,.9),inset 0 -9px 0 rgba(84,166,219,.45)}
 .band .blab{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;color:rgba(8,60,90,.55);
  font-size:var(--blab,13px);letter-spacing:.1em;pointer-events:none;text-align:center}
-.cell{position:absolute;border:1px solid rgba(255,255,255,.5);border-radius:4px}
+.cell{position:absolute;border:1px solid rgba(23,101,145,.16);border-radius:4px}
+.laneLine{position:absolute;left:4px;right:4px;border-top:1.5px dashed rgba(10,90,135,.28);z-index:1;pointer-events:none}
+.nest{position:absolute;transform:translate(-50%,-50%);z-index:8;pointer-events:none;text-align:center;line-height:1}
+.nest .slots{display:flex;gap:2px;justify-content:center}
+.nest .slot{width:9px;height:7px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.75);background:rgba(0,0,0,.18)}
+.nest .slot.full{border-style:solid;border-color:#d8dde0;background:radial-gradient(circle at 35% 30%,#cfd6da,#7d8a91 70%)}
 .cell.star::after{content:"★";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#f5b301;font-size:var(--star,20px)}
-.piece{position:absolute;transform:translate(-50%,-50%);text-align:center;transition:left .45s ease,top .45s ease;z-index:5;pointer-events:none}
-.piece .body{width:var(--piece,40px);height:var(--piece,40px);margin:0 auto;border-radius:50%;background:#fff;border:3px solid #999;
- display:flex;align-items:center;justify-content:center;font-size:calc(var(--piece,40px)*.62);box-shadow:0 3px 7px rgba(0,40,70,.4);position:relative;
+.piece{position:absolute;transform:translate(-50%,-50%);text-align:center;transition:left .65s ease,top .65s ease;z-index:5;pointer-events:none}
+.piece .body{width:var(--piece,40px);height:calc(var(--piece,40px)*1.12);margin:0 auto;border-radius:50%;background:rgba(255,255,255,.55);border:3px solid #999;
+ display:flex;align-items:center;justify-content:center;box-shadow:0 3px 7px rgba(0,40,70,.4);position:relative;
  transition:width .35s ease,height .35s ease,border-radius .35s ease,background .35s ease}
-.piece .pengIcon{display:block;line-height:1;transition:transform .45s ease}
+.piece .pengIcon{display:block;width:88%;height:94%;transition:transform .45s ease}
+.piece .pengSvg{width:100%;height:100%;overflow:visible}
+.piece .flipper{transform-origin:50% 18%}
+.piece .flipperL{animation:flapL 1.9s ease-in-out infinite}
+.piece .flipperR{animation:flapR 1.9s ease-in-out infinite}
+@keyframes flapL{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-9deg)}}
+@keyframes flapR{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(9deg)}}
 /* 氷上では立つ（よちよち） */
 .piece.surface .body{border-radius:48% 48% 44% 44%/56% 56% 40% 40%;animation:waddle 1.9s ease-in-out infinite}
-.piece.surface .pengIcon{transform:rotate(0deg)}
 @keyframes waddle{0%,100%{transform:rotate(-3.5deg) translateY(0)}50%{transform:rotate(3.5deg) translateY(-1.5px)}}
-/* 泳ぐときはうつ伏せ（頭を進行方向へ、水面を横長に） */
-.piece.water .body{width:calc(var(--piece,40px)*1.5);height:calc(var(--piece,40px)*.74);border-radius:999px;
- background:linear-gradient(180deg,#e3f6ff,#9fdcf5);animation:swimBob 1.15s ease-in-out infinite}
+/* 歩く：速いよちよち＋上下 */
+.piece.act-walk .body{animation:walkBob .32s ease-in-out 4}
+@keyframes walkBob{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(7deg) translateY(-4px)}}
+/* 泳ぐときはうつ伏せ（頭を進行方向へ）＋波乗り */
+.piece.water .body{width:calc(var(--piece,40px)*1.5);height:calc(var(--piece,40px)*.78);border-radius:999px;
+ background:linear-gradient(180deg,rgba(227,246,255,.95),rgba(159,220,245,.9));animation:swimBob 1.15s ease-in-out infinite}
 .piece.water .pengIcon{transform:rotate(82deg)}
 .piece.water.dirback .pengIcon{transform:rotate(-82deg)}
+.piece.water .flipperL,.piece.water .flipperR{animation-duration:.55s}
 .piece.water::before{content:"〰️";position:absolute;top:38%;left:-1.15em;font-size:calc(var(--piece,40px)*.5);
  opacity:.75;z-index:-1;pointer-events:none}
 .piece.water.dirback::before{left:auto;right:-1.15em}
 .piece.water .carry{right:-4px;top:-11px}
-@keyframes swimBob{0%,100%{transform:translateY(1.5px) rotate(-2deg)}50%{transform:translateY(-2px) rotate(2deg)}}
-@media (prefers-reduced-motion:reduce){.piece .body{animation:none}}
+@keyframes swimBob{0%,100%{transform:translateY(1.5px) rotate(-2deg)}50%{transform:translateY(-2.5px) rotate(2deg)}}
+/* 泳いで進む：イルカ跳び（ポーポイジング） */
+.piece.act-swim .body{animation:porpoise .65s ease-in-out 1}
+@keyframes porpoise{0%{transform:translateY(2px) rotate(-6deg)}38%{transform:translateY(-13px) rotate(7deg)}
+ 72%{transform:translateY(3px) rotate(-5deg)}100%{transform:translateY(0) rotate(0)}}
+/* 流氷へジャンプ：大きく弧を描いて着地でぽよん */
+.piece.act-jump .body{animation:jumpArc .68s ease-in-out 1}
+@keyframes jumpArc{0%{transform:translateY(4px) scale(.92) rotate(-8deg)}
+ 45%{transform:translateY(-22px) scale(1.06) rotate(6deg)}
+ 78%{transform:translateY(1px) scale(1.1,.86)}100%{transform:translateY(0) scale(1)}}
+/* 海へ飛び込む：頭から回転して水しぶき */
+.piece.act-dive .body{animation:diveArc .68s ease-in-out 1}
+@keyframes diveArc{0%{transform:translateY(-3px) rotate(0)}42%{transform:translateY(-15px) rotate(38deg)}
+ 78%{transform:translateY(5px) rotate(72deg) scale(.94)}100%{transform:translateY(0) rotate(0)}}
+.piece.act-hurt .body{animation:hurtSpin .68s ease-in-out 1}
+@keyframes hurtSpin{0%{transform:rotate(0)}55%{transform:rotate(200deg) translateY(-8px)}100%{transform:rotate(360deg)}}
+.piece .splash{position:absolute;left:50%;bottom:-7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;
+ border:3px solid rgba(220,248,255,.95);opacity:0;pointer-events:none}
+.piece.act-jump .splash,.piece.act-dive .splash{animation:splashRing .68s ease-out 1}
+@keyframes splashRing{0%,55%{transform:scale(.4);opacity:0}72%{opacity:1}100%{transform:scale(2.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.piece .body,.piece .flipper{animation:none}}
 .piece .nm{font-size:9.5px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,30,50,.9);white-space:nowrap}
 .piece .carry{position:absolute;right:-9px;top:-9px;font-size:calc(var(--piece,40px)*.42)}
-.orca{position:absolute;transform:translate(-50%,-50%);font-size:var(--orca,34px);z-index:4;pointer-events:none;transition:left .5s ease,top .5s ease;
- filter:drop-shadow(0 3px 4px rgba(0,30,50,.5))}
-.orca .obody{font-size:calc(var(--orca,34px)*.62);opacity:.75}
-.chunk{position:absolute;transform:translate(-50%,-50%);font-size:var(--chunk,27px);z-index:3;pointer-events:none;transition:left .5s,top .5s}
-#minimap{position:absolute;right:6px;top:8px;bottom:8px;width:16px;background:rgba(255,255,255,.35);border-radius:9px;z-index:8}
-#minimap .mdot{position:absolute;left:50%;width:11px;height:11px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #fff}
-#minimap .mgoal{position:absolute;left:50%;transform:translate(-50%,-50%);font-size:11px}
+.orca{position:absolute;z-index:4;pointer-events:none;transition:left .6s ease,top .6s ease;
+ filter:drop-shadow(0 4px 5px rgba(0,30,50,.45))}
+.orca svg{width:100%;height:100%;display:block;overflow:visible}
+.orca .tail{transform-origin:16% 50%;animation:tailWag 1.1s ease-in-out infinite}
+@keyframes tailWag{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+.orcaHead{position:absolute;transform:translate(-50%,-50%);z-index:3;pointer-events:none;
+ border:2.5px dashed rgba(220,50,40,.75);border-radius:50%;background:rgba(255,80,60,.10)}
+.orcaBodyCell{position:absolute;transform:translate(-50%,-50%);z-index:2;pointer-events:none;
+ border:2px dotted rgba(20,60,90,.4);border-radius:50%}
+.chunk{position:absolute;transform:translate(-50%,-50%);z-index:3;pointer-events:none;transition:left .5s,top .5s;
+ filter:drop-shadow(0 3px 4px rgba(0,50,90,.4))}
+.chunk svg{width:100%;height:100%;display:block}
 .skyDecor,.seaDecor{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;
  padding:0 16px;pointer-events:none;z-index:1;white-space:nowrap;overflow:hidden}
 .skyDecor{top:0;height:var(--skyH,30px);color:rgba(255,255,255,.95);font-weight:900;
@@ -101,11 +176,6 @@ label.lab{font-weight:800;text-align:center;display:block;margin:12px 0 6px}
 #rotateGuide .msg{font-size:17px;font-weight:700;line-height:1.7}
 @keyframes rotatePhone{0%,25%{transform:rotate(0deg)}60%,100%{transform:rotate(90deg)}}
 @media (orientation:portrait) and (max-width:1024px){#rotateGuide{display:flex}}
-@media (orientation:landscape){#minimap{display:none}}
-#boardWrap[data-view="fit"] #minimap{display:none}
-#viewBtn{position:absolute;left:8px;top:8px;z-index:9;border:none;background:rgba(255,255,255,.92);
- border-radius:999px;padding:6px 12px;font-weight:900;font-size:13px;color:var(--ink);
- box-shadow:0 2px 8px rgba(0,40,70,.35)}
 #hintBar{grid-area:hint;margin:0 8px;background:rgba(6,58,94,.88);color:#eaf7ff;border-radius:10px;padding:4px 10px;font-size:12.5px;line-height:1.4;min-height:28px}
 #controls{grid-area:controls;padding:4px 8px}
 #cards{display:flex;gap:7px;justify-content:center}
@@ -126,6 +196,46 @@ label.lab{font-weight:800;text-align:center;display:block;margin:12px 0 6px}
 .chcard.sel{border-color:var(--accent);background:linear-gradient(180deg,#fff4e8,#ffd9ae);box-shadow:0 3px 0 #e56f1d}
 .cell.pick{cursor:pointer;background:rgba(255,138,61,.35);z-index:2}
 .chunk.sel{filter:drop-shadow(0 0 6px #ff8a3d)}
+/* ===== 盤面オーバーレイ（5レーンの上に表示） ===== */
+#chanceRow{position:absolute;left:6px;right:6px;bottom:5px;z-index:14;display:flex;gap:6px;overflow-x:auto;
+ padding:3px;scrollbar-width:none}
+#chanceRow::-webkit-scrollbar{display:none}
+#chanceRow:empty{display:none}
+#cardUsePanel{position:absolute;top:6px;right:6px;z-index:26;max-height:calc(100% - 12px);overflow-y:auto;background:rgba(255,255,255,.96);border-radius:14px;
+ padding:8px 10px;box-shadow:0 8px 24px rgba(0,40,70,.4);font-size:12px;max-width:min(92%,430px)}
+#cardUsePanel h3{margin:0 0 5px;font-size:13.5px;display:flex;align-items:center;gap:8px}
+#cardUsePanel h3 button{margin-left:auto;border:none;background:#e3f0f8;border-radius:999px;
+ padding:2px 10px;font-weight:900;cursor:pointer}
+.cuRow{display:flex;align-items:center;gap:3px;margin:3px 0;white-space:nowrap}
+.cuRow .cuName{width:64px;font-weight:900;overflow:hidden;text-overflow:ellipsis}
+.cuCard{display:inline-flex;align-items:center;justify-content:center;width:23px;height:27px;border-radius:6px;
+ border:2px solid #d7e6ef;background:#fff;font-weight:900;font-size:15px;position:relative}
+.cuCard.used{opacity:.3;background:#dfe7ec;color:#5b6b74}
+.cuCard.used::after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+ color:#c0392b;font-size:16px}
+.cuCard.locked{opacity:.35;background:#cfd8de}
+.cuLegend{color:#37586b;font-size:11px;margin-top:4px}
+#treasureFx{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
+ pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,220,110,.34),transparent 62%)}
+#treasureFx.hidden{display:none!important}
+#treasureFx .tcardFx{pointer-events:auto;cursor:pointer;text-align:center;width:min(300px,72%);max-height:calc(100% - 10px);overflow:hidden;
+ background:linear-gradient(160deg,#fff8e1,#ffe9a8 55%,#ffd35e);border:4px solid #e8b93c;border-radius:20px;
+ padding:14px 18px 16px;box-shadow:0 18px 44px rgba(90,55,0,.45),0 0 0 6px rgba(255,240,190,.65);
+ animation:treasureIn 1.7s ease-in-out 1}
+#treasureFx .tGem{font-size:40px;display:block;line-height:1.1;animation:gemSpin 1.7s ease-in-out 1}
+#treasureFx .tWho{font-weight:900;font-size:17px;color:#7a5200}
+#treasureFx .tName{font-weight:900;font-size:24px;color:#5c3d00;line-height:1.25}
+#treasureFx .tDesc{font-size:13px;color:#6b4d12;line-height:1.55;margin-top:4px}
+#treasureFx .spark{position:absolute;font-size:20px;pointer-events:none;animation:sparkFly 1.5s ease-out 1}
+@keyframes treasureIn{0%{transform:perspective(600px) rotateY(90deg) scale(.5);opacity:0}
+ 22%{transform:perspective(600px) rotateY(0) scale(1.12);opacity:1}
+ 34%{transform:scale(1)}82%{transform:scale(1) translateY(0);opacity:1}
+ 100%{transform:scale(.94) translateY(-16px);opacity:0}}
+@keyframes gemSpin{0%{transform:scale(.3) rotate(-40deg)}30%{transform:scale(1.35) rotate(12deg)}
+ 55%{transform:scale(1) rotate(0)}100%{transform:scale(1.08) rotate(6deg)}}
+@keyframes sparkFly{0%{transform:translate(0,0) scale(.5);opacity:0}25%{opacity:1}
+ 100%{transform:translate(var(--dx),var(--dy)) scale(1.25) rotate(160deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){#treasureFx .tcardFx,#treasureFx .tGem,#treasureFx .spark{animation:none}}
 /* modal */
 .modal{position:fixed;inset:0;z-index:50;background:rgba(4,38,60,.62);display:flex;align-items:center;justify-content:center;padding:14px}
 .modal .box{background:#fff;border-radius:20px;max-width:620px;width:100%;max-height:92dvh;overflow-y:auto;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.4)}
@@ -154,20 +264,18 @@ footer a{color:#fff}
  #hintBar{margin:4px 3px 2px 6px;font-size:11.5px;line-height:1.45;overflow-y:auto;max-height:82px}
  #log{height:auto;min-height:32px;margin:0 3px 5px 6px;font-size:11px}
  #controls{display:grid;grid-template-columns:auto minmax(0,1fr);
-  grid-template-areas:"dir cards" "chance chance" "action action";column-gap:8px;
+  grid-template-areas:"dir cards" "action action";column-gap:8px;
   padding:3px 8px 5px 6px;margin:2px 6px 5px 0;border-radius:14px;
   background:linear-gradient(180deg,rgba(10,110,150,.28),rgba(4,58,94,.5))}
  #dirRow{grid-area:dir;flex-wrap:wrap;align-content:center;justify-content:flex-start;
-  margin-bottom:0!important;max-width:232px}
- #dirRow .btn{flex:1 1 44%;padding:5px 8px;font-size:13px;white-space:nowrap}
- #chanceRow{grid-area:chance;max-height:56px;padding:2px}
- #chanceRow:empty{display:none}
- .chcard{width:104px}
+  margin-bottom:0!important;max-width:184px}
+ #dirRow .btn{flex:1 1 auto;padding:5px 7px;font-size:12px;white-space:nowrap}
+ .chcard{width:214px;max-height:78px;overflow-y:auto;font-size:11px;background:linear-gradient(180deg,rgba(255,248,225,.96),rgba(255,233,168,.96))}
  #cards{grid-area:cards;align-items:center;flex-wrap:wrap}
- .mcard{width:40px;height:50px;font-size:23px}
+ .mcard{width:36px;height:46px;font-size:21px}
  #controls>.row:last-child{grid-area:action;margin-top:4px!important;justify-content:flex-end}
  #controls .btn.big{padding:9px 22px!important}
- #boardWrap[data-view="fit"] .piece .nm{display:none}
+ .piece .nm{display:none}
  /* ホーム／入口も横画面で収まるように */
  #gate{gap:8px;padding:10px}
  #gate .peng{font-size:52px}
@@ -226,7 +334,7 @@ footer a{color:#fff}
   <div class="panel hint" style="text-align:left">
     <b>📱 画面の向きについて</b><br>
     ADELIEは横画面専用です。上が空、下が海で、岸から小石の山まで盤面全体が一度に見えます。<br>
-    盤面左上の「🔍 拡大」を押すと、あなたのペンギンを追いかける大きな表示にも切り替えられます。<br>
+    5つのレーンは常に全部見えています。財宝カードやお知らせは盤面の上に重ねて表示されます。<br>
     縦向きのときは、横向き案内が出ます。
   </div>
   <footer>
@@ -245,13 +353,13 @@ footer a{color:#fff}
   <div id="players"></div>
   <div id="boardWrap">
     <div id="boardScroll"><div id="board"></div></div>
-    <button id="viewBtn" type="button">🔍 拡大</button>
-    <div id="minimap"></div>
+    <div id="chanceRow"></div>
+    <div id="cardUsePanel" class="hidden"></div>
+    <div id="treasureFx" class="hidden"></div>
   </div>
   <div id="hintBar"></div>
   <div id="controls">
     <div class="row" id="dirRow" style="margin-bottom:6px"></div>
-    <div id="chanceRow"></div>
     <div id="cards"></div>
     <div class="row" style="margin-top:8px">
       <button class="btn" id="waitBtn">😴 休む（カード回収）</button>
@@ -343,7 +451,7 @@ function breathe(G,p,events,keepUsed){
 }
 function injure(G,p,events,why){
   p.lives--;
-  events.push("🦈 "+p.name+"はシャチに襲われて大ケガ！（"+why+"）家族はあと"+Math.max(0,p.lives)+"匹");
+  events.push("⚠️ "+p.name+"はシャチに襲われて大ケガ！（"+why+"）家族はあと"+Math.max(0,p.lives)+"匹");
   if(p.carrying){p.carrying=false;events.push("🪨 運んでいた小石は海に返ってしまった…")}
   if(p.lives<=0){p.retired=true;events.push("🏳️ "+p.name+"の家族は全員リタイヤした")}
   else{p.pos=0;p.mode="surface";p.dir=1;p.fatigue=0;p.hand=[1,2,3,4,5,6];p.immune=1;p.chunkGot=false;
@@ -428,7 +536,7 @@ function orcaStep(G,o,dpos,dlane,events){
     if(dlane)dlane=-dlane;
     pos=o.pos+dpos;lane=o.lane+dlane;
     if(pos<1||pos>MAXPOS||lane<0||lane>=LANES||chunkAt(G,pos,lane))return false;
-    if(events)events.push("🦈 シャチは氷の塊／行き止まりで方向転換した");
+    if(events)events.push("↩️ シャチは氷の塊／行き止まりで方向転換した");
   }
   o.pos=pos;o.lane=lane;
   orcaHitCheck(G,o,events);
@@ -446,7 +554,7 @@ function orcaPhase(G,events,forceFace){
       if(drum){events.push("🥁 怒りの太鼓で★は無効！振り直し");continue}
       if(G.opts.chance){const roller=G.players[G.roller%G.players.length];
         if(!roller.retired&&!roller.finished)drawChance(G,roller,events,"シャチコロ★");}
-      else events.push("🦈 シャチは動かなかった");
+      else events.push("💤 シャチは動かなかった");
       moved++;continue;
     }
     const front=[1,0,0,2,0,0,4][face],side=[0,1,-1,0,2,-2,0][face];
@@ -562,7 +670,7 @@ function movePlayer(G,idx,choice,tide,events){
     if(others.length){
       others.sort((a,b)=>b.chance.length-a.chance.length||b.stones-a.stones||goalDist(a)-goalDist(b));
       const got=others[0].chance.pop();p.chance.push(got);
-      events.push("💪 "+p.name+"はシャチの胴体に止まった！勇気をたたえ、"+others[0].name+"から財宝カードをもらった");
+      events.push("💪 "+p.name+"はシャチの胴体に止まった！勇気をたたえ、"+others[0].name+"から財宝カード「"+chanceById(got.id).name+"」をもらった");
     }else{
       events.push("💪 "+p.name+"はシャチの胴体に止まった！勇気をたたえ、山から財宝カードをもらった");
       drawChance(G,p,events,"シャチの胴体");
@@ -700,7 +808,7 @@ function applyChance(G,idx,id,events,opts){
     case "orb":{const others=G.players.filter((q,i)=>i!==idx&&!q.retired&&q.chance.length);
       if(others.length){others.sort((a,b)=>b.chance.length-a.chance.length||b.stones-a.stones||goalDist(a)-goalDist(b));
         const got=others[0].chance.pop();p.chance.push(got);
-        events.push("🔮 "+others[0].name+"から財宝カードを奪った！");}
+        events.push("🔮 "+p.name+"は"+others[0].name+"から財宝カード「"+chanceById(got.id).name+"」を奪った！");}
       else events.push("🔮 …奪える財宝カードがなかった");break}
     case "trumpet":G.fx.tideBoost=5;break;
     case "oxygen":p.fatigue=0;breathe(G,p,events);break;
@@ -821,6 +929,7 @@ const SE={bell:()=>{tone(880,0,.4,"sine",.14);tone(1320,.08,.5,"sine",.1)},
   card:()=>tone(660,0,.12,"square",.05),
   orca:()=>{tone(140,0,.5,"sawtooth",.1);tone(110,.15,.6,"sawtooth",.1)},
   stone:()=>{tone(1046,0,.3,"sine",.13);tone(1568,.12,.45,"sine",.11)},
+  treasure:()=>[880,1174,1568,2093,2637].forEach((f,i)=>tone(f,i*.09,.5,"sine",.12)),
   win:()=>[523,659,784,1046,1318].forEach((f,i)=>tone(f,i*.14,.5,"triangle",.14))};
 const BGM_NOTES={home:[523,587,659,784,659,587,523,440],game:[440,523,587,659,587,523,494,440,392,440,523,587]};
 function startBGM(mode){stopBGM();if(!soundOn)return;bgmMode=mode;let i=0;
@@ -873,7 +982,7 @@ const TUTORIAL=[
  {e:"🌊",t:"潮流に流される！",p:"水中でいちばん小さいカードを出したペンギンは、潮流で<b>＋2マス</b>余分に進みます（同点は全員）。小さいカードで一気に泳ぐチャンスにも、行き過ぎる罠にもなります。"},
  {e:"💨",t:"呼吸と息切れ",p:"流氷の間の<b>すき間</b>で止まるか、流氷の上に上がると呼吸できて、カードを全部回収できます。水中でカードを使い切ると<b>息切れ</b>して、潮に2マス流されるだけに。息切れするたび、使える最大カードが1つずつ減ります（岸に戻れば回復）。"},
  {e:"🧊🚶",t:"氷の上は安全だけど遅い",p:"すき間を通過するとき「流氷へ跳ぶ」を選ぶと氷の上に上がれます。シャチに襲われませんが、歩く速さは<b>カード−3</b>（最低1）。氷の上では「休む」でカード回収もできます。海へ戻るときはすき間から飛び込みます。"},
- {e:"🦈",t:"シャチに注意！",p:"毎ターン、シャチコロ係が氷の塊2個を1マスずつ動かしてからシャチコロを振り、3匹のシャチが動きます。シャチの<b>頭</b>に当たると大ケガして、家族の次のペンギンが岸から引き継ぎます（家族は3匹）。胴体の上に止まると勇気がたたえられ、財宝をもらえます。"},
+ {e:"⚫⚪",t:"シャチに注意！",p:"毎ターン、シャチコロ係が氷の塊2個を1マスずつ動かしてからシャチコロを振り、3匹のシャチが動きます。シャチの<b>頭</b>に当たると大ケガして、家族の次のペンギンが岸から引き継ぎます（家族は3匹）。胴体の上に止まると勇気がたたえられ、財宝をもらえます。"},
  {e:"🏠🎯",t:"岸にはピッタリ！",p:"岸は高いので、<b>ピッタリのカード</b>でないと上がれず折り返しになります。潮流で流されてピッタリでも上がれません。遠くから一気に上陸するのがベテランペンギンの証です。"},
  {e:"💎",t:"財宝カード",p:"小石の上でピッタリ止まる、シャチの胴体に止まる、氷の塊の上に止まるなどで財宝が手に入ります。手に入れた<b>次のターンから</b>、移動カードと一緒に1ターン1枚使えます。なしモードも選べます。"},
 ];
@@ -938,16 +1047,66 @@ $("glossaryBtn").onclick=showGlossary;
 /* ---- ゲーム進行 ---- */
 let G=null,sel={card:null,card2:null,dir:1,crack:"jump",treasure:null,climb:false},busy=false;
 let uiPhase="play",placeSel=[],chunkSel=0,chunkMoved=new Set();
-let viewMode="fit"; /* fit=盤面全体 / zoom=拡大して追従 */
+let cardUseOpen=false; /* みんなの移動カード使用状況パネル */
+let prevPieces={},prevOrcas=[],prevChunks=[]; /* 移動アニメ用 */
+const treasureQueue=[];let treasureShowing=false,treasureGen=0;
 const landscape=()=>window.innerWidth>window.innerHeight;
 function logLines(lines){const el=$("log");
-  for(const l of lines){const d=document.createElement("div");d.textContent=l;el.appendChild(d)}
+  for(const l of lines){const d=document.createElement("div");d.textContent=l;el.appendChild(d);
+    queueTreasureFx(l)}
   el.scrollTop=el.scrollHeight}
+/* 財宝カード入手：エフェクト＋アナウンス（盤面オーバーレイ、順番に表示） */
+function queueTreasureFx(line){
+  let m=line.match(/^💎 (.+?)は財宝カード「(.+?)」を手に入れた/);
+  if(!m)m=line.match(/^💪 (.+?)はシャチの胴体に止まった！.*財宝カード「(.+?)」をもらった/);
+  if(!m)m=line.match(/^🔮 (.+?)は.+?から財宝カード「(.+?)」を奪った/);
+  if(!m)return;
+  const card=CHANCE.find(c=>c.name===m[2]);
+  treasureQueue.push({who:m[1],name:m[2],desc:card?card.desc:""});
+  if(!treasureShowing)showNextTreasureFx();
+}
+function showNextTreasureFx(){
+  const fx=$("treasureFx"),item=treasureQueue.shift();
+  if(!item){treasureShowing=false;fx.classList.add("hidden");fx.innerHTML="";return}
+  treasureShowing=true;SE.treasure();
+  const sparks=["✨","⭐","💎","✨","🌟","✨","💫","✨"].map((e,i)=>{
+    const a=i/8*Math.PI*2,dx=Math.round(Math.cos(a)*150),dy=Math.round(Math.sin(a)*105);
+    return '<span class="spark" style="left:50%;top:50%;--dx:'+dx+'px;--dy:'+dy+'px">'+e+'</span>'}).join("");
+  fx.innerHTML=sparks+'<div class="tcardFx" role="status"><span class="tGem">💎</span>'+
+    '<div class="tWho">'+item.who+' が財宝カードをゲット！</div>'+
+    '<div class="tName">「'+item.name+'」</div>'+
+    (item.desc?'<div class="tDesc">'+item.desc+'<br>次のターンから使えます</div>':"")+'</div>';
+  fx.classList.remove("hidden");
+  const card=fx.querySelector(".tcardFx");
+  let done=false;const gen=treasureGen;
+  const next=()=>{if(done||gen!==treasureGen)return;done=true;showNextTreasureFx()};
+  card.onclick=next;setTimeout(next,1750);
+}
+/* みんなの移動カード使用状況（自分のターンにボタンで盤面オーバーレイ表示） */
+function drawCardUse(){
+  const panel=$("cardUsePanel");
+  if(!cardUseOpen||!G){panel.classList.add("hidden");panel.innerHTML="";return}
+  panel.innerHTML='<h3>🃏 みんなの移動カード<button id="cuClose" type="button">閉じる ✕</button></h3>'+
+   G.players.map(p=>{
+     const maxN=p.hand.includes(7)?7:6;let cards="";
+     for(let n=1;n<=maxN;n++){
+       const locked=n<=6&&n>6-p.fatigue,has=p.hand.includes(n);
+       cards+='<span class="cuCard c'+n+(has?"":locked?" locked":" used")+'">'+n+'</span>';
+     }
+     return '<div class="cuRow"><span class="cuName"><span style="color:'+p.color+'">●</span> '+p.name+'</span>'+
+       cards+'<span>'+(p.retired?"🏳️":p.finished?"🏆":p.mode==="water"?"🤿":"🧊")+'</span></div>';
+   }).join("")+
+   '<div class="cuLegend">明るい＝まだ残っている ／ ✕＝使用済み ／ 灰色＝疲労で使えない</div>';
+  panel.classList.remove("hidden");
+  $("cuClose").onclick=()=>{cardUseOpen=false;SE.card();drawCardUse()};
+}
 function startGame(){
   lockLandscape();
   G=newGame({players:cfg.players,level:cfg.level,stones:cfg.stones,chance:cfg.chance,chunkMode:cfg.chunkMode});
   $("home").classList.add("hidden");$("gameScreen").classList.remove("hidden");
   $("log").innerHTML="";busy=false;placeSel=[];chunkMoved=new Set();
+  cardUseOpen=false;prevPieces={};prevOrcas=[];prevChunks=[];
+  treasureQueue.length=0;treasureShowing=false;treasureGen++;$("treasureFx").classList.add("hidden");
   logLines(["🏁 レース開始！小石を"+cfg.stones+"個、岸へ運ぼう。"+(cfg.chance?"財宝カードあり💎":"財宝カードなしモード"),
     "🎲 最初のシャチコロ係は"+G.players[G.roller].name+"。氷の塊の配置は"+G.players[G.placer].name+"。"]);
   startBGM("game");
@@ -959,9 +1118,11 @@ function startGame(){
   beginTurn();
 }
 $("startBtn").onclick=startGame;
-$("quitBtn").onclick=()=>{G=null;$("gameScreen").classList.add("hidden");
+$("quitBtn").onclick=()=>{G=null;cardUseOpen=false;treasureQueue.length=0;treasureShowing=false;treasureGen++;
+  $("treasureFx").classList.add("hidden");$("gameScreen").classList.add("hidden");
   $("home").classList.remove("hidden");startBGM("home")};
 function beginTurn(){
+  cardUseOpen=false;
   if(!G)return;
   if(G.gameOver)return showResult();
   /* 氷の塊フェイズ：係がシャチコロの前に2個を1マスずつ動かす */
@@ -987,6 +1148,7 @@ function proceedTurn(ev){
   render();
 }
 function executeTurn(myC){
+  cardUseOpen=false;
   const ev=[];
   if(myC&&sel.treasure)declareChance(G,0,sel.treasure.id,sel.treasure.opts);
   for(let i=1;i<G.players.length;i++)cpuDeclareChance(G,i);
@@ -1076,30 +1238,25 @@ function askFlute(id){
 /* ---- 描画 ---- */
 function render(follow){
   if(!G)return;
-  $("turnInfo").textContent="ターン"+(G.turn+1)+"／目標🪨"+G.opts.stones+
+  $("turnInfo").textContent="ターン"+(G.turn+1)+
     "／シャチコロ係："+G.players[G.roller].name+(G.opts.chance?"":"／財宝カードなし");
   $("players").innerHTML=G.players.map((p,i)=>
     '<div class="pchip'+(i===0?" me":"")+(p.retired||p.finished?" out":"")+'"><b><span style="color:'+p.color+'">●</span> '+p.name+'</b> '+
-    (p.finished?"🏆"+p.rank+"位":p.retired?"🏳️":(p.mode==="water"?"🤿水中":"🧊氷上"))+'<br>🪨×'+p.stones+(p.carrying?"＋運搬中":"")+
-    '　🐧×'+Math.max(0,p.lives)+(G.opts.chance?'　💎×'+p.chance.length:"")+
+    (p.finished?"🏆"+p.rank+"位":p.retired?"🏳️":(p.mode==="water"?"🤿水中":"🧊氷上"))+
+    '<br>🐧×'+Math.max(0,p.lives)+(G.opts.chance?'　💎×'+p.chance.length:"")+
     (p.fatigue?'　😮‍💨最大'+(6-p.fatigue):"")+'</div>').join("");
-  drawBoard(follow);drawControls();drawHint();
+  drawBoard(follow);drawControls();drawHint();drawCardUse();
 }
-function effView(){return uiPhase==="place"?"zoom":viewMode} /* 配置はタップしやすい拡大表示 */
+/* 5レーンは常に全部表示（拡大・スクロールなし）。表示や決定ボタンは盤面オーバーレイで */
 function boardGeom(){
-  const wrap=$("boardWrap"),W=wrap.clientWidth,H=wrap.clientHeight,fit=effView()==="fit";
+  const wrap=$("boardWrap"),W=wrap.clientWidth,H=wrap.clientHeight;
   if(landscape()){
-    /* 盤面の上=空、下=海の帯を確保し、その間で盤面を最大化 */
-    const pad=Math.max(20,Math.min(36,H*.13));
-    if(fit){const cw=(W-8)/(MAXPOS+1),ch=(H-pad*2-4)/LANES;
-      return{land:true,fit,cw,ch,W:W,H:H,topPad:pad,botPad:pad}}
-    const cw=46,ch=Math.max(40,(H-pad*2-8)/LANES);
-    return{land:true,fit,cw,ch,W:cw*(MAXPOS+1)+8,H:H,topPad:pad,botPad:pad};
+    const pad=Math.max(16,Math.min(26,H*.09)); /* 上=空、下=海の帯 */
+    const cw=(W-8)/(MAXPOS+1),ch=(H-pad*2-4)/LANES;
+    return{land:true,cw,ch,W:W,H:H,topPad:pad,botPad:pad};
   }
-  if(fit){const cw=(W-8)/LANES,ch=(H-8)/(MAXPOS+1);
-    return{land:false,fit,cw,ch,W:W,H:H}}
-  const cw=Math.max(44,(W-34)/LANES),ch=54;
-  return{land:false,fit,cw,ch,W:cw*LANES+8,H:ch*(MAXPOS+1)+8};
+  const cw=(W-8)/LANES,ch=(H-8)/(MAXPOS+1);
+  return{land:false,cw,ch,W:W,H:H};
 }
 function xy(g,pos,lane){
   if(g.land)return{x:4+(pos+0.5)*g.cw,y:(g.topPad||0)+2+(lane+0.5)*g.ch};
@@ -1109,15 +1266,38 @@ function bandRect(g,p0,p1){
   if(g.land)return{left:4+p0*g.cw,top:(g.topPad||0)+2,width:(p1-p0+1)*g.cw,height:g.ch*LANES};
   return{left:4,top:4+(MAXPOS-p1)*g.ch,width:g.cw*LANES,height:(p1-p0+1)*g.ch};
 }
+/* アデリーペンギン（黒い頭・白い目の輪・オレンジのくちばし） */
+const PENG_SVG='<svg class="pengSvg" viewBox="0 0 60 70" aria-hidden="true">'+
+ '<ellipse cx="22" cy="67" rx="8" ry="3.2" fill="#f39c2c"/><ellipse cx="39" cy="67" rx="8" ry="3.2" fill="#f39c2c"/>'+
+ '<path class="flipper flipperL" d="M13 30 Q2 42 7 56 Q15 50 16 38 Z" fill="#17242e"/>'+
+ '<path class="flipper flipperR" d="M47 30 Q58 42 53 56 Q45 50 44 38 Z" fill="#17242e"/>'+
+ '<ellipse cx="30" cy="42" rx="17" ry="24" fill="#1d2c38"/>'+
+ '<ellipse cx="30" cy="47" rx="11.5" ry="18" fill="#ffffff"/>'+
+ '<circle cx="30" cy="17" r="13.5" fill="#17242e"/>'+
+ '<circle cx="24.5" cy="15" r="4.6" fill="#ffffff"/><circle cx="35.5" cy="15" r="4.6" fill="#ffffff"/>'+
+ '<circle cx="24.5" cy="15.5" r="2.1" fill="#10181f"/><circle cx="35.5" cy="15.5" r="2.1" fill="#10181f"/>'+
+ '<path d="M25.5 21 L34.5 21 L30 27 Z" fill="#f39c2c"/></svg>';
+/* シャチ（2マス分：右が頭。白い目の後ろの斑・白い腹・背びれ・尾びれ） */
+const ORCA_SVG='<svg viewBox="0 0 220 96" aria-hidden="true">'+
+ '<path class="tail" d="M34 48 L6 24 Q14 48 6 72 Z" fill="#14232f"/>'+
+ '<path d="M30 48 Q52 16 118 12 Q186 10 210 40 Q218 48 210 56 Q184 84 112 84 Q54 82 30 48 Z" fill="#172a38"/>'+
+ '<path d="M52 66 Q104 88 168 76 Q204 66 210 52 Q196 74 150 80 Q92 84 52 66 Z" fill="#ffffff"/>'+
+ '<path d="M104 14 Q112 -8 128 -12 Q126 6 122 15 Z" fill="#14232f"/>'+
+ '<path d="M118 72 Q128 92 146 96 Q140 76 130 68 Z" fill="#14232f"/>'+
+ '<ellipse cx="176" cy="34" rx="17" ry="8" fill="#ffffff" transform="rotate(-14 176 34)"/>'+
+ '<circle cx="196" cy="46" r="3.4" fill="#ffffff"/><circle cx="196.8" cy="46" r="1.8" fill="#0b141c"/>'+
+ '<path d="M188 62 Q200 66 211 56" stroke="#8fa9b8" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+/* 氷の塊 */
+const CHUNK_SVG='<svg viewBox="0 0 80 64" aria-hidden="true">'+
+ '<path d="M8 54 L18 26 L34 10 L54 16 L70 34 L74 54 Z" fill="#cfeefc" stroke="#7fc6e8" stroke-width="3"/>'+
+ '<path d="M18 26 L40 34 L34 10 M40 34 L54 16 M40 34 L70 34 M40 34 L46 54" stroke="#ffffff" stroke-width="3" fill="none"/>'+
+ '<path d="M8 54 L74 54 L68 62 L14 62 Z" fill="#8fd0f0"/></svg>';
 function drawBoard(follow){
   const g=boardGeom(),board=$("board");
   board.style.width=g.W+"px";board.style.height=g.H+"px";board.innerHTML="";
-  $("boardWrap").dataset.view=g.fit?"fit":"zoom";
-  $("viewBtn").textContent=g.fit?"🔍 拡大":"🗺 全体";
-  const cellMin=Math.min(g.cw,g.ch),piece=Math.max(17,Math.min(40,cellMin*1.3));
+  const cellMin=Math.min(g.cw,g.ch),piece=Math.max(17,Math.min(42,g.ch*.92));
   board.style.setProperty("--piece",piece+"px");
-  board.style.setProperty("--orca",Math.max(16,piece*.95)+"px");
-  board.style.setProperty("--chunk",Math.max(14,piece*.8)+"px");
+  board.style.setProperty("--cw",g.cw+"px");board.style.setProperty("--ch",g.ch+"px");
   board.style.setProperty("--blab",Math.max(9,Math.min(13,cellMin*.6))+"px");
   board.style.setProperty("--star",Math.max(11,Math.min(20,cellMin*.9))+"px");
   if(g.land){
@@ -1126,7 +1306,7 @@ function drawBoard(follow){
     const sky=document.createElement("div");sky.className="skyDecor";
     sky.innerHTML="<span>🏔️</span><span>ADELIE</span><span>🏔️</span>";board.appendChild(sky);
     const sea=document.createElement("div");sea.className="seaDecor";
-    sea.innerHTML="<span>〰️🫧</span><span>🦈</span><span>🫧〰️</span>";board.appendChild(sea);
+    sea.innerHTML="<span>〰️🫧</span><span>🫧</span><span>🫧〰️</span>";board.appendChild(sea);
   }
   const bands=[{p:[0,0],cls:"shore",lab:"岸🏠"}]
     .concat(CRACKS.map(c=>({p:[c,c],cls:"crack",lab:"すき間💨"})))
@@ -1146,35 +1326,75 @@ function drawBoard(follow){
       else if(placeSel.length<2)placeSel.push({pos,lane});
       SE.card();render()};
     board.appendChild(d)}
+  if(g.land)for(let lane=1;lane<LANES;lane++){const d=document.createElement("div");
+    d.className="laneLine";d.style.top=((g.topPad||0)+2+lane*g.ch)+"px";board.appendChild(d)}
+  /* 岸の巣：運んだ小石はボード上で見える（目標の数だけ枠、運ぶと石が入る） */
+  G.players.forEach(p=>{const pt=xy(g,0,p.lane);const d=document.createElement("div");
+    d.className="nest";d.style.left=pt.x+"px";d.style.top=(pt.y+g.ch*.34)+"px";
+    let slots="";for(let k=0;k<G.opts.stones;k++)
+      slots+='<span class="slot'+(k<p.stones?" full":"")+'"></span>';
+    d.innerHTML='<div class="slots">'+slots+'</div>';board.appendChild(d)});
   const chunkList=uiPhase==="place"?placeSel:G.chunks;
   chunkList.forEach((c,i)=>{const pt=xy(g,c.pos,c.lane);const d=document.createElement("div");
     d.className="chunk"+(uiPhase==="chunk"&&i===chunkSel?" sel":"");
-    d.textContent="🧊";d.style.left=pt.x+"px";d.style.top=pt.y+"px";board.appendChild(d)});
-  for(const o of G.orcas){const pt=xy(g,o.pos,o.lane);const d=document.createElement("div");
-    d.className="orca";d.innerHTML='🦈<span class="obody">〰️</span>';
-    d.style.left=pt.x+"px";d.style.top=pt.y+"px";
-    d.style.transform="translate(-50%,-50%) scaleX("+(g.land?(o.dir>0?-1:1):1)+") rotate("+(g.land?0:(o.dir>0?-90:90))+"deg)";
-    board.appendChild(d)}
-  G.players.forEach((p,i)=>{if(p.retired)return;
-    const pt=xy(g,p.pos,p.lane);const d=document.createElement("div");
-    d.className="piece "+p.mode+(p.dir<0?" dirback":"");
-    d.style.left=pt.x+"px";d.style.top=pt.y+"px";d.style.zIndex=i===0?7:5;
-    d.innerHTML='<div class="body" style="border-color:'+p.color+'"><span class="pengIcon">🐧</span>'+
-      (p.carrying?'<span class="carry">🪨</span>':"")+'</div><div class="nm">'+p.name+'</div>';
+    d.innerHTML=CHUNK_SVG;
+    d.style.width=Math.min(g.cw*1.25,g.ch*1.15)+"px";
+    d.style.height=Math.min(g.cw*1.0,g.ch*.95)+"px";
+    const pv=prevChunks[i];
+    if(pv&&(pv.pos!==c.pos||pv.lane!==c.lane)){const pp=xy(g,pv.pos,pv.lane);
+      d.style.left=pp.x+"px";d.style.top=pp.y+"px";
+      requestAnimationFrame(()=>{d.style.left=pt.x+"px";d.style.top=pt.y+"px"});
+    }else{d.style.left=pt.x+"px";d.style.top=pt.y+"px"}
     board.appendChild(d)});
-  const mm=$("minimap");mm.innerHTML='<div class="mgoal" style="top:4%">★</div><div class="mgoal" style="top:96%">🏠</div>';
-  G.players.forEach(p=>{if(p.retired)return;const d=document.createElement("div");
-    d.className="mdot";d.style.background=p.color;
-    d.style.top=(96-(p.pos/MAXPOS)*92)+"%";mm.appendChild(d)});
-  const sc=$("boardScroll"),me=G.players[0],pt=xy(g,me.pos,me.lane);
-  if(g.fit)sc.scrollTo({left:0,top:0});
-  else if(uiPhase==="place"){
-    const cpt=xy(g,12,2);
-    sc.scrollTo({left:Math.max(0,cpt.x-sc.clientWidth/2),
-      top:Math.max(0,cpt.y-sc.clientHeight/2),behavior:"auto"});
-  }
-  else sc.scrollTo({left:Math.max(0,pt.x-sc.clientWidth/2),
-    top:Math.max(0,pt.y-sc.clientHeight/2),behavior:follow?"smooth":"auto"});
+  prevChunks=chunkList.map(c=>({pos:c.pos,lane:c.lane}));
+  /* シャチ：頭マス＋胴体マスの2マス分を1匹で描く（頭=赤い点線） */
+  G.orcas.forEach((o,i)=>{
+    const head=xy(g,o.pos,o.lane),bodyPos=o.pos-o.dir;
+    if(bodyPos>=0&&bodyPos<=MAXPOS){const bp=xy(g,bodyPos,o.lane);
+      const bd=document.createElement("div");bd.className="orcaBodyCell";
+      bd.style.width=(g.cw*.92)+"px";bd.style.height=(g.ch*.92)+"px";
+      bd.style.left=bp.x+"px";bd.style.top=bp.y+"px";board.appendChild(bd)}
+    const hd=document.createElement("div");hd.className="orcaHead";
+    hd.style.width=(g.cw*.96)+"px";hd.style.height=(g.ch*.96)+"px";
+    hd.style.left=head.x+"px";hd.style.top=head.y+"px";board.appendChild(hd);
+    const mid=xy(g,o.pos-o.dir*.5,o.lane),d=document.createElement("div");
+    d.className="orca";d.innerHTML=ORCA_SVG;
+    const bodyOut=bodyPos<0||bodyPos>MAXPOS; /* 操りの笛で胴体が盤外のときは尾を切らさない */
+    if(bodyOut&&g.land)mid.x=head.x-o.dir*g.cw*.24;
+    d.style.width=(g.cw*(bodyOut?1.52:2.02))+"px";d.style.height=Math.min(g.ch*1.45,g.cw*.95)+"px";
+    const flip=g.land?(o.dir>0?1:-1):1,rot=g.land?0:(o.dir>0?-90:90);
+    d.style.transform="translate(-50%,-50%) scaleX("+flip+") rotate("+rot+"deg)";
+    const pv=prevOrcas[i];
+    if(pv&&(pv.pos!==o.pos||pv.lane!==o.lane)){
+      const pp=xy(g,pv.pos-pv.dir*.5,pv.lane);
+      d.style.left=pp.x+"px";d.style.top=pp.y+"px";
+      requestAnimationFrame(()=>{d.style.left=mid.x+"px";d.style.top=mid.y+"px"});
+    }else{d.style.left=mid.x+"px";d.style.top=mid.y+"px"}
+    board.appendChild(d)});
+  prevOrcas=G.orcas.map(o=>({pos:o.pos,lane:o.lane,dir:o.dir}));
+  G.players.forEach((p,i)=>{if(p.retired)return;
+    const pt=xy(g,p.pos,p.lane),pv=prevPieces[i];
+    let act="";
+    if(pv){
+      if(p.lives<pv.lives)act=" act-hurt";
+      else if(pv.mode==="water"&&p.mode==="surface")act=" act-jump";
+      else if(pv.mode==="surface"&&p.mode==="water")act=" act-dive";
+      else if(p.pos!==pv.pos||p.lane!==pv.lane)act=p.mode==="water"?" act-swim":" act-walk";
+    }
+    const d=document.createElement("div");
+    d.className="piece "+p.mode+(p.dir<0?" dirback":"")+act;
+    d.style.zIndex=i===0?7:5;
+    d.innerHTML='<div class="body" style="border-color:'+p.color+'">'+
+      '<span class="pengIcon">'+PENG_SVG+'</span>'+
+      (p.carrying?'<span class="carry">🪨</span>':"")+
+      '<span class="splash"></span></div><div class="nm">'+p.name+'</div>';
+    if(pv&&(pv.pos!==p.pos||pv.lane!==p.lane)){
+      const pp=xy(g,pv.pos,pv.lane);
+      d.style.left=pp.x+"px";d.style.top=pp.y+"px";
+      requestAnimationFrame(()=>{d.style.left=pt.x+"px";d.style.top=pt.y+"px"});
+    }else{d.style.left=pt.x+"px";d.style.top=pt.y+"px"}
+    board.appendChild(d)});
+  G.players.forEach((p,i)=>{prevPieces[i]={pos:p.pos,lane:p.lane,mode:p.mode,lives:p.lives}});
 }
 function drawControls(){
   const me=G.players[0],drift=me.mode==="water"&&!me.hand.length&&!sel.climb;
@@ -1218,6 +1438,7 @@ function drawControls(){
   $("goBtn").onclick=()=>{
     if(busy||!G||uiPhase!=="play")return;const c=myChoice();if(!c)return;
     busy=true;SE.splash();executeTurn(c)};
+  mkBtn("🃏 みんなのカード",cardUseOpen,()=>{cardUseOpen=!cardUseOpen;SE.card();drawCardUse()});
   if(me.pos>0){mkBtn("⬆ 沖へ（小石）",sel.dir>0,()=>{sel.dir=1;render()});
                mkBtn("⬇ 岸へ（家）",sel.dir<0,()=>{sel.dir=-1;render()})}
   if(me.mode==="water"&&isCrack(me.pos))
@@ -1269,9 +1490,9 @@ function drawHint(){
     h="😮‍💨 息切れ！潮に2マス流されます。すき間で止まれば呼吸できますが、最大カードが1減ります。ほかの人は潮流を受けません。";
   else if(me.pos===0)h="🏠 岸から出発！カードを選んで沖へ。すき間で飛び込めばそのまま泳げます。小さいカードは潮流＋2のチャンス。";
   else if(me.mode==="water"&&isCrack(me.pos))
-    h="💨 すき間にいます。流氷へ上がるか、泳ぎ続けるか選べます。シャチの頭（🦈）に注意！";
+    h="💨 すき間にいます。流氷へ上がるか、泳ぎ続けるか選べます。シャチの頭（赤い点線のマス）に注意！";
   else if(me.mode==="water")
-    h="🤿 水中です。カードを出すと泳ぎます。最小カードなら潮流＋2。すき間で止まる／跳んで上がると呼吸してカード回収。シャチの頭（🦈）に注意！";
+    h="🤿 水中です。カードを出すと泳ぎます。最小カードなら潮流＋2。すき間で止まる／跳んで上がると呼吸してカード回収。シャチの頭（赤い点線のマス）に注意！";
   else h="🧊 氷の上は安全。歩く速さはカード−3。「休む」でカード回収。すき間では飛び込むか、歩いて次の流氷へ渡るか選べます。";
   if(uiPhase==="play"&&me.carrying&&me.pos>0)h+=" 🪨 小石を運搬中：岸へはピッタリのカードで上陸！（あと"+me.pos+"マス）";
   if(uiPhase==="play"&&!me.carrying&&me.pos>0)h+=" ★小石の山まであと"+(MAXPOS-me.pos)+"マス。";
@@ -1280,7 +1501,6 @@ function drawHint(){
 window.addEventListener("resize",()=>{if(G&&!$("gameScreen").classList.contains("hidden"))render()});
 window.addEventListener("orientationchange",()=>setTimeout(()=>{
   if(G&&!$("gameScreen").classList.contains("hidden"))render()},120));
-$("viewBtn").onclick=()=>{viewMode=viewMode==="fit"?"zoom":"fit";SE.card();render()};
 /* ---- 入口 ---- */
 function lockLandscape(){try{const o=screen.orientation;
   if(o&&o.lock)o.lock("landscape").catch(()=>{})}catch(e){}}
