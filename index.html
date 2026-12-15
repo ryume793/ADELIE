@@ -104,6 +104,22 @@ label.lab{font-weight:800;text-align:center;display:block;margin:12px 0 6px}
 .nest .slots{display:flex;gap:2px;justify-content:center}
 .nest .slot{width:9px;height:7px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.75);background:rgba(0,0,0,.18)}
 .nest .slot.full{border-style:solid;border-color:#d8dde0;background:radial-gradient(circle at 35% 30%,#cfd6da,#7d8a91 70%)}
+.cellMark{position:absolute;z-index:2;pointer-events:none;border:3px solid var(--mark,#333);border-radius:8px;
+ box-sizing:border-box;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9),0 0 0 1.5px rgba(0,45,75,.35)}
+.cellMark.me{border-width:3.5px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.95),0 0 0 2px rgba(0,45,75,.45),0 0 10px var(--mark,#333)}
+#crackChoice{position:absolute;z-index:27;transform:translate(-50%,-50%);display:flex;gap:6px;align-items:center;
+ background:rgba(6,58,94,.94);border:3px solid #ffd35e;border-radius:999px;padding:5px 7px;box-shadow:0 8px 22px rgba(0,40,70,.5)}
+#crackChoice.hidden{display:none!important}
+#crackChoice .ccLab{color:#fff;font-weight:900;font-size:12px;white-space:nowrap;padding:0 2px}
+#crackChoice button{border:none;border-radius:999px;padding:8px 13px;font-size:16px;font-weight:900;cursor:pointer;background:#fff;color:#084a6e;white-space:nowrap}
+#crackChoice button.sel{background:#ffd35e;color:#5c3d00;box-shadow:inset 0 0 0 2px #e8b93c}
+#chanceGuide{grid-area:chanceGuide;font-size:12px;font-weight:800;color:#fff8e1;text-align:center;line-height:1.35;padding:1px 4px}
+#chanceGuide:empty{display:none}
+.chcard .badge{display:inline-block;border-radius:999px;padding:1px 7px;font-size:10.5px;font-weight:900;margin:2px 0}
+.chcard .badge.ok{background:#1e9e57;color:#fff}
+.chcard .badge.wait{background:#8a9aa5;color:#fff}
+.chcard .badge.now{background:#e67e22;color:#fff}
+.chcard.sel .badge{background:#e56f1d;color:#fff}
 .cell.star::after{content:"★";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#f5b301;font-size:var(--star,20px)}
 .piece{position:absolute;transform:translate(-50%,-50%);text-align:center;transition:left .95s cubic-bezier(.45,.05,.35,1),top .95s cubic-bezier(.45,.05,.35,1);z-index:5;pointer-events:none}
 /* 駒デザインv3：枠なし、体色そのもので見分ける。姿勢は奥=上/手前=下が基準で、
@@ -159,7 +175,7 @@ label.lab{font-weight:800;text-align:center;display:block;margin:12px 0 6px}
 @media (prefers-reduced-motion:reduce){.piece .body,.piece .flipper{animation:none}}
 .piece .nm{font-size:9.5px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,30,50,.9);white-space:nowrap}
 .piece .carry{position:absolute;right:-9px;top:-9px;font-size:calc(var(--piece,40px)*.42)}
-.orca{position:absolute;z-index:4;pointer-events:none;transition:left 1.05s cubic-bezier(.4,.05,.3,1),top 1.05s cubic-bezier(.4,.05,.3,1);animation:orcaSwim 1.05s ease-in-out infinite;
+.orca{position:absolute;z-index:4;pointer-events:none;transition:left 1.05s cubic-bezier(.4,.05,.3,1),top 1.05s cubic-bezier(.4,.05,.3,1),transform .5s ease;animation:orcaSwim 1.05s ease-in-out infinite;
  filter:drop-shadow(0 4px 5px rgba(0,30,50,.45))}
 .orca svg{width:100%;height:100%;display:block;overflow:visible}
 .orca .tail{transform-box:fill-box;transform-origin:94% 50%;animation:tailWag 1.1s ease-in-out infinite}
@@ -357,7 +373,7 @@ footer a{color:#fff}
  #hintBar{margin:4px 3px 2px 6px;font-size:11.5px;line-height:1.45;overflow-y:auto;max-height:82px}
  #log{height:auto;min-height:32px;margin:0 3px 5px 6px;font-size:11px}
  #controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
-  grid-template-areas:"dir cards action" "chance chance chance";column-gap:8px;
+  grid-template-areas:"dir cards action" "chanceGuide chanceGuide chanceGuide" "chance chance chance";column-gap:8px;
   padding:3px 6px;margin:2px 0 0;border-radius:14px;
   background:linear-gradient(180deg,rgba(10,110,150,.28),rgba(4,58,94,.5))}
  #dirRow{grid-area:dir;flex-wrap:wrap;align-content:center;justify-content:flex-start;
@@ -438,7 +454,7 @@ footer a{color:#fff}
 
 <div id="gameScreen" class="hidden">
   <div id="topbar">
-    <span class="ttl">🐧 ADELIE</span><span id="turnInfo"></span>
+    <span id="turnInfo"></span>
     <button id="alignBtn" title="縦画面の盤面配置">⇄</button><button id="gRulesBtn">📘</button><button id="gSoundBtn">🔊</button><button id="quitBtn">✕</button>
   </div>
   <div id="players"></div>
@@ -446,6 +462,7 @@ footer a{color:#fff}
   <div id="boardWrap">
     <div id="boardScroll"><div id="board"></div></div>
     <div id="revealBar"></div>
+    <div id="crackChoice" class="hidden"></div>
     <div id="cardUsePanel" class="hidden"></div>
     <div id="treasureFx" class="hidden"></div>
   </div>
@@ -454,6 +471,7 @@ footer a{color:#fff}
   <div id="controls">
     <div class="row" id="dirRow" style="margin-bottom:6px"></div>
     <div id="cards"></div>
+    <div id="chanceGuide"></div>
     <div id="chanceRow"></div>
     <div class="row" style="margin-top:8px">
       <button class="btn" id="waitBtn">😴</button>
@@ -511,8 +529,9 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 /* ゴールまでの距離（運搬中は岸まで、そうでなければ小石の山まで） */
 const goalDist=p=>p.carrying?p.pos:MAXPOS-p.pos;
 
+const LANE_MAP={1:[2],2:[1,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,3,4]}; /* 2人=2・4、3人=1・3・5、4人=3以外、5人=全部（1始まり） */
 function newPlayer(i,isHuman,n){
-  return {name:NAMES[i],color:playerColors(n)[i],lane:i,human:!!isHuman,pos:0,mode:"surface",dir:1,
+  return {name:NAMES[i],color:playerColors(n)[i],lane:(LANE_MAP[n]||LANE_MAP[5])[i],human:!!isHuman,pos:0,mode:"surface",dir:1,
     carrying:false,stones:0,lives:3,fatigue:0,hand:[1,2,3,4,5,6],chance:[],retired:false,immune:0,mod:{},
     chunkGot:false,finished:false,rank:0,chanceUsedTurn:-1};
 }
@@ -523,7 +542,7 @@ function newGame(opts){
   const roller=ri(opts.players); /* 最初のシャチコロ係はランダム、以降時計回り */
   const G={opts,players,turn:0,roller,placer:(roller-1+opts.players)%opts.players,
     deck,discard:[],log:[],winner:-1,finishOrder:[],gameOver:false,continueMode:false,askedContinue:false,
-    orcas:[{pos:12,lane:1,dir:-1},{pos:18,lane:3,dir:-1},{pos:23,lane:0,dir:-1}],
+    orcas:[{pos:12,lane:1,dir:-1,faceDpos:-1,faceDlane:0},{pos:18,lane:3,dir:-1,faceDpos:-1,faceDlane:0},{pos:23,lane:0,dir:-1,faceDpos:-1,faceDlane:0}],
     chunks:[],pendingChance:{},
     fx:{noTide:false,tideBoost:2,blizzard:false,orcaSleep:false,orcaDouble:false,sleepTurn:false}};
   if(opts.chunkMode==="random")autoPlaceChunks(G);
@@ -615,6 +634,10 @@ function autoChunkPhase(G,events){
 }
 /* ---- シャチ ---- */
 const DICE=["前1","右1","左1","前2","右2","左2","前4","★"];
+function orcaFace(o){ /* 頭の向き（最後に進んだ方向）。旧データはdirから補う */
+  if(o.faceDpos||o.faceDlane)return{dpos:o.faceDpos||0,dlane:o.faceDlane||0};
+  return{dpos:o.dir||-1,dlane:0};}
+function orcaBody(o){const f=orcaFace(o);return{pos:o.pos-f.dpos,lane:o.lane-f.dlane};}
 function orcaHitCheck(G,o,events){
   for(const p of G.players){
     if(p.retired||p.finished||p.mode!=="water")continue;
@@ -632,7 +655,7 @@ function orcaStep(G,o,dpos,dlane,events){
     if(pos<1||pos>MAXPOS||lane<0||lane>=LANES||chunkAt(G,pos,lane))return false;
     if(events)events.push("↩️ シャチは氷の塊／行き止まりで方向転換した");
   }
-  o.pos=pos;o.lane=lane;
+  o.pos=pos;o.lane=lane;o.faceDpos=dpos;o.faceDlane=dlane; /* 横移動では頭もその方向へ */
   orcaHitCheck(G,o,events);
   return true;
 }
@@ -759,7 +782,7 @@ function movePlayer(G,idx,choice,tide,events){
     if(!p.hand.length)breathe(G,p,events);
   }
   /* シャチの胴体に止まったら勇気のごほうび */
-  if(p.mode==="water"&&G.opts.chance&&G.orcas.some(o=>o.pos-o.dir===p.pos&&o.lane===p.lane)){
+  if(p.mode==="water"&&G.opts.chance&&G.orcas.some(o=>{const b=orcaBody(o);return b.pos===p.pos&&b.lane===p.lane})){
     const others=G.players.filter((q,i)=>i!==idx&&!q.retired&&q.chance.length);
     if(others.length){
       others.sort((a,b)=>b.chance.length-a.chance.length||b.stones-a.stones||goalDist(a)-goalDist(b));
@@ -998,7 +1021,7 @@ function cpuUseChance(G,idx,events){
 }
 if(typeof module!=="undefined"&&module.exports){
   module.exports={newGame,autoPlaceChunks,placeChunks,autoChunkPhase,moveChunk,chunkMoves,
-    orcaPhase,resolveTurn,cpuChoice,cpuDeclareChance,cpuUseChance,declareChance,
+    orcaPhase,orcaFace,orcaBody,orcaStep,resolveTurn,cpuChoice,cpuDeclareChance,cpuUseChance,declareChance,
     resolveChanceDeclarations,useChance,applyChance,movePlayer,CHANCE,MAXPOS,playerColors};
 }
 
@@ -1010,27 +1033,41 @@ const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
              set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let soundOn=store.get("adelie_sound",true);
-let AC=null,bgmTimer=null,bgmMode=null;
-function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+let AC=null,bgmTimer=null,bgmMode=null,masterIn=null;
+/* 音は耳に心地よく：マスター音量＋コンプレッサー＋ローパスで角を取り、
+   立ち上がりはなめらかに（クリック音なし）。矩形波・のこぎり波は使わない。 */
+function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();
+    const comp=AC.createDynamicsCompressor();
+    comp.threshold.value=-20;comp.ratio.value=6;comp.attack.value=.01;comp.release.value=.25;
+    const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=4800;lp.Q.value=.4;
+    masterIn=AC.createGain();masterIn.gain.value=.8;
+    masterIn.connect(lp);lp.connect(comp);comp.connect(AC.destination);
+  }catch(e){}}
   if(AC&&AC.state==="suspended")AC.resume();return AC}
-function tone(f,t0,dur,type,vol){if(!soundOn||!audio())return;
-  const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;
-  g.gain.setValueAtTime(vol||0.12,AC.currentTime+t0);
-  g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+t0+dur);
-  o.connect(g).connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+dur+0.05)}
-const SE={bell:()=>{tone(880,0,.4,"sine",.14);tone(1320,.08,.5,"sine",.1)},
-  splash:()=>{tone(300,0,.25,"triangle",.12);tone(520,.1,.3,"triangle",.1)},
-  card:()=>tone(660,0,.12,"square",.05),
-  orca:()=>{tone(140,0,.5,"sawtooth",.1);tone(110,.15,.6,"sawtooth",.1)},
-  stone:()=>{tone(1046,0,.3,"sine",.13);tone(1568,.12,.45,"sine",.11)},
-  treasure:()=>[880,1174,1568,2093,2637].forEach((f,i)=>tone(f,i*.09,.5,"sine",.12)),
-  win:()=>[523,659,784,1046,1318].forEach((f,i)=>tone(f,i*.14,.5,"triangle",.14))};
-const BGM_NOTES={home:[523,587,659,784,659,587,523,440],game:[440,523,587,659,587,523,494,440,392,440,523,587]};
+function tone(f,t0,dur,type,vol,glideTo){if(!soundOn||!audio())return;
+  const t=AC.currentTime+t0,o=AC.createOscillator(),g=AC.createGain();
+  o.type=type||"sine";o.frequency.setValueAtTime(f,t);
+  if(glideTo)o.frequency.exponentialRampToValueAtTime(glideTo,t+dur);
+  const v=vol||.08,atk=Math.min(.035,dur*.3);
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.exponentialRampToValueAtTime(v,t+atk);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(masterIn||AC.destination);
+  o.start(t);o.stop(t+dur+.05)}
+const SE={bell:()=>{tone(659,0,.5,"sine",.09);tone(988,.1,.65,"sine",.06)},
+  splash:()=>{tone(440,0,.35,"sine",.07,330);tone(587,.12,.4,"sine",.05,494)},
+  card:()=>tone(523,0,.14,"sine",.04,587),
+  orca:()=>{tone(98,0,.8,"triangle",.07,82);tone(147,.05,.7,"sine",.035,123)},
+  stone:()=>{tone(784,0,.4,"sine",.08);tone(1175,.14,.55,"sine",.06)},
+  treasure:()=>[659,784,988,1175].forEach((f,i)=>tone(f,i*.11,.6,"sine",.06)),
+  win:()=>[523,659,784,1046].forEach((f,i)=>tone(f,i*.16,.7,"triangle",.08))};
+const BGM_NOTES={home:[392,440,523,587,523,440,392,330],game:[349,392,440,523,440,392,330,392]};
 function startBGM(mode){stopBGM();if(!soundOn)return;bgmMode=mode;let i=0;
   const notes=BGM_NOTES[mode];
-  const tick=()=>{if(document.hidden)return;tone(notes[i%notes.length],0,.55,"triangle",.045);
-    if(i%2===0)tone(notes[i%notes.length]/2,0,.7,"sine",.035);i++};
-  tick();bgmTimer=setInterval(tick,mode==="home"?520:430)}
+  const tick=()=>{if(document.hidden)return;
+    if(i%8!==7)tone(notes[i%notes.length],0,.8,"triangle",.026);
+    if(i%4===0)tone(notes[i%notes.length]/2,0,1.1,"sine",.02);i++};
+  tick();bgmTimer=setInterval(tick,mode==="home"?560:520)}
 function stopBGM(){if(bgmTimer)clearInterval(bgmTimer);bgmTimer=null;bgmMode=null}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stopBGM();
   else if(bgmMode===null)startBGM(G&&!$("gameScreen").classList.contains("hidden")?"game":"home")});
@@ -1152,7 +1189,7 @@ $("rulesBtn").onclick=showRules;$("gRulesBtn").onclick=showRules;
 $("glossaryBtn").onclick=showGlossary;
 
 /* ---- ゲーム進行 ---- */
-let G=null,sel={card:null,card2:null,dir:1,crack:"jump",treasure:null,climb:false},busy=false;
+let G=null,sel={card:null,card2:null,dir:1,crack:null,crackAt:null,treasure:null,climb:false,swimFromCrack:false},busy=false;
 let uiPhase="play",placeSel=[],chunkSel=0,chunkMoved=new Set();
 let cardUseOpen=false; /* みんなの移動カード使用状況パネル */
 let reveal={dice:null,cards:null},gameGen=0; /* 盤面上の開示 */
@@ -1197,7 +1234,7 @@ function showNextTreasureFx(){
   fx.innerHTML=sparks+'<div class="tcardFx" role="status"><span class="tGem">💎</span>'+
     '<div class="tWho">'+item.who+' が財宝カードをゲット！</div>'+
     '<div class="tName">「'+item.name+'」</div>'+
-    (item.desc?'<div class="tDesc">'+item.desc+'<br>次のターンから使えます</div>':"")+'</div>';
+    (item.desc?'<div class="tDesc">'+item.desc+'<br>次のターンから、移動カードと一緒に使えるよ</div>':"")+'</div>';
   fx.classList.remove("hidden");
   const card=fx.querySelector(".tcardFx");
   let done=false;const gen=treasureGen;
@@ -1250,7 +1287,7 @@ function beginTurn(){
   if(cfg.chunkMode==="manual"&&G.roller===0){
     uiPhase="chunk";chunkSel=0;chunkMoved=new Set();
     const me=G.players[0];
-    sel={card:null,card2:null,dir:me.carrying?-1:1,crack:me.mode==="water"?"jump":"dive",treasure:null,climb:false};
+    sel={card:null,card2:null,dir:me.carrying?-1:1,crack:null,crackAt:null,treasure:null,climb:false,swimFromCrack:false};
     render();return;
   }
   const ev=[];autoChunkPhase(G,ev);proceedTurn(ev);
@@ -1264,7 +1301,7 @@ function proceedTurn(ev){
   reveal={dice:faces.length?faces.join(" → "):"😴",cards:null};
   uiPhase="play"; /* シャチが泳ぎ終わるまで待つ */
   const me=G.players[0];
-  sel={card:null,card2:null,dir:me.carrying?-1:1,crack:me.mode==="water"?"jump":"dive",treasure:null,climb:false};
+  sel={card:null,card2:null,dir:me.carrying?-1:1,crack:null,crackAt:null,treasure:null,climb:false,swimFromCrack:false};
   render();
   setTimeout(()=>{if(!G||gen!==gameGen)return;reveal.dice=null;busy=false;render();
     waitTreasure(gen,()=>{if(!G||gen!==gameGen)return;
@@ -1324,7 +1361,7 @@ function myChoice(){
   if(me.mode==="water"&&!me.hand.length&&!sel.climb)return{drift:true,dir:sel.dir};
   if(sel.climb)return{climb:true,dir:sel.dir};
   if(sel.card===null)return null;
-  const c={card:sel.card,dir:sel.dir,crack:sel.crack};
+  const c={card:sel.card,dir:sel.dir,crack:sel.crack||(me.mode==="water"?"jump":"dive")};
   if(sel.treasure&&sel.treasure.id==="clock"&&sel.card2)c.card2=sel.card2;
   return c;
 }
@@ -1377,7 +1414,7 @@ function render(follow){
     ' 🐧×'+Math.max(0,p.lives)+(G.opts.chance?' 💎×'+p.chance.length:"")+
     (p.fatigue?' 😮‍💨'+(6-p.fatigue):"")+'</div>').join("");
   drawSideInfo();
-  drawBoard(follow);drawControls();drawHint();drawCardUse();drawReveal();
+  drawBoard(follow);drawControls();drawCrackChoice();drawHint();drawCardUse();drawReveal();
 }
 /* 縦表示の両サイド情報（中央=左右に分け、寄せ=反対側にまとめる） */
 function drawSideInfo(){
@@ -1400,7 +1437,7 @@ function drawSideInfo(){
 function boardGeom(){
   const wrap=$("boardWrap"),W=wrap.clientWidth,H=wrap.clientHeight;
   if(landscape()){
-    const pad=Math.max(16,Math.min(26,H*.09)); /* 上=空、下=海の帯 */
+    const pad=Math.max(9,Math.min(16,H*.05)); /* 空・海の帯は薄く、盤面を大きく */
     const cw=(W-8)/(MAXPOS+1),ch=(H-pad*2-4)/LANES;
     return{land:true,cw,ch,W:W,H:H,topPad:pad,botPad:pad};
   }
@@ -1536,7 +1573,7 @@ function drawBoard(follow){
     board.style.setProperty("--skyH",g.topPad+"px");
     board.style.setProperty("--seaH",g.botPad+"px");
     const sky=document.createElement("div");sky.className="skyDecor";
-    sky.innerHTML="<span>🏔️</span><span>ADELIE</span><span>🏔️</span>";board.appendChild(sky);
+    sky.innerHTML="<span>🏔️</span><span>✨</span><span>🏔️</span>";board.appendChild(sky);
     const sea=document.createElement("div");sea.className="seaDecor";
     sea.innerHTML="<span>〰️🫧</span><span>🫧</span><span>🫧〰️</span>";board.appendChild(sea);
   }
@@ -1558,6 +1595,13 @@ function drawBoard(follow){
       else if(placeSel.length<2)placeSel.push({pos,lane});
       SE.card();render()};
     board.appendChild(d)}
+  /* いるマスを自分の色で程よく枠取り（白は薄青灰＋濃い影で氷上でも読める） */
+  G.players.forEach((p,i)=>{if(p.retired)return;const pt=xy(g,p.pos,p.lane);
+    const d=document.createElement("div");d.className="cellMark"+(i===0?" me":"");
+    const inset=i===0?1.5:2.5;
+    d.style.cssText="left:"+(pt.x-g.cw/2+inset)+"px;top:"+(pt.y-g.ch/2+inset)+"px;width:"+(g.cw-inset*2)+"px;height:"+(g.ch-inset*2)+"px";
+    d.style.setProperty("--mark",p.color==="#ffffff"?"#a9c2d6":p.color);
+    d.title=p.name;board.appendChild(d)});
   for(let lane=1;lane<LANES;lane++){const d=document.createElement("div");
     d.className="laneLine";
     if(g.land)d.style.top=((g.topPad||0)+2+lane*g.ch)+"px";
@@ -1583,37 +1627,43 @@ function drawBoard(follow){
     }else{d.style.left=pt.x+"px";d.style.top=pt.y+"px"}
     board.appendChild(d)});
   prevChunks=chunkList.map(c=>({pos:c.pos,lane:c.lane}));
-  /* シャチ：頭マス＋胴体マスの2マス分を1匹で描く（頭=赤い点線） */
+  /* シャチ：頭マス＋胴体マスの2マス分を1匹で描く（頭=赤い点線）。
+     頭は最後に進んだ方向を向く（横移動＝レーン方向に頭が向く） */
+  const orcaTransform=(f)=>{
+    const vx=g.land?f.dpos:f.dlane,vy=g.land?f.dlane:-f.dpos;
+    if(vx>0)return"translate(-50%,-50%)";
+    if(vx<0)return"translate(-50%,-50%) scaleX(-1)";
+    return"translate(-50%,-50%) rotate("+(vy>0?90:-90)+"deg)";};
   G.orcas.forEach((o,i)=>{
-    const head=xy(g,o.pos,o.lane),bodyPos=o.pos-o.dir;
-    if(bodyPos>=0&&bodyPos<=MAXPOS){const bp=xy(g,bodyPos,o.lane);
+    const f=orcaFace(o),body=orcaBody(o),head=xy(g,o.pos,o.lane);
+    const bodyOut=body.pos<0||body.pos>MAXPOS||body.lane<0||body.lane>=LANES;
+    if(!bodyOut){const bp=xy(g,body.pos,body.lane);
       const bd=document.createElement("div");bd.className="orcaBodyCell";
       bd.style.width=(g.cw*.92)+"px";bd.style.height=(g.ch*.92)+"px";
       bd.style.left=bp.x+"px";bd.style.top=bp.y+"px";board.appendChild(bd)}
     const hd=document.createElement("div");hd.className="orcaHead";
     hd.style.width=(g.cw*.96)+"px";hd.style.height=(g.ch*.96)+"px";
     hd.style.left=head.x+"px";hd.style.top=head.y+"px";board.appendChild(hd);
-    const mid=xy(g,o.pos-o.dir*.5,o.lane),d=document.createElement("div");
-    d.className="orca"+(o.dir<0?" dirback":"");d.innerHTML=ORCA_SVG;
-    const bodyOut=bodyPos<0||bodyPos>MAXPOS; /* 操りの笛で胴体が盤外のときは尾を切らさない */
-    if(bodyOut&&g.land)mid.x=head.x-o.dir*g.cw*.24;
-    if(bodyOut&&!g.land)mid.y=head.y+o.dir*g.ch*.24;
-    /* 背びれまで含めて読める高さに。長さは2マス分、体の厚みはシャープに保つ */
-    if(g.land){d.style.width=(g.cw*(bodyOut?1.52:2.02))+"px";
-      d.style.height=Math.min(g.ch*1.3,g.cw*1.45)+"px"}
-    else{ /* 縦：回転後の長さ=2マス分（縦）、太さ=1レーン分以下 */
-      d.style.width=(g.ch*(bodyOut?1.52:2.02))+"px";
-      d.style.height=Math.min(g.cw*.9,g.ch*1.35)+"px"}
-    const flip=g.land?(o.dir>0?1:-1):1,rot=g.land?0:(o.dir>0?-90:90);
-    d.style.transform="translate(-50%,-50%) scaleX("+flip+") rotate("+rot+"deg)";
+    const mid=xy(g,o.pos-f.dpos*.5,o.lane-f.dlane*.5),d=document.createElement("div");
+    d.className="orca";d.innerHTML=ORCA_SVG;
+    if(bodyOut){ /* 胴体が盤外のときは尾を切らさないよう頭寄りに */
+      if(g.land){mid.x=head.x-f.dpos*g.cw*.24;mid.y=head.y-f.dlane*g.ch*.24}
+      else{mid.x=head.x-f.dlane*g.cw*.24;mid.y=head.y+f.dpos*g.ch*.24}}
+    /* 長さは進む方向に2マス分、厚みはシャープに。背びれまで読める高さ */
+    const axisCell=g.land?(f.dpos?g.cw:g.ch):(f.dpos?g.ch:g.cw);
+    const thickCell=g.land?(f.dpos?g.ch:g.cw):(f.dpos?g.cw:g.ch);
+    d.style.width=(axisCell*(bodyOut?1.52:2.02))+"px";
+    d.style.height=Math.min(thickCell*(g.land?(f.dpos?1.3:1.15):(f.dpos?.9:1.3)),axisCell*(g.land?1.45:1.35))+"px";
     const pv=prevOrcas[i];
-    if(pv&&(pv.pos!==o.pos||pv.lane!==o.lane)){
-      const pp=xy(g,pv.pos-pv.dir*.5,pv.lane);
-      d.style.left=pp.x+"px";d.style.top=pp.y+"px";
-      requestAnimationFrame(()=>{d.style.left=mid.x+"px";d.style.top=mid.y+"px"});
-    }else{d.style.left=mid.x+"px";d.style.top=mid.y+"px"}
+    if(pv&&(pv.pos!==o.pos||pv.lane!==o.lane||pv.faceDpos!==f.dpos||pv.faceDlane!==f.dlane)){
+      const pf={dpos:pv.faceDpos||pv.dir||-1,dlane:pv.faceDlane||0};
+      const pp=xy(g,pv.pos-pf.dpos*.5,pv.lane-pf.dlane*.5);
+      d.style.left=pp.x+"px";d.style.top=pp.y+"px";d.style.transform=orcaTransform(pf);
+      requestAnimationFrame(()=>{d.style.left=mid.x+"px";d.style.top=mid.y+"px";
+        d.style.transform=orcaTransform(f)});
+    }else{d.style.left=mid.x+"px";d.style.top=mid.y+"px";d.style.transform=orcaTransform(f)}
     board.appendChild(d)});
-  prevOrcas=G.orcas.map(o=>({pos:o.pos,lane:o.lane,dir:o.dir}));
+  prevOrcas=G.orcas.map(o=>{const f=orcaFace(o);return{pos:o.pos,lane:o.lane,dir:o.dir,faceDpos:f.dpos,faceDlane:f.dlane}});
   G.players.forEach((p,i)=>{if(p.retired)return;
     const pt=xy(g,p.pos,p.lane),pv=prevPieces[i];
     let act="";
@@ -1637,6 +1687,72 @@ function drawBoard(follow){
     }else{d.style.left=pt.x+"px";d.style.top=pt.y+"px"}
     board.appendChild(d)});
   G.players.forEach((p,i)=>{prevPieces[i]={pos:p.pos,lane:p.lane,mode:p.mode,lives:p.lives}});
+}
+/* 進んだ先（すき間）で「上がる／泳ぐ」を2択する。
+   カードを選ぶと到達するすき間が分かり、そのマスの近くに2択が出る。
+   潮流で届く範囲が変わる場合も、選んだ考え方はそのまま使われる。 */
+function crackChoiceInfo(){
+  if(!G||uiPhase!=="play"||busy)return null;
+  const me=G.players[0];
+  if(me.retired||me.finished)return null;
+  if(me.mode==="water"&&isCrack(me.pos)&&!sel.climb&&!sel.swimFromCrack&&sel.card===null)
+    return{kind:"climb",pos:me.pos};
+  if(sel.card===null||sel.climb)return null;
+  if(me.mode==="water"&&!me.hand.length)return null;
+  let steps=sel.card;
+  if(sel.treasure&&sel.treasure.id==="fin3")steps+=3;
+  if(sel.treasure&&sel.treasure.id==="fin6")steps+=6;
+  let pos=me.pos,dir=sel.dir;
+  for(let rem=steps;rem>0;rem--){
+    if(pos===0&&dir<0)dir=1;
+    if(pos===MAXPOS&&dir>0)dir=-1;
+    pos+=dir;
+    if(isCrack(pos)&&rem>1)return{kind:me.mode,pos};
+    if(pos===MAXPOS)dir=-1;
+    if(pos===0)dir=1;
+  }
+  return null;
+}
+function drawCrackChoice(){
+  const el=$("crackChoice");if(!el)return;
+  const info=crackChoiceInfo();
+  if(!info){el.classList.add("hidden");el.innerHTML="";return}
+  if(sel.crackAt!==info.pos+":"+info.kind&&info.kind!=="climb"){sel.crack=null;sel.crackAt=info.pos+":"+info.kind}
+  const g=boardGeom(),me=G.players[0],pt=xy(g,info.pos,me.lane);
+  const x=Math.max(118,Math.min(g.W-118,pt.x));
+  const y=Math.max(30,Math.min(g.H-30,pt.y+(pt.y>g.H/2?-44:44)));
+  el.style.left=x+"px";el.style.top=y+"px";el.classList.remove("hidden");el.innerHTML="";
+  const lab=document.createElement("span");lab.className="ccLab";lab.textContent="すき間！";el.appendChild(lab);
+  const opts=info.kind==="climb"?[["🐬 上がる","climb"],["🤿 泳ぐ","swim"]]
+    :info.kind==="water"?[["🐬 上がる","jump"],["🤿 泳ぐ","swim"]]
+    :[["🚶 渡る","walk"],["🤿 飛び込む","dive"]];
+  for(const[label,val]of opts){
+    const b=document.createElement("button");b.textContent=label;
+    b.className=(info.kind==="climb"?(val==="climb"&&sel.climb):sel.crack===val)?"sel":"";
+    b.onclick=()=>{SE.card();
+      if(info.kind==="climb"){sel.climb=val==="climb";sel.swimFromCrack=val==="swim"}
+      else sel.crack=val;
+      render()};
+    el.appendChild(b);
+  }
+}
+/* 財宝カードの使い方説明（タップで読める） */
+function treasureHelp(c,reason){
+  $("modalBox").innerHTML='<span class="big-emoji">💎</span><h2 style="text-align:center">'+c.name+'</h2>'+
+   '<p style="text-align:center">'+c.desc+'</p>'+
+   (reason?'<p style="text-align:center"><b>'+reason+'</b></p>':"")+
+   '<p>使いかた：<b>①財宝カードをタップ</b> → <b>②移動カードを選ぶ</b> → <b>③▶ボタン</b>で同時に出します。'+
+   '手に入れた<b>次のターンから</b>、<b>1ターンに1枚</b>まで。やめたいときは選んだカードをもう一度タップ。</p>'+
+   '<div class="row"><button class="btn big" id="thClose">わかった</button></div>';
+  $("modal").classList.remove("hidden");
+  $("thClose").onclick=()=>$("modal").classList.add("hidden");
+}
+function treasureBlockReason(me,item){
+  if(item.gotTurn>=G.turn)return"手に入れた次のターンから使えます";
+  if(item.id==="drill"&&(me.mode!=="surface"||me.pos===0))return"今は使えません（流氷の上にいるときに使えます）";
+  if(item.id==="helmet"&&me.mode!=="water")return"今は使えません（水中にいるときに使えます）";
+  if(item.id==="seven"&&me.hand.includes(7))return"すでに７のカードを持っています";
+  return"";
 }
 function drawControls(){
   const me=G.players[0],drift=me.mode==="water"&&!me.hand.length&&!sel.climb;
@@ -1681,23 +1797,32 @@ function drawControls(){
     if(busy||!G||uiPhase!=="play")return;const c=myChoice();if(!c)return;
     busy=true;SE.splash();executeTurn(c)};
   mkBtn("🃏",cardUseOpen,()=>{cardUseOpen=!cardUseOpen;SE.card();drawCardUse()});
-  if(me.pos>0){mkBtn("⬆🪨",sel.dir>0,()=>{sel.dir=1;render()});
-               mkBtn("⬇🏠",sel.dir<0,()=>{sel.dir=-1;render()})}
-  if(me.mode==="water"&&isCrack(me.pos))
-    mkBtn("🐬🧊",sel.climb,()=>{sel.climb=!sel.climb;render()});
-  if(me.mode==="water")mkBtn(sel.crack==="jump"?"🐬":"🤿",true,
-    ()=>{sel.crack=sel.crack==="jump"?"swim":"jump";render()});
-  else if(me.pos>0)mkBtn(sel.crack==="dive"?"🤿":"🚶",true,
-    ()=>{sel.crack=sel.crack==="dive"?"walk":"dive";render()});
-  /* 財宝カード：同時出し（選んでから移動カードと一緒に確定） */
+  if(me.pos>0){mkBtn("⬆🪨",sel.dir>0,()=>{sel.dir=1;sel.crack=null;sel.crackAt=null;render()});
+               mkBtn("⬇🏠",sel.dir<0,()=>{sel.dir=-1;sel.crack=null;sel.crackAt=null;render()})}
+  /* 上がる／泳ぐは進んだ先のすき間で2択（drawCrackChoice） */
+  /* 財宝カード：タップで選ぶ→移動カード→▶で同時出し（1ターン1枚・翌ターンから） */
+  const guide=$("chanceGuide");
+  if(G.opts.chance){
+    if(!me.chance.length)guide.textContent="💎 財宝カードはまだありません（小石ピッタリ・氷の塊の上・シャチの胴体などで入手）";
+    else if(sel.treasure)guide.textContent="💎「"+chanceById(sel.treasure.id).name+"」を出します。"+
+      (sel.treasure.id==="clock"?"移動カードを2枚選んで":"移動カードを選んで")+"▶（取消はもう一度タップ）";
+    else guide.textContent="💎 財宝カード：使いたいカードをタップ → 移動カードを選ぶ → ▶（1ターン1枚）";
+  }else guide.textContent="";
   if(G.opts.chance)for(const item of me.chance){const c=chanceById(item.id);
-    const usable=item.gotTurn<G.turn;
+    const reason=treasureBlockReason(me,item),usable=!reason;
+    const selected=sel.treasure&&sel.treasure.id===item.id;
     const b=document.createElement("button");
-    b.className="chcard"+(sel.treasure&&sel.treasure.id===item.id?" sel":"");
-    b.innerHTML="<b>💎 "+c.name+"</b>"+c.desc+(usable?"":"<br>（次のターンから）");
-    b.disabled=busy||!usable;
+    b.className="chcard"+(selected?" sel":"");
+    b.innerHTML="<b>💎 "+c.name+"</b>"+c.desc+"<br>"+
+      (selected?'<span class="badge">出す！▶で確定</span>'
+        :usable?'<span class="badge ok">今ターン使える</span>'
+        :'<span class="badge '+(item.gotTurn>=G.turn?"wait":"now")+'">'+
+          (item.gotTurn>=G.turn?"次のターンから":"今は使えない")+"</span> ⓘ");
+    b.disabled=busy;
+    b.title=c.name+"："+c.desc;
     b.onclick=()=>{
-      if(sel.treasure&&sel.treasure.id===item.id){sel.treasure=null;sel.card2=null;render();return}
+      if(selected){sel.treasure=null;sel.card2=null;render();return}
+      if(!usable){treasureHelp(c,reason);return}
       if(item.id==="flute"){askFlute(item.id);return}
       sel.treasure={id:item.id,opts:{}};SE.stone();render()};
     cr.appendChild(b)}
@@ -1710,14 +1835,16 @@ function drawControls(){
     b.onclick=()=>{
       const clockSel=sel.treasure&&sel.treasure.id==="clock";
       if(clockSel&&sel.card!==null&&sel.card!==n)sel.card2=sel.card2===n?null:n;
-      else{sel.card=sel.card===n?null:n;if(sel.card2===n)sel.card2=null}
+      else{sel.card=sel.card===n?null:n;if(sel.card2===n)sel.card2=null;sel.crack=null;sel.crackAt=null}
       SE.card();render()};
     cards.appendChild(b)}
   $("waitBtn").style.display=me.mode==="surface"&&!me.retired&&!me.finished?"":"none";
   $("waitBtn").disabled=busy;
-  $("goBtn").disabled=busy||(!drift&&!sel.climb&&sel.card===null)||
+  const needCrack=(()=>{const info=crackChoiceInfo();return info&&info.kind!=="climb"&&!sel.crack})();
+  $("goBtn").disabled=busy||(!drift&&!sel.climb&&sel.card===null)||needCrack||
     !!(sel.treasure&&sel.treasure.id==="clock"&&sel.card!==null&&!sel.card2&&me.hand.length>1);
   $("goBtn").textContent=drift?"😮‍💨🌊":
+    needCrack?"🐬🤿?":
     sel.climb?"🐬▶":
     (sel.treasure&&sel.treasure.id==="clock"&&sel.card!==null&&!sel.card2?
       "🃏🃏":"▶");
