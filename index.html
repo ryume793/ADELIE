@@ -123,14 +123,12 @@ body.gate-open{overflow:hidden}
 .cellMark{position:absolute;z-index:2;pointer-events:none;border:1.6px solid var(--mark,#333);border-radius:8px;opacity:.68;
  box-sizing:border-box;box-shadow:inset 0 0 0 1px rgba(255,255,255,.65)}
 .cellMark.me{border-width:2px;opacity:.92;box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),0 0 5px var(--mark,#333)}
-#crackChoice{position:absolute;z-index:27;transform:translate(-50%,-50%);display:flex;gap:6px;align-items:center;
- background:rgba(6,58,94,.94);border:3px solid #ffd35e;border-radius:999px;padding:5px 7px;box-shadow:0 8px 22px rgba(0,40,70,.5)}
+#crackChoice{display:flex;gap:6px;align-items:center;justify-content:center;max-width:100%;
+ background:rgba(6,58,94,.94);border:3px solid #ffd35e;border-radius:16px;padding:5px 7px;box-shadow:0 6px 16px rgba(0,40,70,.35)}
 #crackChoice.hidden{display:none!important}
 #crackChoice .ccLab{color:#fff;font-weight:900;font-size:12px;white-space:nowrap;padding:0 2px}
-#crackChoice button{border:none;border-radius:999px;padding:8px 13px;font-size:16px;font-weight:900;cursor:pointer;background:#fff;color:#084a6e;white-space:nowrap}
+#crackChoice button{border:none;border-radius:999px;padding:8px 10px;font-size:15px;font-weight:900;cursor:pointer;background:#fff;color:#084a6e;white-space:nowrap;flex:1;min-width:0}
 #crackChoice button.sel{background:#ffd35e;color:#5c3d00;box-shadow:inset 0 0 0 2px #e8b93c}
-#chanceGuide{grid-area:chanceGuide;font-size:12px;font-weight:800;color:#fff8e1;background:rgba(6,58,94,.94);border-radius:999px;text-align:center;line-height:1.35;padding:3px 10px;max-width:100%;overflow-wrap:anywhere}
-#chanceGuide:empty{display:none}
 .chcard .badge{display:inline-block;border-radius:999px;padding:1px 7px;font-size:10.5px;font-weight:900;margin:2px 0}
 .chcard .badge.ok{background:#1e9e57;color:#fff}
 .chcard .badge.wait{background:#8a9aa5;color:#fff}
@@ -225,8 +223,12 @@ body.gate-open{overflow:hidden}
 #log{grid-area:log;margin:0 8px 6px;background:rgba(255,255,255,.9);border-radius:10px;padding:4px 10px;font-size:12px;line-height:1.45;
  height:38px;overflow-y:auto}
 #chanceRow{display:flex;gap:6px;overflow-x:auto;padding:4px 2px}
-.chcard{flex:0 0 auto;width:112px;background:linear-gradient(180deg,#fff8e1,#ffe9a8);border:2px solid #e8b93c;border-radius:12px;
- padding:6px 8px;font-size:11.5px;line-height:1.4;text-align:left}
+.chcard{flex:0 0 auto;width:auto;max-width:100%;background:linear-gradient(180deg,#fff8e1,#ffe9a8);border:2px solid #e8b93c;border-radius:999px;
+ padding:5px 10px;font-size:13px;font-weight:800;line-height:1.3;text-align:left;white-space:nowrap}
+.chcard.dim{opacity:.55}
+.twrap{display:flex;gap:3px;align-items:stretch;flex:0 0 auto;max-width:100%}
+.twrap .chcard{flex:1;min-width:0}
+.tinfo{border:2px solid #e8b93c;background:#fff8e1;border-radius:999px;padding:2px 8px;font-weight:900;color:#7a5200}
 .chcard b{font-size:13px;display:block}
 .chcard:disabled{opacity:.5}
 .chcard.sel{border-color:var(--accent);background:linear-gradient(180deg,#fff4e8,#ffd9ae);box-shadow:0 3px 0 #e56f1d}
@@ -308,9 +310,25 @@ body.gate-open{overflow:hidden}
 @keyframes breathRise{0%{opacity:0;transform:translate(-50%,8px) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-22px) scale(1.12)}}
 @keyframes breathRing{0%{opacity:0;transform:translate(-50%,-50%) scale(.45)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.55)}}
 @media (prefers-reduced-motion:reduce){.piece .breathFx,.piece .breathRing{animation:none;opacity:1}}
-/* 沖側／岸側：非選択側は薄く */
-#dirRow .btn.dirOff{opacity:.38;filter:saturate(.35);transform:scale(.96)}
-#dirRow .btn.dirOn{box-shadow:0 3px 0 rgba(4,80,110,.55),0 0 0 2px rgba(255,211,94,.9)}
+/* 進む方向：ボードの両端をタップ（小石へ／岸へ＋残りマス数）。非選択側は薄く */
+.dirZone{position:absolute;z-index:8;border:none;cursor:pointer;font-weight:900;color:#08324d;
+ background:rgba(255,255,255,.82);box-shadow:inset 0 0 0 2px rgba(20,120,170,.35);
+ display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;
+ font-size:clamp(12px,3.4vw,17px);padding:2px 4px}
+.dirZone.on{background:#ffd35e;box-shadow:inset 0 0 0 3px #e8a93c,0 4px 12px rgba(90,55,0,.35)}
+.dirZone.off{opacity:.42;filter:saturate(.3)}
+.dirZone:disabled{opacity:.25;cursor:default}
+.dirZone .dnum{background:#0e7c9c;color:#fff;border-radius:999px;min-width:1.7em;padding:0 .35em;text-align:center}
+.dirZone.on .dnum{background:#c75a12}
+/* 流れなかった場合の到達予定マス */
+.planGhost{position:absolute;z-index:9;transform:translate(-50%,-50%);pointer-events:none;
+ border:3px dashed #ff8a3d;border-radius:10px;background:rgba(255,170,80,.28);
+ display:flex;align-items:center;justify-content:center;font-size:15px;
+ box-shadow:0 0 0 2px rgba(255,255,255,.8)}
+#planBox{font-weight:900;text-align:center;color:#08324d;background:rgba(255,244,214,.96);
+ border:2px dashed #e8a93c;border-radius:12px;padding:4px 8px;font-size:14px;line-height:1.35;max-width:100%}
+#planBox:empty{display:none}
+#rethinkBtn{white-space:nowrap}
 /* modal */
 .modal{position:fixed;inset:0;z-index:50;background:rgba(4,38,60,.62);display:flex;align-items:center;justify-content:center;padding:14px var(--sar) 14px var(--sal)}
 .modal .box{background:#fff;border-radius:20px;max-width:620px;width:100%;max-height:92dvh;overflow-y:auto;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.4)}
@@ -327,35 +345,24 @@ footer a{color:#fff}
 /* ===== 縦表示：盤面を回転（下=岸、上=小石の山）、配置は中央/左寄せ/右寄せ ===== */
 .sideInfo{display:none}
 @media (orientation:portrait){
- #gameScreen{grid-template-rows:auto minmax(0,1fr) auto;column-gap:6px;
+ /* 縦：ボードは横画面写真と同じマス大きさで固定（高さいっぱい）。
+    操作はボードの横の列に：みんな／カード2×3／2択／予定／決定 */
+ #gameScreen{grid-template-rows:auto auto minmax(0,1fr);column-gap:6px;
   padding:var(--sat) max(6px,env(safe-area-inset-right,0px)) var(--sab) max(6px,env(safe-area-inset-left,0px));
-  grid-template-columns:74px minmax(0,1fr) 74px;
-  grid-template-areas:"top top top" "sideL board sideR" "controls controls controls"}
- #gameScreen.align-left{grid-template-columns:minmax(0,1fr) 116px;
-  grid-template-areas:"top top" "board sideR" "controls controls"}
- #gameScreen.align-right{grid-template-columns:116px minmax(0,1fr);
-  grid-template-areas:"top top" "sideL board" "controls controls"}
- #gameScreen.align-left #sideL,#gameScreen.align-right #sideR{display:none}
- #players{display:none} /* プレイヤー情報は両サイドへ */
- #topbar{padding:2px 4px;font-size:11px;gap:4px;min-width:0;color:#08324d}
+  grid-template-columns:min(calc((100dvh - 42px)*0.2404),calc(100vw - 158px)) minmax(0,1fr);
+  grid-template-areas:"top top" "board players" "board controls"}
+ #gameScreen.align-left{grid-template-columns:min(calc((100dvh - 42px)*0.2404),calc(100vw - 158px)) minmax(0,1fr)}
+ #gameScreen.align-right{grid-template-columns:minmax(0,1fr) min(calc((100dvh - 42px)*0.2404),calc(100vw - 158px));
+  grid-template-areas:"top top" "players board" "controls board"}
+ .sideInfo{display:none!important}
+ #players{grid-area:players;display:flex;flex-direction:column;gap:3px;padding:0;overflow:visible}
+ .pchip{flex:none;min-width:0;font-size:12px;line-height:1.25;padding:3px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #topbar{padding:2px 4px;font-size:12px;gap:4px;min-width:0;color:#08324d}
  #topbar .ttl{font-size:14px;white-space:nowrap}
- #topbar button{padding:3px 7px;font-size:11px;white-space:nowrap}
+ #topbar button{padding:3px 8px;font-size:12px;white-space:nowrap}
  #turnInfo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- .sideInfo{display:flex;flex-direction:column;gap:6px;min-height:0;overflow-y:auto;
-  padding:2px 0;scrollbar-width:thin}
- #sideL{grid-area:sideL}#sideR{grid-area:sideR}
- .sideCard{background:rgba(255,255,255,.96);color:var(--ink);border-radius:12px;padding:7px 6px;
-  font-size:11px;line-height:1.45;box-shadow:0 4px 12px rgba(0,40,70,.22);min-width:0;overflow-wrap:anywhere}
- .sideCard h4{margin:0 0 4px;font-size:11px;color:#37586b}
- .sidePlayer{border:3px solid transparent;border-radius:10px;padding:4px 5px;margin:4px 0;color:var(--ink);
-  background:rgba(255,255,255,.88);font-size:11px;line-height:1.35;word-break:break-all}
- .sidePlayer.me{border-color:var(--accent)}
- .sidePlayer.out{opacity:.5}
- .sideGoal{text-align:center;font-size:20px;line-height:1.5}
- .sideGoal small{display:block;font-size:10.5px;font-weight:800;color:#37586b}
  #boardWrap{margin:0}
  .piece .nm{display:none}
- /* 縦画面：姿勢SVGの基準どおり奥=上（背中・足裏）、手前=下（顔・頭側）。回転なし */
  .piece.water .body{width:calc(var(--piece,40px)*1.04);height:calc(var(--piece,40px)*1.34)}
  .piece .pengIcon,.piece.water .pengIcon,.piece.water.dirback .pengIcon{transform:translate(-50%,-50%)}
  .piece.water::before{left:50%;top:auto;bottom:-1.05em;transform:translateX(-50%)}
@@ -365,37 +372,44 @@ footer a{color:#fff}
  #revealBar{gap:3px;max-width:98%}
  .rvDice{font-size:16px;padding:2px 9px;border-width:2px}
  .rvCard{min-width:29px;height:38px;font-size:20px;border-width:3px;border-radius:9px}
- #cardUsePanel{max-width:96%;right:2%;font-size:11px;padding:7px 8px}
+ #cardUsePanel{max-width:96%;right:2%;font-size:11px;padding:7px 8px;color:var(--ink)}
  .cuRow{flex-wrap:wrap;white-space:normal;row-gap:2px}
  .cuRow .cuName{width:auto;min-width:52px}
  .cuCard{width:19px;height:23px;font-size:13px}
  #treasureFx .tcardFx{width:min(270px,88%)}
- #controls{padding:3px 2px;border-radius:14px;color:var(--ink);
+ #controls{grid-area:controls;display:flex;flex-direction:column;gap:6px;min-height:0;overflow-y:auto;
+  padding:6px 4px;border-radius:14px;color:var(--ink);
   background:linear-gradient(180deg,rgba(235,248,255,.94),rgba(190,228,246,.94));box-shadow:0 -3px 14px rgba(0,40,70,.2)}
- #chanceGuide{font-size:11.5px;margin:2px 4px}
- .chcard{color:var(--ink)}
- #cardUsePanel{color:var(--ink)}
- #dirRow{margin-bottom:3px!important;gap:5px}
- #dirRow .btn{padding:5px 9px;font-size:13px}
- #cards{gap:5px}
- .mcard{width:42px;height:54px;font-size:32px}
- .chcard{width:150px;max-height:52px;overflow-y:auto;font-size:10.5px}
- #controls>.row:last-child{margin-top:4px!important}
- #controls .btn.big{padding:8px 26px!important}
+ #dirRow{margin-bottom:0!important;gap:5px;justify-content:flex-start}
+ #dirRow .btn{padding:5px 10px;font-size:14px}
+ #cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;justify-items:stretch}
+ .mcard{width:auto;height:58px;font-size:34px}
+ #crackChoice{flex-direction:column;align-items:stretch}
+ #crackChoice button{padding:9px 6px;font-size:16px}
+ #chanceRow{flex-direction:column;overflow:visible;gap:4px;padding:0}
+ .chcard{width:100%;text-align:left;overflow:hidden;text-overflow:ellipsis}
+ #planBox{font-size:13.5px}
+ #controls>.row:last-child{margin-top:auto!important;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);
+  gap:5px;position:sticky;bottom:0;z-index:3;padding:4px 0 2px;
+  background:linear-gradient(180deg,rgba(210,238,250,.96),rgba(190,228,246,.98))}
+ #controls .btn.big{padding:10px 4px!important;font-size:16px;min-width:0}
+ #waitBtn,#rethinkBtn{padding:9px 6px;font-size:13.5px;min-width:0;white-space:nowrap}
+ #planBox{position:sticky;bottom:58px;z-index:3}
+ .chcard{font-size:12px}
+ #revealBar{top:40px}
+ .rvCard{min-width:24px;height:32px;font-size:17px}
  .wrap{padding:max(8px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) calc(8px + var(--sab)) max(10px,env(safe-area-inset-left,0px))}
  #gate{padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
 }
 @media (orientation:portrait) and (max-height:700px){
- .mcard{width:38px;height:46px;font-size:28px}
+ .mcard{height:46px;font-size:28px}
  #dirRow .btn{padding:4px 7px;font-size:12px}
- #controls .btn.big{padding:6px 22px!important}
- .sideCard{padding:5px 4px;font-size:10.5px}
- .sidePlayer{padding:3px 4px;margin:3px 0;font-size:10.5px;line-height:1.3}
- .sideGoal{font-size:16px;line-height:1.35}
+ #controls .btn.big{padding:8px 6px!important}
+ .pchip{font-size:11px;padding:2px 6px}
 }
 @media (orientation:portrait) and (max-width:340px){
- .mcard{width:36px;height:47px;font-size:27px}
- #cards{gap:3px}
+ .mcard{height:47px;font-size:27px}
+ #cards{gap:4px}
 }
 @media (orientation:landscape){
  .sideInfo{display:none!important}
@@ -424,17 +438,19 @@ footer a{color:#fff}
  #boardWrap{margin:2px 0}
  #hintBar{margin:4px 3px 2px 6px;font-size:11.5px;line-height:1.45;overflow-y:auto;max-height:82px}
  #log{height:auto;min-height:32px;margin:0 3px 5px 6px;font-size:11px}
- #controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
-  grid-template-areas:"dir cards action" "chanceGuide chanceGuide chanceGuide" "chance chance chance";column-gap:8px;
+ #controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;
+  grid-template-areas:"dir cards crack action" "chance chance plan plan";column-gap:8px;row-gap:3px;
   padding:3px 6px;margin:2px 0 0;border-radius:14px;
   background:linear-gradient(180deg,rgba(10,110,150,.28),rgba(4,58,94,.5))}
  #dirRow{grid-area:dir;flex-wrap:wrap;align-content:center;justify-content:flex-start;
   margin-bottom:0!important;max-width:184px}
  #dirRow .btn{flex:1 1 auto;padding:5px 7px;font-size:12px;white-space:nowrap}
- .chcard{width:auto;max-width:300px;max-height:44px;overflow-y:auto;font-size:10.5px;line-height:1.3;background:linear-gradient(180deg,rgba(255,248,225,.96),rgba(255,233,168,.96))}
+ .chcard{font-size:12px;background:linear-gradient(180deg,rgba(255,248,225,.96),rgba(255,233,168,.96))}
+ #crackChoice{grid-area:crack}
+ #planBox{grid-area:plan;justify-self:end}
  #cards{grid-area:cards;align-items:center;flex-wrap:wrap}
  .mcard{width:36px;height:46px;font-size:28px}
- #controls>.row:last-child{grid-area:action;margin-top:0!important;justify-content:center;flex-direction:column;gap:4px;flex-wrap:nowrap}
+ #controls>.row:last-child{grid-area:action;margin-top:0!important;justify-content:center;flex-direction:row;gap:4px;flex-wrap:nowrap}
  #controls .btn.big{padding:8px 20px!important}
  #waitBtn{padding:5px 10px;font-size:13px}
  .piece .nm{display:none}
@@ -483,7 +499,7 @@ footer a{color:#fff}
     <div class="hint" style="margin-top:6px">手動：シャチコロ係が交代で氷の塊を動かします。ランダム：故意の嫌がらせをしにくい設定です。</div>
     <label class="lab">縦画面の盤面配置</label>
     <div class="seg" id="segAlign"></div>
-    <div class="hint" style="margin-top:6px">中央：盤面の両サイドに情報。左寄せ／右寄せ：反対側に情報をまとめて表示します。選んだ配置は保存されます。</div>
+    <div class="hint" style="margin-top:6px">縦画面はボードの横に操作が並びます。ボードを左／右どちらに置くか選べます。</div>
     <label class="lab" style="display:none">財宝カード</label>
     <div class="hint" id="chanceHint" style="margin-top:6px"></div>
     <div class="row" style="margin-top:16px"><button class="btn big" id="startBtn">レース開始！</button></div>
@@ -493,7 +509,7 @@ footer a{color:#fff}
     <b>📱 画面の向きについて</b><br>
     横画面でも縦画面でも遊べます。横画面は上が空・下が海、縦画面は下が岸・上が小石の山で、盤面全体が一度に見えます。<br>
     5つのレーンは常に全部見えています。財宝カードやお知らせは盤面の上に重ねて表示されます。<br>
-    縦画面の盤面配置（中央／左寄せ／右寄せ）は上の設定、またはゲーム中の⇄ボタンで選べます。
+    縦画面のボード位置（左／右）は上の設定、またはゲーム中の⇄ボタンで選べます。
   </div>
   <footer>
     つくった人：ryuichi umeda<br>
@@ -509,25 +525,24 @@ footer a{color:#fff}
     <button id="alignBtn" title="縦画面の盤面配置">⇄</button><button id="gRulesBtn">📘</button><button id="gSoundBtn">🔊</button><button id="quitBtn">✕</button>
   </div>
   <div id="players"></div>
-  <aside id="sideL" class="sideInfo" aria-label="情報"></aside>
   <div id="boardWrap">
     <div id="boardScroll"><div id="board"></div></div>
     <div id="revealBar"></div>
     <div id="diceFx" class="hidden"></div>
-    <div id="crackChoice" class="hidden"></div>
     <div id="cardUsePanel" class="hidden"></div>
     <div id="treasureFx" class="hidden"></div>
   </div>
-  <aside id="sideR" class="sideInfo" aria-label="情報"></aside>
   <div id="hintBar"></div>
   <div id="controls">
     <div class="row" id="dirRow" style="margin-bottom:6px"></div>
     <div id="cards"></div>
-    <div id="chanceGuide"></div>
+    <div id="crackChoice" class="hidden"></div>
     <div id="chanceRow"></div>
+    <div id="planBox"></div>
     <div class="row" style="margin-top:8px">
-      <button class="btn" id="waitBtn">😴</button>
-      <button class="btn big" id="goBtn" style="font-size:18px;padding:11px 28px">▶</button>
+      <button class="btn" id="waitBtn" title="休む（カード回収）" aria-label="休む">😴</button>
+      <button class="btn" id="rethinkBtn">↩ 考え直し</button>
+      <button class="btn big" id="goBtn" style="font-size:18px;padding:11px 28px">▶ 決定</button>
     </div>
   </div>
   <div id="log"></div>
@@ -1136,8 +1151,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)stopBGM();
 
 /* ---- 設定 ---- */
 const cfg={players:3,level:1,stones:3,chance:true,chunkMode:"manual",
-  align:["center","left","right"].includes(store.get("adelie_board_align","center"))?
-    store.get("adelie_board_align","center"):"center"};
+  align:store.get("adelie_board_align","left")==="right"?"right":"left"}; /* 旧「中央」は左に読み替え */
 function seg(el,items,key,fmt,onChange){el.innerHTML="";
   items.forEach(v=>{const b=document.createElement("button");b.textContent=fmt(v);
     if(cfg[key]===v)b.className="on";
@@ -1157,13 +1171,13 @@ seg($("segChunk"),["manual","random"],"chunkMode",v=>v==="manual"?"手動 🧊":
 function applyAlign(renderGame){const gs=$("gameScreen");
   gs.classList.remove("align-center","align-left","align-right");
   gs.classList.add("align-"+cfg.align);
-  $("alignBtn").textContent=cfg.align==="center"?"⇄中央":cfg.align==="left"?"◀左寄せ":"右寄せ▶";
-  seg($("segAlign"),["center","left","right"],"align",
-    v=>v==="center"?"⇄ 中央":v==="left"?"◀ 左寄せ":"右寄せ ▶",
+  $("alignBtn").textContent="⇄";
+  seg($("segAlign"),["left","right"],"align",
+    v=>v==="left"?"◀ ボード左":"ボード右 ▶",
     v=>{store.set("adelie_board_align",v);applyAlign(true)});
   if(renderGame&&G&&!gs.classList.contains("hidden"))render()}
 applyAlign();
-$("alignBtn").onclick=()=>{cfg.align=cfg.align==="center"?"left":cfg.align==="left"?"right":"center";
+$("alignBtn").onclick=()=>{cfg.align=cfg.align==="left"?"right":"left";
   store.set("adelie_board_align",cfg.align);SE.card();applyAlign(true)};
 updateChanceHint();
 function soundLabel(){$("soundBtn").textContent=soundOn?"🔊 音ON":"🔇 音OFF";
@@ -1184,7 +1198,7 @@ const STORY=[
 ];
 const TUTORIAL=[
  {e:"🎯",t:"ゴール",p:"沖の大きな流氷の下にある<b>小石の山（★）</b>まで泳ぎ、小石を1つ拾って<b>岸</b>へ運びます。決めた数（1〜3人は3個、4・5人は2個が目安）を先に運んだペンギンから順位が決まります。小石は1つしか持てないので往復します。"},
- {e:"🃏",t:"移動カード 1〜6",p:"毎ターン、全員が同時に移動カード（1〜6）を1枚出します。使ったカードは手札から減ります。全部使い切る前に<b>呼吸</b>しましょう。カードは下に並んでいるので、タップして「このカードで進む」を押してください。"},
+ {e:"🃏",t:"移動カード 1〜6",p:"毎ターン、全員が同時に移動カード（1〜6）を1枚出します。使ったカードは手札から減ります。全部使い切る前に<b>呼吸</b>しましょう。ボードの端の「小石へ／岸へ」をタップして方向を決め、ボードの横のカードを選ぶと、流れなかった場合の予定が出ます。「▶ 決定」で出します。"},
  {e:"🌊",t:"潮流に流される！",p:"水中でいちばん小さいカードを出したペンギンは、潮流で<b>＋2マス</b>余分に進みます（同点は全員）。小さいカードで一気に泳ぐチャンスにも、行き過ぎる罠にもなります。"},
  {e:"💨",t:"呼吸と息切れ",p:"流氷の間の<b>すき間</b>で止まるか、流氷の上に上がると呼吸できて、カードを全部回収できます。水中でカードを使い切ると<b>息切れ</b>して、潮に2マス流されるだけに。息切れするたび、使える最大カードが1つずつ減ります（岸に戻れば回復）。"},
  {e:"🧊🚶",t:"氷の上は安全だけど遅い",p:"すき間を通過するとき「流氷へ跳ぶ」を選ぶと氷の上に上がれます。シャチに襲われませんが、歩く速さは<b>カード−3</b>（最低1）。氷の上では「休む」でカード回収もできます。海へ戻るときはすき間から飛び込みます。"},
@@ -1320,7 +1334,7 @@ function showNextTreasureFx(){
 function drawCardUse(){
   const panel=$("cardUsePanel");
   if(!cardUseOpen||!G){panel.classList.add("hidden");panel.innerHTML="";return}
-  panel.innerHTML='<h3>🃏 みんなの移動カード<button id="cuClose" type="button">閉じる ✕</button></h3>'+
+  panel.innerHTML='<h3>🃏<button id="cuClose" type="button" aria-label="閉じる">✕</button></h3>'+
    G.players.map(p=>{
      const maxN=p.hand.includes(7)?7:6;let cards="";
      for(let n=1;n<=maxN;n++){
@@ -1330,7 +1344,7 @@ function drawCardUse(){
      return '<div class="cuRow"><span class="cuName"><span style="color:'+p.color+';text-shadow:0 0 3px #7d99aa">●</span> '+p.name+'</span>'+
        cards+'<span>'+(p.retired?"🏳️":p.finished?"🏆":p.mode==="water"?"🤿":"🧊")+'</span></div>';
    }).join("")+
-   '<div class="cuLegend">明るい＝まだ残っている ／ ✕＝使用済み ／ 灰色＝疲労で使えない</div>';
+   '';
   panel.classList.remove("hidden");
   $("cuClose").onclick=()=>{cardUseOpen=false;SE.card();drawCardUse()};
 }
@@ -1514,8 +1528,8 @@ function showResult(){
    '<h2 style="text-align:center">'+(G.winner===0?"あなたの勝ち！":G.players[G.winner].name+"の勝ち！")+'</h2>'+
    '<p style="text-align:center">巣の場所をいちばんに選べるのは…<b>'+G.players[G.winner].name+'</b>！良い巣ができますように🪨</p>'+
    '<table class="rank"><tr><th>順位</th><th>ペンギン</th><th>小石</th><th>家族</th></tr>'+
-   ranked.map((r,k)=>'<tr><td>'+(k+1)+'位</td><td><span style="color:'+r.p.color+'">●</span> '+r.p.name+'</td><td>🪨×'+r.p.stones+
-     (r.p.carrying?"（運搬中1）":"")+'</td><td>'+(r.p.retired?"リタイヤ":"🐧×"+r.p.lives)+'</td></tr>').join("")+
+   ranked.map((r,k)=>'<tr><td>'+(k+1)+'位</td><td><span style="color:'+r.p.color+'">●</span> '+r.p.name+'</td><td>🪨'+r.p.stones+
+     (r.p.carrying?"（運搬中1）":"")+'</td><td>'+(r.p.retired?"リタイヤ":"🐧"+r.p.lives)+'</td></tr>').join("")+
    '</table><div class="row" style="margin-top:16px"><button class="btn big" id="againBtn" style="font-size:18px;padding:11px 30px">もう一度</button>'+
    '<button class="btn" id="homeBtn">ホームへ</button></div>';
   $("modal").classList.remove("hidden");
@@ -1537,33 +1551,70 @@ function askFlute(id){
   $("fluteCancel").onclick=()=>$("modal").classList.add("hidden");
 }
 /* ---- 描画 ---- */
+let currentPlan=null;
 function render(follow){
   if(!G)return;
-  $("turnInfo").textContent="🎲"+G.players[G.roller].name+"・"+(G.turn+1);
+  $("turnInfo").textContent="🎲"+G.players[G.roller].name+" "+(G.turn+1);
   $("players").innerHTML=G.players.map((p,i)=>
     '<div class="pchip'+(i===0?" me":"")+(p.retired||p.finished?" out":"")+'"><b><span style="color:'+p.color+';text-shadow:0 0 3px #7d99aa">●</span> '+p.name+'</b> '+
     (p.finished?"🏆"+p.rank:p.retired?"🏳️":(p.mode==="water"?"🤿":"🧊"))+
-    ' 🐧×'+Math.max(0,p.lives)+(G.opts.chance?' 💎×'+p.chance.length:"")+
-    (p.fatigue?' 😮‍💨'+(6-p.fatigue):"")+'</div>').join("");
-  drawSideInfo();
+    ' 🐧'+Math.max(0,p.lives)+(G.opts.chance&&p.chance.length?' 💎'+p.chance.length:"")+
+    (p.carrying?' 🪨':"")+(p.fatigue?' 😮‍💨'+(6-p.fatigue):"")+'</div>').join("");
+  const me0=G.players[0];
+  if(sel.card===7&&!me0.hand.includes(7)&&!(sel.treasure&&sel.treasure.id==="seven"))sel.card=null;
+  if(sel.card2&&!(sel.treasure&&sel.treasure.id==="clock"))sel.card2=null;
+  currentPlan=plannedMove();
   drawBoard(follow);drawControls();drawCrackChoice();drawHint();drawCardUse();drawReveal();
 }
-/* 縦表示の両サイド情報（中央=左右に分け、寄せ=反対側にまとめる） */
-function drawSideInfo(){
-  const playersHtml='<div class="sideCard"><h4>🐧 みんな</h4>'+G.players.map((p,i)=>
-    '<div class="sidePlayer'+(i===0?" me":"")+(p.retired||p.finished?" out":"")+'">'+
-    '<b><span style="color:'+p.color+';text-shadow:0 0 3px #7d99aa">●</span> '+p.name+'</b><br>'+
-    (p.finished?"🏆"+p.rank+"位":p.retired?"🏳️":(p.mode==="water"?"🤿 水中":"🧊 氷上"))+
-    ' 🐧×'+Math.max(0,p.lives)+(G.opts.chance?'<br>💎×'+p.chance.length:"")+
-    (p.fatigue?'<br>😮‍💨 最大'+(6-p.fatigue):"")+'</div>').join("")+'</div>';
+/* 予定計算：潮流に流れなかった場合（潮流+0）の到達先を、実ロジックの複製で先読みする */
+function simulatePlan(crackVal){
   const me=G.players[0];
-  const goalHtml='<div class="sideCard"><div class="sideGoal">🪨<small>小石の山</small>⬆<small>'+
-    (G.turn+1)+'ターン目</small>🎲<small>係 '+G.players[G.roller].name+'</small>⬇<small>岸</small>🏠</div></div>'+
-    '<div class="sideCard"><h4>あなた</h4>'+(me.carrying?"🪨 運搬中<br>⬇ 岸へ":"⬆ 小石へ")+
-    '<br>🃏 残り'+me.hand.length+'枚</div>';
-  if(cfg.align==="center"){$("sideL").innerHTML=playersHtml;$("sideR").innerHTML=goalHtml}
-  else if(cfg.align==="left"){$("sideL").innerHTML="";$("sideR").innerHTML=goalHtml+playersHtml}
-  else{$("sideR").innerHTML="";$("sideL").innerHTML=goalHtml+playersHtml}
+  const drift=me.mode==="water"&&!me.hand.length&&!sel.climb;
+  const g2=clone(G),q=g2.players[0],ev=[],before={lives:q.lives,stones:q.stones,carrying:q.carrying};
+  if(sel.treasure){const id=sel.treasure.id;
+    if(id==="fin3")q.mod.fin=(q.mod.fin||0)+3;
+    if(id==="fin6")q.mod.fin=(q.mod.fin||0)+6;
+    if(id==="shoes")q.mod.shoes=true;
+    if(id==="wing")q.mod.wing=true;
+    if(id==="collar")q.mod.collar=true;
+    if(id==="helmet"){q.mod.helmet=true;q.mode="surface"}
+    if(id==="drill")q.mode="water";
+    if(id==="clock")q.mod.clock=true;
+  }
+  if(sel.treasure&&sel.treasure.id==="flute")applyChance(g2,0,"flute",ev,sel.treasure.opts);
+  if(sel.treasure&&sel.treasure.id==="ring"&&q.mode==="surface"&&!sel.climb)
+    return{pos:q.pos,lane:q.lane,mode:q.mode,dir:q.dir,hand:q.hand.length,fatigue:q.fatigue,
+      carrying:q.carrying,stones:q.stones,lives:q.lives,danger:false,picked:false,landed:false,climb:false,drift};
+  const choice=drift?{drift:true,dir:sel.dir}:sel.climb?{climb:true,dir:sel.dir}
+    :{card:sel.card,dir:sel.dir,crack:crackVal||sel.crack||(me.mode==="water"?"jump":"dive")};
+  movePlayer(g2,0,choice,0,ev);
+  if(sel.treasure&&sel.treasure.id==="clock"&&sel.card2&&q.hand.includes(sel.card2)&&!q.retired&&!q.finished)
+    movePlayer(g2,0,{card:sel.card2,dir:sel.dir,crack:choice.crack},0,ev);
+  return{pos:q.pos,lane:q.lane,mode:q.mode,dir:q.dir,hand:q.hand.length,fatigue:q.fatigue,
+    carrying:q.carrying,stones:q.stones,lives:q.lives,
+    danger:q.lives<before.lives,picked:!before.carrying&&q.carrying,
+    landed:q.stones>before.stones,climb:!!sel.climb,drift};
+}
+function plannedMove(){
+  if(!G||uiPhase!=="play"||busy)return null;
+  const me=G.players[0];
+  if(me.retired||me.finished)return null;
+  const drift=me.mode==="water"&&!me.hand.length&&!sel.climb;
+  if(!drift&&!sel.climb&&sel.card===null)return null;
+  if(sel.treasure&&sel.treasure.id==="clock"&&sel.card!==null&&!sel.card2&&me.hand.length>1)
+    return{needCard2:true,pos:me.pos,lane:me.lane};
+  const info=crackChoiceInfo();
+  if(info&&info.kind!=="climb"&&!sel.crack)return{needCrack:true,pos:info.pos,lane:me.lane};
+  return simulatePlan();
+}
+function planText(){
+  const pl=currentPlan;if(!pl)return"";
+  if(pl.needCrack)return"予定は2択で決まる";
+  if(pl.needCard2)return"🃏もう1枚";
+  const where=pl.pos===0?"🏠岸":pl.pos===MAXPOS?"🪨小石":isCrack(pl.pos)?"💨すき間"+pl.pos
+    :(pl.mode==="water"?"🤿":"🧊")+pl.pos;
+  const rest=pl.pos===0||pl.pos===MAXPOS?"":pl.carrying?"・岸へ"+pl.pos:"・小石へ"+(MAXPOS-pl.pos);
+  return"予定 "+where+rest+(pl.picked?"・🪨拾う":"")+(pl.landed?"・🪨置く":"")+(pl.danger?"・⚠️シャチ":"");
 }
 /* 5レーンは常に全部表示（拡大・スクロールなし）。表示や決定ボタンは盤面オーバーレイで */
 /* 盤面の比率は縦横で同じ：進行方向1マス : レーン方向1マス = 0.8 : 1。
@@ -1850,7 +1901,7 @@ function drawBoard(follow){
     d.innerHTML='<div class="body">'+
       '<span class="pengIcon">'+pengSvg(p.color,p.mode,p.dir)+'</span>'+
       (p.carrying?'<span class="carry">🪨</span>':"")+
-      (breathing?'<span class="breathRing"></span><span class="breathFx">💨 回復！</span>':"")+
+      (breathing?'<span class="breathRing"></span><span class="breathFx">💨</span>':"")+
       '<span class="splash"></span></div><div class="nm">'+p.name+'</div>';
     if(pv&&(pv.pos!==p.pos||pv.lane!==p.lane)){
       const pp=xy(g,pv.pos,pv.lane);
@@ -1859,6 +1910,31 @@ function drawBoard(follow){
     }else{d.style.left=pt.x+"px";d.style.top=pt.y+"px"}
     board.appendChild(d)});
   G.players.forEach((p,i)=>{prevPieces[i]={pos:p.pos,lane:p.lane,mode:p.mode,lives:p.lives}});
+  /* 到達予定マス（流れなかった場合） */
+  if(currentPlan&&!currentPlan.needCard2){
+    const pt=xy(g,currentPlan.pos,currentPlan.lane),d=document.createElement("div");
+    d.className="planGhost";d.textContent="🎯";d.title="流れなかった場合の予定";
+    d.style.cssText="left:"+pt.x+"px;top:"+pt.y+"px;width:"+(g.cw*.96)+"px;height:"+(g.ch*.96)+"px";
+    board.appendChild(d);
+  }
+  /* 進む方向はボードの両端をタップ。「小石へ／岸へ」＋残りマス数 */
+  if(uiPhase==="play"&&!busy){
+    const me=G.players[0];
+    if(!me.retired&&!me.finished){
+      const mkZone=(dir,label,dist,disabled)=>{
+        const b=document.createElement("button");b.type="button";
+        b.className="dirZone "+(sel.dir===dir?"on":"off");
+        b.innerHTML=label+'<span class="dnum">'+dist+'</span>';
+        b.disabled=disabled||busy;
+        b.title=(dir>0?"小石の山まであと":"岸まであと")+dist+"マス";
+        if(g.land){b.style.cssText=(dir>0?"right:3px;":"left:3px;")+"top:50%;transform:translateY(-50%);min-width:96px;height:36px;border-radius:999px"}
+        else{b.style.cssText=(dir>0?"top:3px;":"bottom:3px;")+"left:50%;transform:translateX(-50%);width:68%;height:30px;border-radius:999px"}
+        b.onclick=()=>{if(busy)return;sel.dir=dir;sel.crack=null;sel.crackAt=null;sel.climb=false;sel.swimFromCrack=false;SE.card();render()};
+        board.appendChild(b)};
+      mkZone(1,"🪨 小石へ",MAXPOS-me.pos,me.pos>=MAXPOS);
+      mkZone(-1,"🏠 岸へ",me.pos,me.pos<=0);
+    }
+  }
 }
 /* 進んだ先（すき間）で「上がる／泳ぐ」を2択する。
    カードを選ぶと到達するすき間が分かり、そのマスの近くに2択が出る。
@@ -1867,34 +1943,39 @@ function crackChoiceInfo(){
   if(!G||uiPhase!=="play"||busy)return null;
   const me=G.players[0];
   if(me.retired||me.finished)return null;
-  if(me.mode==="water"&&isCrack(me.pos)&&!sel.climb&&!sel.swimFromCrack&&sel.card===null)
+  if(me.mode==="water"&&isCrack(me.pos)&&!sel.climb&&!sel.swimFromCrack
+     &&me.pos+sel.dir>=1&&me.pos+sel.dir<=MAXPOS-1)
     return{kind:"climb",pos:me.pos};
   if(sel.card===null||sel.climb)return null;
   if(me.mode==="water"&&!me.hand.length)return null;
-  let steps=sel.card;
-  if(sel.treasure&&sel.treasure.id==="fin3")steps+=3;
-  if(sel.treasure&&sel.treasure.id==="fin6")steps+=6;
-  let pos=me.pos,dir=sel.dir;
-  for(let rem=steps;rem>0;rem--){
+  if(sel.treasure&&sel.treasure.id==="clock"&&!sel.card2&&me.hand.length>1)return null;
+  /* 2択で結果が変わる時だけ出す。氷上-3・ドリル/かぶとの水中/氷上切替・
+     氷塊・シャチ・時計2枚目まで、実移動の複製（潮流0）で比べる */
+  const effMode=sel.treasure&&sel.treasure.id==="drill"?"water"
+    :sel.treasure&&sel.treasure.id==="helmet"?"surface":me.mode;
+  const a=simulatePlan(effMode==="water"?"jump":"walk");
+  const b=simulatePlan(effMode==="water"?"swim":"dive");
+  const key=r=>[r.pos,r.mode,r.dir,r.hand,r.fatigue,r.carrying,r.stones,r.lives].join(":");
+  if(key(a)===key(b))return null;
+  let steps=sel.card+(sel.card2||0)
+    +(sel.treasure&&sel.treasure.id==="fin3"?3:sel.treasure&&sel.treasure.id==="fin6"?6:0);
+  let pos=me.pos,dir=sel.dir,found=me.pos;
+  for(let i=0;i<steps+2;i++){
     if(pos===0&&dir<0)dir=1;
     if(pos===MAXPOS&&dir>0)dir=-1;
     pos+=dir;
-    if(isCrack(pos)&&rem>1)return{kind:me.mode,pos};
+    if(isCrack(pos)){found=pos;break}
     if(pos===MAXPOS)dir=-1;
     if(pos===0)dir=1;
   }
-  return null;
+  return{kind:effMode,pos:found};
 }
 function drawCrackChoice(){
   const el=$("crackChoice");if(!el)return;
   const info=crackChoiceInfo();
   if(!info){el.classList.add("hidden");el.innerHTML="";return}
   if(sel.crackAt!==info.pos+":"+info.kind&&info.kind!=="climb"){sel.crack=null;sel.crackAt=info.pos+":"+info.kind}
-  const g=boardGeom(),me=G.players[0],pt=xy(g,info.pos,me.lane);
-  const x=Math.max(118,Math.min(g.W-118,pt.x));
-  const y=Math.max(30,Math.min(g.H-30,pt.y+(pt.y>g.H/2?-44:44)));
-  el.style.left=x+"px";el.style.top=y+"px";el.classList.remove("hidden");el.innerHTML="";
-  const lab=document.createElement("span");lab.className="ccLab";lab.textContent="すき間！";el.appendChild(lab);
+  el.classList.remove("hidden");el.innerHTML="";
   const opts=info.kind==="climb"?[["🐬 上がる","climb"],["🤿 泳ぐ","swim"]]
     :info.kind==="water"?[["🐬 上がる","jump"],["🤿 泳ぐ","swim"]]
     :[["🚶 渡る","walk"],["🤿 飛び込む","dive"]];
@@ -1902,7 +1983,8 @@ function drawCrackChoice(){
     const b=document.createElement("button");b.textContent=label;
     b.className=(info.kind==="climb"?(val==="climb"&&sel.climb):sel.crack===val)?"sel":"";
     b.onclick=()=>{SE.card();
-      if(info.kind==="climb"){sel.climb=val==="climb";sel.swimFromCrack=val==="swim"}
+      if(info.kind==="climb"){sel.climb=val==="climb";sel.swimFromCrack=val==="swim";
+        if(val==="climb"){sel.card=null;sel.card2=null;sel.crack=null;sel.crackAt=null}}
       else sel.crack=val;
       render()};
     el.appendChild(b);
@@ -1936,10 +2018,13 @@ function drawControls(){
     if(on){b.style.background="var(--sea)";b.style.color="#fff";b.style.borderColor="var(--sea)"}
     b.onclick=fn;dirRow.appendChild(b);return b};
   if(uiPhase==="place"){
-    mkBtn("🧊🧊",false,()=>{},true);
     $("waitBtn").style.display="none";
+    $("planBox").textContent="🧊 2つタップ "+placeSel.length+"/2";
+    $("rethinkBtn").style.display=placeSel.length?"":"none";
+    $("rethinkBtn").disabled=busy;
+    $("rethinkBtn").onclick=()=>{placeSel=[];SE.card();render()};
     $("goBtn").disabled=placeSel.length!==2;
-    $("goBtn").textContent="🧊▶";
+    $("goBtn").textContent="🧊▶ 決定";
     $("goBtn").onclick=()=>{
       if(!placeChunks(G,placeSel))return;
       logLines(["🧊 あなたが氷の塊を2個置いた"]);SE.stone();beginTurn()};
@@ -1950,10 +2035,11 @@ function drawControls(){
     G.chunks.forEach((c,i)=>{
       mkBtn("🧊"+(i+1)+(chunkMoved.has(i)?" ✓":""),i===chunkSel,
         ()=>{chunkSel=i;render()},chunkMoved.has(i))});
-    mkBtn("👆 上下左右のマスをタップ",false,()=>{},true);
     $("waitBtn").style.display="none";
+    $("rethinkBtn").style.display="none";
+    $("planBox").textContent="🧊 上下左右タップ "+chunkMoved.size+"/2";
     const stuck=chunkStuck()&&chunkMoved.size<2;
-    $("goBtn").disabled=!stuck;$("goBtn").textContent=stuck?"🧊▶":"🧊🧊";
+    $("goBtn").disabled=!stuck;$("goBtn").textContent=stuck?"🧊▶ 決定":"🧊🧊";
     $("goBtn").onclick=()=>{if(!chunkStuck())return;
       logLines(["🧊 氷の塊は動かせるマスがなかった"]);proceedTurn([])};
     return;
@@ -1961,28 +2047,19 @@ function drawControls(){
   $("goBtn").onclick=()=>{
     if(busy||!G||uiPhase!=="play")return;const c=myChoice();if(!c)return;
     busy=true;SE.splash();executeTurn(c)};
-  mkBtn("🃏",cardUseOpen,()=>{cardUseOpen=!cardUseOpen;SE.card();drawCardUse()});
-  if(me.pos>0){mkBtn("⬆🪨 沖",sel.dir>0,()=>{sel.dir=1;sel.crack=null;sel.crackAt=null;render()},false,sel.dir>0?"dirOn":"dirOff");
-               mkBtn("⬇🏠 岸",sel.dir<0,()=>{sel.dir=-1;sel.crack=null;sel.crackAt=null;render()},false,sel.dir<0?"dirOn":"dirOff")}
-  /* 上がる／泳ぐは進んだ先のすき間で2択（drawCrackChoice） */
-  /* 財宝カード：タップで選ぶ→移動カード→▶で同時出し（1ターン1枚・翌ターンから） */
-  const guide=$("chanceGuide");
-  if(G.opts.chance){
-    if(!me.chance.length)guide.textContent="💎 財宝カードはまだありません（小石ピッタリ・氷の塊の上・シャチの胴体などで入手）";
-    else if(sel.treasure)guide.textContent="💎「"+chanceById(sel.treasure.id).name+"」を出します。"+
-      (sel.treasure.id==="clock"?"移動カードを2枚選んで":"移動カードを選んで")+"▶（取消はもう一度タップ）";
-    else guide.textContent="💎 財宝カード：使いたいカードをタップ → 移動カードを選ぶ → ▶（1ターン1枚）";
-  }else guide.textContent="";
+  if(sel.card===7&&!me.hand.includes(7)&&!(sel.treasure&&sel.treasure.id==="seven"))sel.card=null;
+  if(sel.card2&&!(sel.treasure&&sel.treasure.id==="clock"))sel.card2=null;
+  const cuBtn=mkBtn("🃏",cardUseOpen,()=>{cardUseOpen=!cardUseOpen;SE.card();drawCardUse()});
+  cuBtn.title="みんなのカード";cuBtn.setAttribute&&cuBtn.setAttribute("aria-label","みんなのカード");
+  /* 進む方向はボード両端タップ（小石へ／岸へ＋残りマス数）。2択は操作列（drawCrackChoice） */
+  /* 財宝カード：💎名前チップのみ常時表示。説明はⓘタップ、理由は使えないカードのタップで */
   if(G.opts.chance)for(const item of me.chance){const c=chanceById(item.id);
     const reason=treasureBlockReason(me,item),usable=!reason;
     const selected=sel.treasure&&sel.treasure.id===item.id;
+    const wrap=document.createElement("span");wrap.className="twrap";
     const b=document.createElement("button");
-    b.className="chcard"+(selected?" sel":"");
-    b.innerHTML="<b>💎 "+c.name+"</b>"+c.desc+"<br>"+
-      (selected?'<span class="badge">出す！▶で確定</span>'
-        :usable?'<span class="badge ok">今ターン使える</span>'
-        :'<span class="badge '+(item.gotTurn>=G.turn?"wait":"now")+'">'+
-          (item.gotTurn>=G.turn?"次のターンから":"今は使えない")+"</span> ⓘ");
+    b.className="chcard"+(selected?" sel":usable?"":" dim");
+    b.textContent="💎"+c.name+(selected?" ▶":usable?"":item.gotTurn>=G.turn?" ⏳":" 🔒");
     b.disabled=busy;
     b.title=c.name+"："+c.desc;
     b.onclick=()=>{
@@ -1990,7 +2067,11 @@ function drawControls(){
       if(!usable){treasureHelp(c,reason);return}
       if(item.id==="flute"){askFlute(item.id);return}
       sel.treasure={id:item.id,opts:{}};SE.stone();render()};
-    cr.appendChild(b)}
+    const info=document.createElement("button");
+    info.className="tinfo";info.textContent="ⓘ";info.title=c.name+"の説明";
+    info.setAttribute&&info.setAttribute("aria-label",c.name+"の説明");
+    info.onclick=()=>treasureHelp(c,reason);
+    wrap.appendChild(b);wrap.appendChild(info);cr.appendChild(wrap)}
   const maxCard=(me.hand.includes(7)||(sel.treasure&&sel.treasure.id==="seven"))?7:6;
   for(let n=1;n<=maxCard;n++){const b=document.createElement("button");
     b.className="mcard c"+n+((me.hand.includes(n)||(n===7&&sel.treasure&&sel.treasure.id==="seven"))?"":" used")+
@@ -2005,14 +2086,22 @@ function drawControls(){
     cards.appendChild(b)}
   $("waitBtn").style.display=me.mode==="surface"&&!me.retired&&!me.finished?"":"none";
   $("waitBtn").disabled=busy;
+  $("planBox").textContent=planText();
+  const defDir=me.pos===0?1:me.carrying?-1:1;
+  const hasSel=sel.card!==null||sel.treasure||sel.climb||sel.crack||sel.swimFromCrack||sel.dir!==defDir;
+  $("rethinkBtn").style.display=hasSel?"":"none";
+  $("rethinkBtn").disabled=busy;
+  $("rethinkBtn").onclick=()=>{if(busy)return;
+    sel.card=null;sel.card2=null;sel.crack=null;sel.crackAt=null;sel.treasure=null;
+    sel.climb=false;sel.swimFromCrack=false;sel.dir=defDir;SE.card();render()};
   const needCrack=(()=>{const info=crackChoiceInfo();return info&&info.kind!=="climb"&&!sel.crack})();
   $("goBtn").disabled=busy||(!drift&&!sel.climb&&sel.card===null)||needCrack||
     !!(sel.treasure&&sel.treasure.id==="clock"&&sel.card!==null&&!sel.card2&&me.hand.length>1);
-  $("goBtn").textContent=drift?"😮‍💨🌊":
+  $("goBtn").textContent=drift?"😮‍💨🌊 決定":
     needCrack?"🐬🤿?":
-    sel.climb?"🐬▶":
+    sel.climb?"🐬▶ 決定":
     (sel.treasure&&sel.treasure.id==="clock"&&sel.card!==null&&!sel.card2?
-      "🃏🃏":"▶");
+      "🃏🃏":"▶ 決定");
 }
 function drawHint(){const me=G.players[0];
   $("hintBar").textContent=uiPhase==="place"?"🧊🧊":uiPhase==="chunk"?"🧊🎲":
