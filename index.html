@@ -7,13 +7,13 @@
 <meta name="description" content="流氷を渡って沖の小石を拾い、岸へ運ぶアデリーペンギンのレースゲーム。潮流・呼吸・シャチを読み切れ！">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐧</text></svg>">
 <style>
-:root{--ink:#0b2a3d;--sea:#0e7c9c;--deep:#063a5e;--ice:#eaf7ff;--accent:#ff8a3d;--card:#fff}
+:root{--ink:#0b2a3d;--sea:#0e7c9c;--deep:#063a5e;--ice:#eaf7ff;--accent:#ff8a3d;--card:#fff;--sal:max(30px,env(safe-area-inset-left,0px));--sar:max(30px,env(safe-area-inset-right,0px));--sat:max(4px,env(safe-area-inset-top,0px));--sab:max(4px,env(safe-area-inset-bottom,0px))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);
  background:linear-gradient(180deg,#7ec8ee 0,#bfe9fb 30%,#0e7c9c 78%,#063a5e 100%);min-height:100dvh}
 button{font-family:inherit;cursor:pointer}
 .hidden{display:none!important}
-.wrap{max-width:1100px;margin:0 auto;padding:10px}
+.wrap{max-width:1100px;margin:0 auto;padding:10px var(--sar) calc(10px + var(--sab)) var(--sal)}
 h1.logo{margin:6px 0 0;text-align:center;font-size:clamp(38px,9vw,72px);letter-spacing:.08em;color:#fff;
  text-shadow:0 3px 0 #2b7fb8,0 6px 14px rgba(0,40,70,.45);font-weight:900}
 .sub{text-align:center;color:#08324d;font-weight:700;margin:2px 0 10px;font-size:clamp(13px,3.4vw,18px)}
@@ -29,13 +29,15 @@ h1.logo{margin:6px 0 0;text-align:center;font-size:clamp(38px,9vw,72px);letter-s
 label.lab{font-weight:800;text-align:center;display:block;margin:12px 0 6px}
 .hint{text-align:center;color:#37586b;font-size:13px;line-height:1.6}
 #gate{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
- background:linear-gradient(180deg,#5db6e8,#bfe9fb 55%,#0e7c9c);text-align:center;padding:20px}
+ background:linear-gradient(180deg,#5db6e8,#bfe9fb 55%,#0e7c9c);text-align:center;padding:20px var(--sar) 20px var(--sal)}
 #gate .peng{font-size:84px;animation:bob 1.6s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
 /* ===== game layout ===== */
-#gameScreen{display:grid;height:100dvh;max-width:1200px;margin:0 auto;
- grid-template-rows:auto auto minmax(0,1fr) auto auto auto;
- grid-template-areas:"top" "players" "board" "hint" "controls" "log"}
+#gameScreen{display:grid;height:100dvh;max-width:none;margin:0 auto;overflow:hidden;
+ padding:var(--sat) var(--sar) var(--sab) var(--sal);
+ grid-template-rows:auto auto minmax(0,1fr) auto;
+ grid-template-areas:"top" "players" "board" "controls"}
+#hintBar,#log{display:none!important} /* 言葉の説明は盤面の開示と動きで。ログが伸びて盤面を潰す事故も防ぐ */
 #topbar{grid-area:top;display:flex;align-items:center;gap:8px;padding:3px 10px;color:#fff;font-weight:800;font-size:13px}
 #topbar .ttl{font-size:17px;letter-spacing:.06em;text-shadow:0 2px 4px rgba(0,40,70,.5)}
 #topbar button{margin-left:auto;border:none;background:rgba(255,255,255,.9);border-radius:999px;padding:4px 11px;font-weight:800}
@@ -45,7 +47,7 @@ label.lab{font-weight:800;text-align:center;display:block;margin:12px 0 6px}
 .pchip.me{border-color:var(--accent)}
 .pchip.out{opacity:.5}
 .pchip b{font-size:12.5px}
-#boardWrap{grid-area:board;min-height:0;position:relative;margin:4px 8px;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,40,70,.35);
+#boardWrap{grid-area:board;min-height:0;min-width:0;position:relative;margin:2px 0;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,40,70,.35);
  background:
   radial-gradient(ellipse 60% 26% at 78% -6%,rgba(140,255,205,.5),transparent 70%),
   radial-gradient(ellipse 46% 20% at 22% -4%,rgba(190,160,255,.38),transparent 70%),
@@ -101,7 +103,7 @@ label.lab{font-weight:800;text-align:center;display:block;margin:12px 0 6px}
 .nest .slot{width:9px;height:7px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.75);background:rgba(0,0,0,.18)}
 .nest .slot.full{border-style:solid;border-color:#d8dde0;background:radial-gradient(circle at 35% 30%,#cfd6da,#7d8a91 70%)}
 .cell.star::after{content:"★";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#f5b301;font-size:var(--star,20px)}
-.piece{position:absolute;transform:translate(-50%,-50%);text-align:center;transition:left .65s ease,top .65s ease;z-index:5;pointer-events:none}
+.piece{position:absolute;transform:translate(-50%,-50%);text-align:center;transition:left .95s cubic-bezier(.45,.05,.35,1),top .95s cubic-bezier(.45,.05,.35,1);z-index:5;pointer-events:none}
 .piece .body{width:var(--piece,40px);height:calc(var(--piece,40px)*1.12);margin:0 auto;border-radius:50%;background:rgba(255,255,255,.55);border:3px solid #999;
  display:flex;align-items:center;justify-content:center;box-shadow:0 3px 7px rgba(0,40,70,.4);position:relative;
  transition:width .35s ease,height .35s ease,border-radius .35s ease,background .35s ease}
@@ -116,7 +118,8 @@ label.lab{font-weight:800;text-align:center;display:block;margin:12px 0 6px}
 .piece.surface .body{border-radius:48% 48% 44% 44%/56% 56% 40% 40%;animation:waddle 1.9s ease-in-out infinite}
 @keyframes waddle{0%,100%{transform:rotate(-3.5deg) translateY(0)}50%{transform:rotate(3.5deg) translateY(-1.5px)}}
 /* 歩く：速いよちよち＋上下 */
-.piece.act-walk .body{animation:walkBob .32s ease-in-out 4}
+.piece.act-walk .body{animation:walkBob .24s ease-in-out 4}
+.piece.act-walk .flipperL,.piece.act-walk .flipperR{animation-duration:.24s}
 @keyframes walkBob{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(7deg) translateY(-4px)}}
 /* 泳ぐときはうつ伏せ（頭を進行方向へ）＋波乗り */
 .piece.water .body{width:calc(var(--piece,40px)*1.5);height:calc(var(--piece,40px)*.78);border-radius:999px;
@@ -130,7 +133,8 @@ label.lab{font-weight:800;text-align:center;display:block;margin:12px 0 6px}
 .piece.water .carry{right:-4px;top:-11px}
 @keyframes swimBob{0%,100%{transform:translateY(1.5px) rotate(-2deg)}50%{transform:translateY(-2.5px) rotate(2deg)}}
 /* 泳いで進む：イルカ跳び（ポーポイジング） */
-.piece.act-swim .body{animation:porpoise .65s ease-in-out 1}
+.piece.act-swim .body{animation:porpoise .48s ease-in-out 2}
+.piece.act-swim .flipperL,.piece.act-swim .flipperR{animation-duration:.3s}
 @keyframes porpoise{0%{transform:translateY(2px) rotate(-6deg)}38%{transform:translateY(-13px) rotate(7deg)}
  72%{transform:translateY(3px) rotate(-5deg)}100%{transform:translateY(0) rotate(0)}}
 /* 流氷へジャンプ：大きく弧を描いて着地でぽよん */
@@ -151,11 +155,14 @@ label.lab{font-weight:800;text-align:center;display:block;margin:12px 0 6px}
 @media (prefers-reduced-motion:reduce){.piece .body,.piece .flipper{animation:none}}
 .piece .nm{font-size:9.5px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,30,50,.9);white-space:nowrap}
 .piece .carry{position:absolute;right:-9px;top:-9px;font-size:calc(var(--piece,40px)*.42)}
-.orca{position:absolute;z-index:4;pointer-events:none;transition:left .6s ease,top .6s ease;
+.orca{position:absolute;z-index:4;pointer-events:none;transition:left 1.05s cubic-bezier(.4,.05,.3,1),top 1.05s cubic-bezier(.4,.05,.3,1);animation:orcaSwim 1.05s ease-in-out infinite;
  filter:drop-shadow(0 4px 5px rgba(0,30,50,.45))}
 .orca svg{width:100%;height:100%;display:block;overflow:visible}
 .orca .tail{transform-origin:16% 50%;animation:tailWag 1.1s ease-in-out infinite}
-@keyframes tailWag{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+@keyframes tailWag{0%,100%{transform:rotate(-11deg)}50%{transform:rotate(12deg)}}
+@keyframes orcaSwim{0%,100%{margin-top:2px}50%{margin-top:-3px}}
+.orca::before{content:"🫧〰️";position:absolute;left:-1.5em;top:58%;font-size:13px;opacity:.8;animation:wakeFade 1.05s ease-in-out infinite}
+@keyframes wakeFade{0%,100%{opacity:.25;transform:translateX(3px)}50%{opacity:.9;transform:translateX(-3px)}}
 .orcaHead{position:absolute;transform:translate(-50%,-50%);z-index:3;pointer-events:none;
  border:2.5px dashed rgba(220,50,40,.75);border-radius:50%;background:rgba(255,80,60,.10)}
 .orcaBodyCell{position:absolute;transform:translate(-50%,-50%);z-index:2;pointer-events:none;
@@ -197,8 +204,7 @@ label.lab{font-weight:800;text-align:center;display:block;margin:12px 0 6px}
 .cell.pick{cursor:pointer;background:rgba(255,138,61,.35);z-index:2}
 .chunk.sel{filter:drop-shadow(0 0 6px #ff8a3d)}
 /* ===== 盤面オーバーレイ（5レーンの上に表示） ===== */
-#chanceRow{position:absolute;left:6px;right:6px;bottom:5px;z-index:14;display:flex;gap:6px;overflow-x:auto;
- padding:3px;scrollbar-width:none}
+#chanceRow{grid-area:chance;display:flex;gap:6px;overflow-x:auto;padding:2px;scrollbar-width:none;max-width:100%}
 #chanceRow::-webkit-scrollbar{display:none}
 #chanceRow:empty{display:none}
 #cardUsePanel{position:absolute;top:6px;right:6px;z-index:26;max-height:calc(100% - 12px);overflow-y:auto;background:rgba(255,255,255,.96);border-radius:14px;
@@ -236,8 +242,15 @@ label.lab{font-weight:800;text-align:center;display:block;margin:12px 0 6px}
 @keyframes sparkFly{0%{transform:translate(0,0) scale(.5);opacity:0}25%{opacity:1}
  100%{transform:translate(var(--dx),var(--dy)) scale(1.25) rotate(160deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){#treasureFx .tcardFx,#treasureFx .tGem,#treasureFx .spark{animation:none}}
+/* 盤面上の開示：シャチコロと移動カード（言葉でなく見せる） */
+#revealBar{position:absolute;top:5px;left:50%;transform:translateX(-50%);z-index:28;display:flex;gap:6px;align-items:center;pointer-events:none;max-width:96%}
+#revealBar:empty{display:none}
+.rvDice{background:rgba(6,58,94,.92);color:#fff;border:3px solid #ffd35e;border-radius:999px;padding:3px 14px;font-size:21px;font-weight:900;box-shadow:0 6px 16px rgba(0,40,70,.45);animation:rvPop .45s cubic-bezier(.2,1.6,.4,1) 1;white-space:nowrap}
+.rvCard{background:#fff;border:4px solid #999;border-radius:11px;min-width:38px;height:48px;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:900;box-shadow:0 6px 14px rgba(0,40,70,.4);animation:rvPop .45s cubic-bezier(.2,1.6,.4,1) 1}
+@keyframes rvPop{0%{transform:translateY(-16px) rotateY(90deg) scale(.6);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#revealBar .rvDice,#revealBar .rvCard,.orca{animation:none}}
 /* modal */
-.modal{position:fixed;inset:0;z-index:50;background:rgba(4,38,60,.62);display:flex;align-items:center;justify-content:center;padding:14px}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(4,38,60,.62);display:flex;align-items:center;justify-content:center;padding:14px var(--sar) 14px var(--sal)}
 .modal .box{background:#fff;border-radius:20px;max-width:620px;width:100%;max-height:92dvh;overflow-y:auto;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.4)}
 .modal h2{margin:0 0 10px;font-size:23px}
 .modal p{line-height:1.85;font-size:15.5px}
@@ -250,37 +263,39 @@ footer{text-align:center;color:#eaf7ff;font-size:12.5px;line-height:1.9;padding:
 footer a{color:#fff}
 @media (orientation:landscape){
  /* 横画面固定：上=空（タイトル・情報）、中=盤面いっぱい、下=海（ヒント・ログ・操作） */
- #gameScreen{max-width:none;grid-template-columns:minmax(230px,33%) minmax(0,67%);
-  grid-template-rows:auto minmax(0,1fr) auto auto;
-  grid-template-areas:"top players" "board board" "hint controls" "log controls"}
- #topbar{padding:3px 6px 3px 12px;font-size:11.5px;min-width:0}
- #topbar .ttl{font-size:16px;white-space:nowrap}
+ #gameScreen{max-width:none;grid-template-columns:minmax(270px,36%) minmax(0,64%);
+  grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-areas:"top players" "board board" "controls controls"}
+ #topbar{padding:3px 2px 3px 6px;font-size:11px;min-width:0;gap:4px}
+ #topbar button{padding:3px 7px;font-size:11px;white-space:nowrap}
+ #topbar .ttl{font-size:14px;white-space:nowrap}
  #turnInfo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #players{padding:2px 8px 2px 2px;overflow-x:visible}
  .pchip{flex:1 1 0;min-width:0;font-size:10.5px;line-height:1.25;padding:2px 6px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .pchip b{font-size:11.5px}
- #boardWrap{margin:2px 6px}
+ #boardWrap{margin:2px 0}
  #hintBar{margin:4px 3px 2px 6px;font-size:11.5px;line-height:1.45;overflow-y:auto;max-height:82px}
  #log{height:auto;min-height:32px;margin:0 3px 5px 6px;font-size:11px}
- #controls{display:grid;grid-template-columns:auto minmax(0,1fr);
-  grid-template-areas:"dir cards" "action action";column-gap:8px;
-  padding:3px 8px 5px 6px;margin:2px 6px 5px 0;border-radius:14px;
+ #controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+  grid-template-areas:"dir cards action" "chance chance chance";column-gap:8px;
+  padding:3px 6px;margin:2px 0 0;border-radius:14px;
   background:linear-gradient(180deg,rgba(10,110,150,.28),rgba(4,58,94,.5))}
  #dirRow{grid-area:dir;flex-wrap:wrap;align-content:center;justify-content:flex-start;
   margin-bottom:0!important;max-width:184px}
  #dirRow .btn{flex:1 1 auto;padding:5px 7px;font-size:12px;white-space:nowrap}
- .chcard{width:214px;max-height:78px;overflow-y:auto;font-size:11px;background:linear-gradient(180deg,rgba(255,248,225,.96),rgba(255,233,168,.96))}
+ .chcard{width:auto;max-width:300px;max-height:44px;overflow-y:auto;font-size:10.5px;line-height:1.3;background:linear-gradient(180deg,rgba(255,248,225,.96),rgba(255,233,168,.96))}
  #cards{grid-area:cards;align-items:center;flex-wrap:wrap}
  .mcard{width:36px;height:46px;font-size:21px}
- #controls>.row:last-child{grid-area:action;margin-top:4px!important;justify-content:flex-end}
- #controls .btn.big{padding:9px 22px!important}
+ #controls>.row:last-child{grid-area:action;margin-top:0!important;justify-content:center;flex-direction:column;gap:4px;flex-wrap:nowrap}
+ #controls .btn.big{padding:8px 20px!important}
+ #waitBtn{padding:5px 10px;font-size:13px}
  .piece .nm{display:none}
  /* ホーム／入口も横画面で収まるように */
- #gate{gap:8px;padding:10px}
+ #gate{gap:8px;padding:10px var(--sar) 10px var(--sal)}
  #gate .peng{font-size:52px}
  h1.logo{font-size:clamp(32px,7vh,54px)}
- .wrap{max-width:1180px;padding:6px 14px}
+ .wrap{max-width:1180px;padding:6px var(--sar) 6px var(--sal)}
  .hero{height:34dvh;object-fit:cover;object-position:center 62%}
  .panel{margin:8px 0;padding:10px 14px}
  label.lab{margin:8px 0 4px}
@@ -348,12 +363,12 @@ footer a{color:#fff}
 <div id="gameScreen" class="hidden">
   <div id="topbar">
     <span class="ttl">🐧 ADELIE</span><span id="turnInfo"></span>
-    <button id="gRulesBtn">📘</button><button id="gSoundBtn">🔊</button><button id="quitBtn">やめる</button>
+    <button id="gRulesBtn">📘</button><button id="gSoundBtn">🔊</button><button id="quitBtn">✕</button>
   </div>
   <div id="players"></div>
   <div id="boardWrap">
     <div id="boardScroll"><div id="board"></div></div>
-    <div id="chanceRow"></div>
+    <div id="revealBar"></div>
     <div id="cardUsePanel" class="hidden"></div>
     <div id="treasureFx" class="hidden"></div>
   </div>
@@ -361,9 +376,10 @@ footer a{color:#fff}
   <div id="controls">
     <div class="row" id="dirRow" style="margin-bottom:6px"></div>
     <div id="cards"></div>
+    <div id="chanceRow"></div>
     <div class="row" style="margin-top:8px">
-      <button class="btn" id="waitBtn">😴 休む（カード回収）</button>
-      <button class="btn big" id="goBtn" style="font-size:18px;padding:11px 28px">このカードで進む ▶</button>
+      <button class="btn" id="waitBtn">😴</button>
+      <button class="btn big" id="goBtn" style="font-size:18px;padding:11px 28px">▶</button>
     </div>
   </div>
   <div id="log"></div>
@@ -939,7 +955,7 @@ function startBGM(mode){stopBGM();if(!soundOn)return;bgmMode=mode;let i=0;
   tick();bgmTimer=setInterval(tick,mode==="home"?520:430)}
 function stopBGM(){if(bgmTimer)clearInterval(bgmTimer);bgmTimer=null;bgmMode=null}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stopBGM();
-  else if(bgmMode===null&&!$("home").classList.contains("hidden"))startBGM("home")});
+  else if(bgmMode===null)startBGM(G&&!$("gameScreen").classList.contains("hidden")?"game":"home")});
 
 /* ---- 設定 ---- */
 const cfg={players:3,level:1,stones:3,chance:true,chunkMode:"manual"};
@@ -1048,13 +1064,21 @@ $("glossaryBtn").onclick=showGlossary;
 let G=null,sel={card:null,card2:null,dir:1,crack:"jump",treasure:null,climb:false},busy=false;
 let uiPhase="play",placeSel=[],chunkSel=0,chunkMoved=new Set();
 let cardUseOpen=false; /* みんなの移動カード使用状況パネル */
+let reveal={dice:null,cards:null},gameGen=0; /* 盤面上の開示 */
 let prevPieces={},prevOrcas=[],prevChunks=[]; /* 移動アニメ用 */
 const treasureQueue=[];let treasureShowing=false,treasureGen=0;
 const landscape=()=>window.innerWidth>window.innerHeight;
 function logLines(lines){const el=$("log");
   for(const l of lines){const d=document.createElement("div");d.textContent=l;el.appendChild(d);
+    while(el.children.length>24)el.removeChild(el.firstChild); /* 伸び続けない */
     queueTreasureFx(l)}
   el.scrollTop=el.scrollHeight}
+function drawReveal(){const bar=$("revealBar");if(!bar)return;let h="";
+  if(reveal.dice)h+='<span class="rvDice">🎲 '+reveal.dice+'</span>';
+  if(reveal.cards&&G)h+=reveal.cards.map((c,i)=>{const p=G.players[i];
+    const v=!c?"":c.wait?"😴":c.drift?"😮‍💨":c.climb?"🐬":(c.card+(c.card2?"+"+c.card2:""));
+    return v===""?"": '<span class="rvCard c'+(c.card||1)+'" style="border-color:'+(p.color==="#ffffff"?"#9db6c4":p.color)+'">'+v+'</span>'}).join("");
+  bar.innerHTML=h}
 /* 財宝カード入手：エフェクト＋アナウンス（盤面オーバーレイ、順番に表示） */
 function queueTreasureFx(line){
   let m=line.match(/^💎 (.+?)は財宝カード「(.+?)」を手に入れた/);
@@ -1063,10 +1087,18 @@ function queueTreasureFx(line){
   if(!m)return;
   const card=CHANCE.find(c=>c.name===m[2]);
   treasureQueue.push({who:m[1],name:m[2],desc:card?card.desc:""});
-  if(!treasureShowing)showNextTreasureFx();
+  if(!treasureShowing&&!busy)showNextTreasureFx(); /* 動きの最中は隠さない */
 }
+function waitTreasure(gen,cb){ /* アナウンスを見せてから次へ */
+  if(!treasureShowing&&!treasureQueue.length)return cb();
+  if(!treasureShowing&&!busy)showNextTreasureFx();
+  setTimeout(()=>{if(G&&gen===gameGen)waitTreasure(gen,cb)},220)}
 function showNextTreasureFx(){
-  const fx=$("treasureFx"),item=treasureQueue.shift();
+  const fx=$("treasureFx");
+  if(!$("modal").classList.contains("hidden")||
+     (window.innerHeight>window.innerWidth&&window.innerWidth<=1024)){
+    treasureShowing=true;setTimeout(showNextTreasureFx,500);return}
+  const item=treasureQueue.shift();
   if(!item){treasureShowing=false;fx.classList.add("hidden");fx.innerHTML="";return}
   treasureShowing=true;SE.treasure();
   const sparks=["✨","⭐","💎","✨","🌟","✨","💫","✨"].map((e,i)=>{
@@ -1093,7 +1125,7 @@ function drawCardUse(){
        const locked=n<=6&&n>6-p.fatigue,has=p.hand.includes(n);
        cards+='<span class="cuCard c'+n+(has?"":locked?" locked":" used")+'">'+n+'</span>';
      }
-     return '<div class="cuRow"><span class="cuName"><span style="color:'+p.color+'">●</span> '+p.name+'</span>'+
+     return '<div class="cuRow"><span class="cuName"><span style="color:'+p.color+';text-shadow:0 0 3px #7d99aa">●</span> '+p.name+'</span>'+
        cards+'<span>'+(p.retired?"🏳️":p.finished?"🏆":p.mode==="water"?"🤿":"🧊")+'</span></div>';
    }).join("")+
    '<div class="cuLegend">明るい＝まだ残っている ／ ✕＝使用済み ／ 灰色＝疲労で使えない</div>';
@@ -1104,7 +1136,7 @@ function startGame(){
   lockLandscape();
   G=newGame({players:cfg.players,level:cfg.level,stones:cfg.stones,chance:cfg.chance,chunkMode:cfg.chunkMode});
   $("home").classList.add("hidden");$("gameScreen").classList.remove("hidden");
-  $("log").innerHTML="";busy=false;placeSel=[];chunkMoved=new Set();
+  $("log").innerHTML="";busy=false;gameGen++;reveal={dice:null,cards:null};placeSel=[];chunkMoved=new Set();
   cardUseOpen=false;prevPieces={};prevOrcas=[];prevChunks=[];
   treasureQueue.length=0;treasureShowing=false;treasureGen++;$("treasureFx").classList.add("hidden");
   logLines(["🏁 レース開始！小石を"+cfg.stones+"個、岸へ運ぼう。"+(cfg.chance?"財宝カードあり💎":"財宝カードなしモード"),
@@ -1118,7 +1150,7 @@ function startGame(){
   beginTurn();
 }
 $("startBtn").onclick=startGame;
-$("quitBtn").onclick=()=>{G=null;cardUseOpen=false;treasureQueue.length=0;treasureShowing=false;treasureGen++;
+$("quitBtn").onclick=()=>{G=null;gameGen++;busy=false;reveal={dice:null,cards:null};cardUseOpen=false;treasureQueue.length=0;treasureShowing=false;treasureGen++;
   $("treasureFx").classList.add("hidden");$("gameScreen").classList.add("hidden");
   $("home").classList.remove("hidden");startBGM("home")};
 function beginTurn(){
@@ -1135,17 +1167,20 @@ function beginTurn(){
   const ev=[];autoChunkPhase(G,ev);proceedTurn(ev);
 }
 function proceedTurn(ev){
-  ev=ev||[];
+  ev=ev||[];const gen=gameGen;
   orcaPhase(G,ev);
   if(ev.some(l=>l.includes("シャチコロ")))SE.orca();
-  logLines(ev);
-  uiPhase="play";
+  busy=true;logLines(ev);
+  const faces=ev.filter(l=>l.startsWith("🎲 シャチコロ：")).map(l=>l.split("：")[1]);
+  reveal={dice:faces.length?faces.join(" → "):"😴",cards:null};
+  uiPhase="play"; /* シャチが泳ぎ終わるまで待つ */
   const me=G.players[0];
   sel={card:null,card2:null,dir:me.carrying?-1:1,crack:me.mode==="water"?"jump":"dive",treasure:null,climb:false};
-  if(me.retired||me.finished){
-    logLines([me.finished?"🏆 あなたは"+me.rank+"位。残りの順位を見守ります…":"🏳️ あなたはリタイヤ。CPUのレースを見守ります…"]);
-    render();setTimeout(()=>{if(G)cpuOnlyTurn()},900);return}
   render();
+  setTimeout(()=>{if(!G||gen!==gameGen)return;reveal.dice=null;busy=false;render();
+    waitTreasure(gen,()=>{if(!G||gen!==gameGen)return;
+      if(me.retired||me.finished)setTimeout(()=>{if(G&&gen===gameGen)cpuOnlyTurn()},200);
+      else render()})},1100);
 }
 function executeTurn(myC){
   cardUseOpen=false;
@@ -1154,14 +1189,18 @@ function executeTurn(myC){
   for(let i=1;i<G.players.length;i++)cpuDeclareChance(G,i);
   resolveChanceDeclarations(G,ev);
   const choices=G.players.map((p,i)=>i===0&&myC?myC:cpuChoice(G,i,G.opts.level));
-  const res=resolveTurn(G,choices);
-  logLines(ev.concat(res));
-  if(res.some(l=>l.includes("小石を拾った")||l.includes("岸に運んだ")))SE.stone();
-  render(true);
-  setTimeout(()=>{busy=false;if(!G)return;
-    if(G.gameOver)showResult();
-    else if(G.winner>=0&&!G.askedContinue)askContinue();
-    else beginTurn()},650);
+  const gen=gameGen;reveal={dice:null,cards:choices};render(); /* 全員のカードを盤面で開示 */
+  setTimeout(()=>{if(!G||gen!==gameGen)return;
+    const res=resolveTurn(G,choices);
+    logLines(ev.concat(res));
+    if(res.some(l=>l.includes("小石を拾った")||l.includes("岸に運んだ")))SE.stone();
+    render(true); /* ペンギンがよちよち／スイスイ動く */
+    setTimeout(()=>{if(!G||gen!==gameGen)return;reveal.cards=null;busy=false;render();
+      waitTreasure(gen,()=>{if(!G||gen!==gameGen)return;
+        if(G.gameOver)showResult();
+        else if(G.winner>=0&&!G.askedContinue)askContinue();
+        else beginTurn()})},1000);
+  },950);
 }
 function cpuOnlyTurn(){
   if(!G)return;
@@ -1169,11 +1208,15 @@ function cpuOnlyTurn(){
   for(let i=0;i<G.players.length;i++)cpuDeclareChance(G,i);
   resolveChanceDeclarations(G,ev);
   const choices=G.players.map((p,i)=>cpuChoice(G,i,G.opts.level));
-  logLines(ev.concat(resolveTurn(G,choices)));render(true);
-  setTimeout(()=>{if(!G)return;
-    if(G.gameOver)showResult();
-    else if(G.winner>=0&&!G.askedContinue)askContinue();
-    else beginTurn()},700);
+  const gen=gameGen;reveal={dice:null,cards:choices};render();
+  setTimeout(()=>{if(!G||gen!==gameGen)return;
+    logLines(ev.concat(resolveTurn(G,choices)));render(true);
+    setTimeout(()=>{if(!G||gen!==gameGen)return;reveal.cards=null;busy=false;render();
+      waitTreasure(gen,()=>{if(!G||gen!==gameGen)return;
+        if(G.gameOver)showResult();
+        else if(G.winner>=0&&!G.askedContinue)askContinue();
+        else beginTurn()})},1000);
+  },950);
 }
 function askContinue(){
   $("modalBox").innerHTML='<span class="big-emoji">🏆🐧</span>'+
@@ -1223,7 +1266,7 @@ function showResult(){
 }
 /* 操りの笛：シャチと方向を選ぶ */
 function askFlute(id){
-  const dirs=[["⬆ 沖へ",1,0],["⬇ 岸へ",-1,0],["◀ 左へ",0,-1],["▶ 右へ",0,1]];
+  const dirs=[["⬆",1,0],["⬇",-1,0],["◀",0,-1],["▶",0,1]];
   $("modalBox").innerHTML='<h2>🪈 操りの笛</h2><p>動かすシャチと方向を選んでください（2マス）。</p>'+
    G.orcas.map((o,i)=>'<p><b>シャチ'+(i+1)+'</b>（位置'+o.pos+'） '+
      dirs.map((d,k)=>'<button class="btn fluteBtn" data-o="'+i+'" data-k="'+k+'">'+d[0]+'</button>').join(" ")+'</p>').join("")+
@@ -1238,14 +1281,13 @@ function askFlute(id){
 /* ---- 描画 ---- */
 function render(follow){
   if(!G)return;
-  $("turnInfo").textContent="ターン"+(G.turn+1)+
-    "／シャチコロ係："+G.players[G.roller].name+(G.opts.chance?"":"／財宝カードなし");
+  $("turnInfo").textContent="🎲"+G.players[G.roller].name+"・"+(G.turn+1);
   $("players").innerHTML=G.players.map((p,i)=>
-    '<div class="pchip'+(i===0?" me":"")+(p.retired||p.finished?" out":"")+'"><b><span style="color:'+p.color+'">●</span> '+p.name+'</b> '+
-    (p.finished?"🏆"+p.rank+"位":p.retired?"🏳️":(p.mode==="water"?"🤿水中":"🧊氷上"))+
-    '<br>🐧×'+Math.max(0,p.lives)+(G.opts.chance?'　💎×'+p.chance.length:"")+
-    (p.fatigue?'　😮‍💨最大'+(6-p.fatigue):"")+'</div>').join("");
-  drawBoard(follow);drawControls();drawHint();drawCardUse();
+    '<div class="pchip'+(i===0?" me":"")+(p.retired||p.finished?" out":"")+'"><b><span style="color:'+p.color+';text-shadow:0 0 3px #7d99aa">●</span> '+p.name+'</b> '+
+    (p.finished?"🏆"+p.rank:p.retired?"🏳️":(p.mode==="water"?"🤿":"🧊"))+
+    ' 🐧×'+Math.max(0,p.lives)+(G.opts.chance?' 💎×'+p.chance.length:"")+
+    (p.fatigue?' 😮‍💨'+(6-p.fatigue):"")+'</div>').join("");
+  drawBoard(follow);drawControls();drawHint();drawCardUse();drawReveal();
 }
 /* 5レーンは常に全部表示（拡大・スクロールなし）。表示や決定ボタンは盤面オーバーレイで */
 function boardGeom(){
@@ -1308,9 +1350,9 @@ function drawBoard(follow){
     const sea=document.createElement("div");sea.className="seaDecor";
     sea.innerHTML="<span>〰️🫧</span><span>🫧</span><span>🫧〰️</span>";board.appendChild(sea);
   }
-  const bands=[{p:[0,0],cls:"shore",lab:"岸🏠"}]
-    .concat(CRACKS.map(c=>({p:[c,c],cls:"crack",lab:"すき間💨"})))
-    .concat(FLOES.map((f,i)=>({p:f,cls:i===3?"stone":"floe",lab:i===3?"小石の山":"流氷"+(i+1)})));
+  const bands=[{p:[0,0],cls:"shore",lab:"🏠"}]
+    .concat(CRACKS.map(c=>({p:[c,c],cls:"crack",lab:"💨"})))
+    .concat(FLOES.map((f,i)=>({p:f,cls:i===3?"stone":"floe",lab:i===3?"🪨":""})));
   for(const b of bands){const r=bandRect(g,b.p[0],b.p[1]);const d=document.createElement("div");
     d.className="band "+b.cls;
     d.style.cssText="left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px";
@@ -1402,14 +1444,14 @@ function drawControls(){
   const cr=$("chanceRow");cr.innerHTML="";
   const cards=$("cards");cards.innerHTML="";
   const mkBtn=(label,on,fn,disabled)=>{const b=document.createElement("button");
-    b.className="btn";b.textContent=label;b.disabled=!!disabled;
+    b.className="btn";b.textContent=label;b.disabled=!!disabled||(uiPhase==="play"&&busy);
     if(on){b.style.background="var(--sea)";b.style.color="#fff";b.style.borderColor="var(--sea)"}
     b.onclick=fn;dirRow.appendChild(b);return b};
   if(uiPhase==="place"){
-    mkBtn("🧊 氷の塊を置く場所を2つ選んでね（流氷2の列）",false,()=>{},true);
+    mkBtn("🧊🧊",false,()=>{},true);
     $("waitBtn").style.display="none";
     $("goBtn").disabled=placeSel.length!==2;
-    $("goBtn").textContent="この2つに置く ▶";
+    $("goBtn").textContent="🧊▶";
     $("goBtn").onclick=()=>{
       if(!placeChunks(G,placeSel))return;
       logLines(["🧊 あなたが氷の塊を2個置いた"]);SE.stone();beginTurn()};
@@ -1417,9 +1459,9 @@ function drawControls(){
   }
   if(uiPhase==="chunk"){
     G.chunks.forEach((c,i)=>{
-      mkBtn("🧊 氷の塊"+(i+1)+(chunkMoved.has(i)?" ✓":""),i===chunkSel,
+      mkBtn("🧊"+(i+1)+(chunkMoved.has(i)?" ✓":""),i===chunkSel,
         ()=>{chunkSel=i;render()},chunkMoved.has(i))});
-    const dirs=[["⬆ 沖へ",1,0],["⬇ 岸へ",-1,0],["◀ 左",0,-1],["▶ 右",0,1]];
+    const dirs=[["⬆",1,0],["⬇",-1,0],["◀",0,-1],["▶",0,1]];
     for(const[label,dpos,dlane]of dirs){
       const ok=chunkMoves(G,chunkSel).some(m=>m.dpos===dpos&&m.dlane===dlane);
       mkBtn(label,false,()=>{
@@ -1432,20 +1474,20 @@ function drawControls(){
       },!ok||chunkMoved.has(chunkSel));
     }
     $("waitBtn").style.display="none";
-    $("goBtn").disabled=true;$("goBtn").textContent="氷の塊を2個動かしてね";
+    $("goBtn").disabled=true;$("goBtn").textContent="🧊🧊";
     return;
   }
   $("goBtn").onclick=()=>{
     if(busy||!G||uiPhase!=="play")return;const c=myChoice();if(!c)return;
     busy=true;SE.splash();executeTurn(c)};
-  mkBtn("🃏 みんなのカード",cardUseOpen,()=>{cardUseOpen=!cardUseOpen;SE.card();drawCardUse()});
-  if(me.pos>0){mkBtn("⬆ 沖へ（小石）",sel.dir>0,()=>{sel.dir=1;render()});
-               mkBtn("⬇ 岸へ（家）",sel.dir<0,()=>{sel.dir=-1;render()})}
+  mkBtn("🃏",cardUseOpen,()=>{cardUseOpen=!cardUseOpen;SE.card();drawCardUse()});
+  if(me.pos>0){mkBtn("⬆🪨",sel.dir>0,()=>{sel.dir=1;render()});
+               mkBtn("⬇🏠",sel.dir<0,()=>{sel.dir=-1;render()})}
   if(me.mode==="water"&&isCrack(me.pos))
-    mkBtn("🐬 すき間から流氷へ上がる",sel.climb,()=>{sel.climb=!sel.climb;render()});
-  if(me.mode==="water")mkBtn(sel.crack==="jump"?"🐬 すき間では跳ぶ":"🤿 すき間も泳ぐ",true,
+    mkBtn("🐬🧊",sel.climb,()=>{sel.climb=!sel.climb;render()});
+  if(me.mode==="water")mkBtn(sel.crack==="jump"?"🐬":"🤿",true,
     ()=>{sel.crack=sel.crack==="jump"?"swim":"jump";render()});
-  else if(me.pos>0)mkBtn(sel.crack==="dive"?"🤿 すき間で飛び込む":"🚶 すき間を歩いて渡る",true,
+  else if(me.pos>0)mkBtn(sel.crack==="dive"?"🤿":"🚶",true,
     ()=>{sel.crack=sel.crack==="dive"?"walk":"dive";render()});
   /* 財宝カード：同時出し（選んでから移動カードと一緒に確定） */
   if(G.opts.chance)for(const item of me.chance){const c=chanceById(item.id);
@@ -1475,29 +1517,15 @@ function drawControls(){
   $("waitBtn").disabled=busy;
   $("goBtn").disabled=busy||(!drift&&!sel.climb&&sel.card===null)||
     !!(sel.treasure&&sel.treasure.id==="clock"&&sel.card!==null&&!sel.card2&&me.hand.length>1);
-  $("goBtn").textContent=drift?"😮‍💨 息切れ…潮に流される":
-    sel.climb?"流氷へ上がる ▶":
+  $("goBtn").textContent=drift?"😮‍💨🌊":
+    sel.climb?"🐬▶":
     (sel.treasure&&sel.treasure.id==="clock"&&sel.card!==null&&!sel.card2?
-      "2枚目のカードも選んでね":"このカードで進む ▶");
+      "🃏🃏":"▶");
 }
-function drawHint(){
-  const me=G.players[0];let h="";
-  if(uiPhase==="place")h="🧊 あなたが氷の塊の配置担当です。岸側から2つ目の流氷（流氷2）の列の中で、置く場所を2つタップしてください。";
-  else if(uiPhase==="chunk")h="🧊 あなたがシャチコロ係です。シャチコロを振る前に、氷の塊2個をそれぞれ1マス動かしてください。";
-  else if(me.finished)h="🏆 あなたは"+me.rank+"位が決まっています。残りの順位を見守っています。";
-  else if(me.retired)h="リタイヤ中。CPUのレースを見守っています。";
-  else if(me.mode==="water"&&!me.hand.length)
-    h="😮‍💨 息切れ！潮に2マス流されます。すき間で止まれば呼吸できますが、最大カードが1減ります。ほかの人は潮流を受けません。";
-  else if(me.pos===0)h="🏠 岸から出発！カードを選んで沖へ。すき間で飛び込めばそのまま泳げます。小さいカードは潮流＋2のチャンス。";
-  else if(me.mode==="water"&&isCrack(me.pos))
-    h="💨 すき間にいます。流氷へ上がるか、泳ぎ続けるか選べます。シャチの頭（赤い点線のマス）に注意！";
-  else if(me.mode==="water")
-    h="🤿 水中です。カードを出すと泳ぎます。最小カードなら潮流＋2。すき間で止まる／跳んで上がると呼吸してカード回収。シャチの頭（赤い点線のマス）に注意！";
-  else h="🧊 氷の上は安全。歩く速さはカード−3。「休む」でカード回収。すき間では飛び込むか、歩いて次の流氷へ渡るか選べます。";
-  if(uiPhase==="play"&&me.carrying&&me.pos>0)h+=" 🪨 小石を運搬中：岸へはピッタリのカードで上陸！（あと"+me.pos+"マス）";
-  if(uiPhase==="play"&&!me.carrying&&me.pos>0)h+=" ★小石の山まであと"+(MAXPOS-me.pos)+"マス。";
-  $("hintBar").textContent=h;
-}
+function drawHint(){const me=G.players[0];
+  $("hintBar").textContent=uiPhase==="place"?"🧊🧊":uiPhase==="chunk"?"🧊🎲":
+   me.finished?"🏆":me.retired?"🏳️":me.mode==="water"&&!me.hand.length?"😮‍💨":
+   me.carrying?"🪨⬇🏠":"⬆🪨";}
 window.addEventListener("resize",()=>{if(G&&!$("gameScreen").classList.contains("hidden"))render()});
 window.addEventListener("orientationchange",()=>setTimeout(()=>{
   if(G&&!$("gameScreen").classList.contains("hidden"))render()},120));
