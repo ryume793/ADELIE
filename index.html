@@ -146,18 +146,55 @@ body.gate-open{overflow:hidden}
  transform:translate(-50%,-50%);transition:transform .45s ease;
  filter:drop-shadow(0 3px 3px rgba(0,40,70,.35))}
 .piece .pengSvg{width:100%;height:100%;display:block;overflow:visible}
+.piece{--phase:0s}
 .piece .flipper{transform-box:fill-box;transform-origin:50% 12%}
 .piece .flipperL{animation:flapL 1.9s ease-in-out infinite}
 .piece .flipperR{animation:flapR 1.9s ease-in-out infinite}
 @keyframes flapL{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-9deg)}}
 @keyframes flapR{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(9deg)}}
-/* 氷上では立つ（よちよち）。奥へは背中向き、手前へは顔向きのSVGに切り替わる */
-.piece.surface .body{animation:waddle 1.9s ease-in-out infinite}
-@keyframes waddle{0%,100%{transform:rotate(-3.5deg) translateY(0)}50%{transform:rotate(3.5deg) translateY(-1.5px)}}
-/* 歩く：速いよちよち＋上下 */
-.piece.act-walk .body{animation:walkBob .24s ease-in-out 4}
-.piece.act-walk .flipperL,.piece.act-walk .flipperR{animation-duration:.24s}
-@keyframes walkBob{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(7deg) translateY(-4px)}}
+/* 氷上B案（まるく可愛い・真上）：止まっていてもフラフラ足踏み。
+   足・フリッパー・頭・体を同じ周期で少しずつずらして揺らし、個体ごとに位相を変える。
+   transformだけなので軽く、振幅は目に優しく小さめ。 */
+.piece.surface .body{animation:waddle 1.2s ease-in-out var(--phase) infinite}
+@keyframes waddle{0%,100%{transform:rotate(-3deg) translate(-1px,0)}
+ 50%{transform:rotate(3deg) translate(1px,-1px)}}
+.piece.surface .flipperL{transform-origin:92% 50%;
+ animation:walkFlipL 1.2s ease-in-out var(--phase) infinite}
+.piece.surface .flipperR{transform-origin:8% 50%;
+ animation:walkFlipR 1.2s ease-in-out var(--phase) infinite}
+@keyframes walkFlipL{0%,100%{transform:rotate(6deg)}50%{transform:rotate(-7deg)}}
+@keyframes walkFlipR{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(7deg)}}
+.piece .walkFoot{transform-box:fill-box;transform-origin:50% 50%}
+.piece.surface .walkFootL{animation:walkStep 1.2s ease-in-out var(--phase) infinite}
+.piece.surface .walkFootR{animation:walkStep 1.2s ease-in-out calc(var(--phase) - .6s) infinite}
+@keyframes walkStep{0%,100%{transform:translateY(calc(var(--fwd,1)*-2px)) scale(.94)}
+ 50%{transform:translateY(calc(var(--fwd,1)*6px)) scale(1.05)}}
+.piece .walkHead{transform-box:fill-box;transform-origin:50% 50%}
+.piece.surface .walkHead{animation:walkHeadSway 1.2s ease-in-out var(--phase) infinite}
+@keyframes walkHeadSway{0%,100%{transform:rotate(2.6deg) translateX(1.2px)}
+ 50%{transform:rotate(-2.6deg) translateX(-1.2px)}}
+/* 進む時：ペタペタよちよち（0.19秒ごとに左右の足が交互、移動の0.95秒に合わせる）。
+   終わったらそのまま止まっている時の足踏みへ戻る */
+.piece.act-walk .body{animation:walkBob .19s ease-in-out 5,
+ waddle 1.2s ease-in-out calc(var(--phase) + .95s) infinite}
+@keyframes walkBob{0%,100%{transform:rotate(-6.5deg) translate(-1.5px,0)}
+ 50%{transform:rotate(6.5deg) translate(1.5px,-2.5px)}}
+.piece.act-walk .flipperL{animation:walkFlipBigL .38s ease-in-out 2.5,
+ walkFlipL 1.2s ease-in-out calc(var(--phase) + .95s) infinite}
+.piece.act-walk .flipperR{animation:walkFlipBigR .38s ease-in-out 2.5,
+ walkFlipR 1.2s ease-in-out calc(var(--phase) + .95s) infinite}
+@keyframes walkFlipBigL{0%,100%{transform:rotate(11deg)}50%{transform:rotate(-13deg)}}
+@keyframes walkFlipBigR{0%,100%{transform:rotate(-11deg)}50%{transform:rotate(13deg)}}
+.piece.act-walk .walkFootL{animation:walkStepBig .38s ease-in-out 2.5,
+ walkStep 1.2s ease-in-out calc(var(--phase) + .95s) infinite}
+.piece.act-walk .walkFootR{animation:walkStepBig .38s ease-in-out -.19s 2.5,
+ walkStep 1.2s ease-in-out calc(var(--phase) + .35s) infinite}
+@keyframes walkStepBig{0%,100%{transform:translateY(calc(var(--fwd,1)*-4px)) scale(.9)}
+ 50%{transform:translateY(calc(var(--fwd,1)*10px)) scale(1.1)}}
+.piece.act-walk .walkHead{animation:walkHeadBig .38s ease-in-out 2.5,
+ walkHeadSway 1.2s ease-in-out calc(var(--phase) + .95s) infinite}
+@keyframes walkHeadBig{0%,100%{transform:rotate(5deg) translateX(2px)}
+ 50%{transform:rotate(-5deg) translateX(-2px)}}
 /* 泳ぐときはうつ伏せ。奥へは足の裏、手前へは頭側（顔）＋背中は体色のSVG */
 .piece.water .body{width:calc(var(--piece,40px)*1.04);height:calc(var(--piece,40px)*1.34);
  animation:swimBob 1.15s ease-in-out infinite}
@@ -187,7 +224,7 @@ body.gate-open{overflow:hidden}
  border:3px solid rgba(220,248,255,.95);opacity:0;pointer-events:none}
 .piece.act-jump .splash,.piece.act-dive .splash{animation:splashRing .68s ease-out 1}
 @keyframes splashRing{0%,55%{transform:scale(.4);opacity:0}72%{opacity:1}100%{transform:scale(2.6);opacity:0}}
-@media (prefers-reduced-motion:reduce){.piece .body,.piece .flipper{animation:none}}
+@media (prefers-reduced-motion:reduce){.piece .body,.piece .flipper,.piece .walkFoot,.piece .walkHead{animation:none}}
 .piece .nm{font-size:9.5px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,30,50,.9);white-space:nowrap}
 .piece .carry{position:absolute;right:-9px;top:-9px;font-size:calc(var(--piece,40px)*.42)}
 .orca{position:absolute;z-index:4;pointer-events:none;transition:left 1.05s cubic-bezier(.4,.05,.3,1),top 1.05s cubic-bezier(.4,.05,.3,1),transform .5s ease;animation:orcaSwim 1.05s ease-in-out infinite;
@@ -1681,24 +1718,44 @@ function pengSvg(color,mode,dir){
   const shine=(cx,cy,rx,ry)=>'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+
     '" fill="#ffffff" opacity=".28" transform="rotate(-18 '+cx+' '+cy+')"/>';
   let pose,inner;
-  if(mode!=="water"){ /* 歩く：真上から。頭・くちばしが進行方向、フリッパーと足で泳ぎと区別 */
+  if(mode!=="water"){ /* 歩くB案（まるく可愛い・真上）：小石へ=丸い背中＋くちばし先端と目が少し、
+     岸へ=顔が見えて白い喉元。足・フリッパー・頭は別グループでよちよち動く。
+     細長い泳ぎ姿と違い、丸い体で区別する */
     pose="top-walk";
-    const canonical=
-      foot(33,98,10,6.5)+foot(67,104,10,6.5)+
-      '<path d="M41 94 L59 94 L50 108 Z" fill="'+pal.dark+'"/>'+
-      flip(25,47,38,36,9,"L")+flip(75,47,-38,36,9,"R")+
-      '<ellipse cx="50" cy="61" rx="30" ry="38" fill="'+pal.body+'"'+edge+'/>'+
-      '<path d="M50 34 Q45 61 50 90" stroke="'+pal.ridge+'" stroke-width="4" fill="none" opacity=".65" stroke-linecap="round"/>'+
-      shine(39,48,7,13)+
-      '<circle cx="50" cy="26" r="21" fill="'+pal.body+'"'+edge+'/>'+
-      '<polygon points="42,13 58,13 50,1" fill="'+OR+'"/>'+
-      [-1,1].map(sg=>'<circle cx="'+(50+sg*9)+'" cy="22" r="6.6" fill="#ffffff"'+
-        (pal.edge?' stroke="#b9cbda" stroke-width="1.2"':"")+'/>'+
-        '<circle cx="'+(50+sg*9)+'" cy="21" r="3.1" fill="'+DK+'"/>'+
-        '<circle cx="'+(50+sg*9-1.2)+'" cy="19.6" r="1.1" fill="#ffffff"/>'+
-        '<ellipse cx="'+(50+sg*16)+'" cy="31" rx="5" ry="3.2" fill="#ff9696" opacity=".5"/>').join("");
-    inner=dir>0?canonical:'<g transform="rotate(180 50 56)">'+canonical+'</g>';
-    return '<svg class="pengSvg" data-pose="'+pose+'" data-view="top" viewBox="0 0 100 112" aria-hidden="true">'+inner+'</svg>';
+    const fy=dir>0?-1:1, Y=d=>56+fy*d;
+    const outline=pal.edge?"#8fb2c9":"#1d2733";
+    const walkFoot=(cx,side)=>'<g class="walkFoot walkFoot'+side+'">'+
+      '<ellipse cx="'+cx+'" cy="'+Y(36)+'" rx="12" ry="8.5" fill="#f7dcab" stroke="'+outline+'" stroke-width="2.5"/>'+
+      [-5,0,5].map(dx=>'<path d="M'+(cx+dx)+' '+Y(38)+' L'+(cx+dx)+' '+Y(44)+
+        '" stroke="'+outline+'" stroke-width="1.7" stroke-linecap="round"/>').join("")+'</g>';
+    const walkFlip=(sg,side)=>'<g class="flipper flipper'+side+'"><path d="M'+(50+sg*28)+' '+Y(14)+
+      ' Q'+(50+sg*46)+' '+Y(8)+' '+(50+sg*49)+' '+Y(-16)+
+      ' Q'+(50+sg*36)+' '+Y(-20)+' '+(50+sg*24)+' '+Y(-14)+
+      ' Q'+(50+sg*22)+' '+Y(0)+' '+(50+sg*28)+' '+Y(14)+' Z" fill="'+pal.dark+
+      '" stroke="'+outline+'" stroke-width="2.5" stroke-linejoin="round"/></g>';
+    const head=dir>0
+      ? '<g class="walkHead">'+
+        '<polygon points="43,17 57,17 50,3" fill="#f7b731" stroke="'+outline+'" stroke-width="2.5" stroke-linejoin="round"/>'+
+        [-1,1].map(sg=>'<ellipse cx="'+(50+sg*17)+'" cy="17" rx="7.5" ry="5.8" fill="#ffffff" stroke="'+outline+'" stroke-width="2"/>'+
+          '<circle cx="'+(50+sg*17)+'" cy="15" r="3.2" fill="'+DK+'"/>'+
+          '<circle cx="'+(50+sg*17-1.2)+'" cy="13.6" r="1.1" fill="#ffffff"/>').join("")+'</g>'
+      : '<g class="walkHead">'+
+        '<path d="M21 76 Q50 103 79 76 Q74 97 50 99 Q26 97 21 76 Z" fill="#ffffff" stroke="'+outline+'" stroke-width="2.5" stroke-linejoin="round"/>'+
+        [-1,1].map(sg=>'<circle cx="'+(50+sg*16)+'" cy="81" r="8.4" fill="#ffffff" stroke="'+outline+'" stroke-width="2.2"/>'+
+          '<circle cx="'+(50+sg*16)+'" cy="83" r="4" fill="'+DK+'"/>'+
+          '<circle cx="'+(50+sg*16-1.5)+'" cy="80.4" r="1.4" fill="#ffffff"/>'+
+          '<ellipse cx="'+(50+sg*27)+'" cy="88" rx="5.5" ry="3.4" fill="#ff9696" opacity=".55"/>').join("")+
+        '<polygon points="42,89 58,89 50,104" fill="#f7b731" stroke="'+outline+'" stroke-width="2.5" stroke-linejoin="round"/></g>';
+    inner=walkFoot(27,"L")+walkFoot(73,"R")+
+      '<polygon points="38,'+Y(-33)+' 62,'+Y(-33)+' 50,'+Y(-52)+'" fill="'+pal.dark+
+        '" stroke="'+outline+'" stroke-width="2.5" stroke-linejoin="round"/>'+
+      walkFlip(-1,"L")+walkFlip(1,"R")+
+      '<ellipse cx="50" cy="56" rx="38" ry="42" fill="'+pal.body+'" stroke="'+outline+'" stroke-width="3"/>'+
+      '<path d="M29 39 Q50 25 71 39" stroke="#ffffff" stroke-width="5" fill="none" opacity=".42" stroke-linecap="round"/>'+
+      head;
+    return '<svg class="pengSvg walkB '+(dir>0?"to-pebble":"to-shore")+'" data-pose="'+pose+
+      '" data-view="top" data-dir="'+(dir>0?"pebble":"shore")+'" style="--fwd:'+fy+
+      '" viewBox="0 0 100 112" aria-hidden="true">'+inner+'</svg>';
   }
   if(dir>0){ /* 奥へ泳ぐ：うつ伏せ後ろ姿、足の裏が手前 */
     pose="back-swim";
@@ -1897,7 +1954,7 @@ function drawBoard(follow){
     const d=document.createElement("div");
     const breathing=breathFx[i]&&Date.now()<breathFx[i];
     d.className="piece "+p.mode+(p.dir<0?" dirback":"")+act+(breathing?" act-breathe":"");
-    d.style.zIndex=i===0?7:5;
+    d.style.zIndex=i===0?7:5;d.style.setProperty("--phase",(-i*.23)+"s");
     d.innerHTML='<div class="body">'+
       '<span class="pengIcon">'+pengSvg(p.color,p.mode,p.dir)+'</span>'+
       (p.carrying?'<span class="carry">🪨</span>':"")+
