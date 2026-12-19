@@ -454,24 +454,77 @@ body.gate-open{overflow:hidden}
  .goalSpark{display:none}
 }
 /* ===== シャチコロ正八面体 ===== */
-#diceFx .octaWrap{position:relative;width:min(190px,88%);height:190px;display:flex;align-items:center;justify-content:center}
+#diceFx .octaWrap{position:relative;width:min(190px,88%);height:min(190px,48dvh);display:flex;align-items:center;justify-content:center}
 #diceFx .octaShadow{position:absolute;left:50%;bottom:8px;width:110px;height:22px;margin-left:-55px;border-radius:50%;
  background:rgba(0,30,55,.35);filter:blur(3px)}
-#diceFx.spinning .octaShadow{animation:octaShadow .9s ease-in-out 1}
+#diceFx.spinning .octaShadow{animation:octaShadow 1.45s ease-out 1}
 @keyframes octaShadow{0%{transform:translateX(-70px) scale(.7);opacity:.5}55%{transform:translateX(25px) scale(1.05);opacity:.9}100%{transform:none}}
-#diceFx .octa{position:relative;width:150px;height:150px;filter:drop-shadow(0 12px 16px rgba(0,40,70,.45))}
-#diceFx.spinning .octa{animation:octaRoll .34s cubic-bezier(.25,.7,.35,1) 1}
-#diceFx.stopped .octa{animation:octaSettle .2s cubic-bezier(.2,1.8,.35,1) 1}
-@keyframes octaRoll{0%{transform:translate(-42px,-30px) rotate(-260deg) scale(.82)}
- 45%{transform:translate(28px,18px) rotate(55deg) scale(1.04)}
- 72%{transform:translate(-10px,-14px) rotate(-28deg) scale(.97)}
+#diceFx .octa{position:relative;width:min(168px,42dvh,40vw);aspect-ratio:1}
+#diceFx.spinning .octa{animation:octaRoll 1.45s cubic-bezier(.16,.72,.24,1) 1}
+#diceFx.stopped .octa{animation:octaSettle .28s cubic-bezier(.2,1.8,.35,1) 1}
+@keyframes octaRoll{0%{transform:translate(-28px,-30px) rotate(-28deg) scale(.76)}
+ 18%{transform:translate(20px,14px) rotate(14deg) scale(1.03)}
+ 38%{transform:translate(-16px,-16px) rotate(-11deg) scale(.96)}
+ 58%{transform:translate(16px,10px) rotate(8deg) scale(1.02)}
+ 78%{transform:translate(-7px,-8px) rotate(-4deg) scale(.99)}
  100%{transform:none}}
 @keyframes octaSettle{0%{transform:scale(1.14) rotate(-4deg)}55%{transform:scale(.96) rotate(2deg)}100%{transform:none}}
 #diceFx .octa svg{width:100%;height:100%;display:block}
-#diceFx .octaLabel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
- font-size:40px;font-weight:900;color:#08324d;text-shadow:0 1px 0 #fff;letter-spacing:.03em}
+#diceFx .octaLabel{position:absolute;left:0;right:0;top:39%;display:flex;align-items:center;justify-content:center;
+ font-size:clamp(26px,9vw,38px);font-weight:900;color:#08324d;text-shadow:0 1px 0 #fff;letter-spacing:.03em}
 #diceFx.stopped .octaLabel{color:#c75a12}
+#diceFx .octa svg{transition:transform .09s linear}
+#diceFx .octa.flip svg{transform:scaleX(-1)}
+#diceFx .octa.star .octaTop{fill:#ffd35e}
 @media (prefers-reduced-motion:reduce){#diceFx.spinning .octa,#diceFx.stopped .octa,#diceFx.spinning .octaShadow{animation:none}}
+/* ===== 財宝使用アナウンス（操作欄の空きスペース）＋種別エフェクト ===== */
+#controls{position:relative}
+#treasureUseAnnounce{display:none;position:absolute;left:6px;right:6px;top:112px;bottom:74px;z-index:6;
+ text-align:center;border-radius:16px;padding:12px 10px;cursor:pointer;
+ background:linear-gradient(180deg,#fff8e1,#ffe9a8 58%,#ffd98a);border:3px solid #e8b93c;color:#5c3d00;
+ box-shadow:0 5px 0 #b97e00,0 10px 20px rgba(90,55,0,.28);animation:chunkAnnPop .4s cubic-bezier(.2,1.6,.4,1) both;
+ flex-direction:column;align-items:center;justify-content:center;gap:3px}
+#treasureUseAnnounce.on{display:flex}
+#treasureUseAnnounce .tuWho{font-size:16px;font-weight:900;line-height:1.25}
+#treasureUseAnnounce .tuName{font-size:clamp(20px,6vw,26px);font-weight:900;line-height:1.25;overflow-wrap:anywhere}
+#treasureUseAnnounce .tuDesc{font-size:17px;font-weight:900;line-height:1.4;overflow-wrap:anywhere}
+#treasureUseAnnounce .tuProg{position:absolute;top:6px;right:10px;font-size:12px;font-weight:900;color:#8a6508}
+#treasureUseAnnounce.blocked{background:linear-gradient(180deg,#eef6fa,#d7e6ef);border-color:#7d99aa;color:#37586b;box-shadow:0 5px 0 #5b7d92}
+#controls.treasure-announcing #cards,#controls.treasure-announcing #chanceRow{visibility:hidden}
+#treasureUseFx{position:absolute;inset:0;z-index:27;pointer-events:none;overflow:hidden}
+#treasureUseFx.hidden{display:none!important}
+#treasureUseFx .tuBurst{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px}
+#treasureUseFx .tuIcon{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:58px;line-height:1;
+ filter:drop-shadow(0 4px 5px rgba(0,40,70,.45));animation:tuIcon 1.25s cubic-bezier(.2,1.6,.4,1) both}
+#treasureUseFx .tuRing{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;
+ border:5px solid var(--tu,#ffd35e);animation:tuRing 1.15s ease-out both}
+#treasureUseFx .tuP{position:absolute;left:50%;top:50%;font-size:24px;line-height:1;animation:tuParticle 1.2s ease-out both}
+@keyframes tuIcon{0%{transform:translate(-50%,-50%) scale(.3) rotate(-18deg);opacity:0}
+ 28%{transform:translate(-50%,-58%) scale(1.18) rotate(5deg);opacity:1}
+ 55%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,-62%) scale(1.05);opacity:0}}
+@keyframes tuRing{0%{transform:scale(.45);opacity:.95}100%{transform:scale(2.5);opacity:0}}
+@keyframes tuParticle{0%{transform:translate(-50%,-50%) scale(.5);opacity:0}
+ 25%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.15) rotate(150deg);opacity:0}}
+#treasureUseFx.blocked .tuIcon{filter:grayscale(1);opacity:.55;font-size:42px}
+#treasureUseFx[data-motion="sweep"] .tuIcon{animation-name:tuSweep}
+#treasureUseFx[data-motion="drop"] .tuIcon{animation-name:tuDrop}
+#treasureUseFx[data-motion="orbit"] .tuIcon{animation-name:tuOrbit}
+@keyframes tuSweep{0%{transform:translate(-150%,-50%) scale(.7);opacity:0}35%{opacity:1}
+ 65%{transform:translate(-50%,-56%) scale(1.12)}100%{transform:translate(60%,-62%) scale(1);opacity:0}}
+@keyframes tuDrop{0%{transform:translate(-50%,-170%) scale(.8);opacity:0}35%{opacity:1}
+ 58%{transform:translate(-50%,-42%) scale(1.12)}100%{transform:translate(-50%,-54%) scale(1);opacity:0}}
+@keyframes tuOrbit{0%{transform:translate(-170%,20%) scale(.65) rotate(-25deg);opacity:0}35%{opacity:1}
+ 65%{transform:translate(-50%,-95%) scale(1.12) rotate(8deg)}100%{transform:translate(70%,-35%) scale(1);opacity:0}}
+@media (orientation:landscape){
+ #treasureUseAnnounce{left:6px;right:158px;top:4px;bottom:4px;padding:2px 12px;gap:0}
+ #treasureUseAnnounce .tuWho{font-size:14px}
+ #treasureUseAnnounce .tuName{font-size:20px}
+ #treasureUseAnnounce .tuDesc{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){
+ #treasureUseAnnounce,#treasureUseFx .tuIcon{animation:none}
+ #treasureUseFx .tuP,#treasureUseFx .tuRing{display:none}
+}
 
 @media (orientation:portrait){.dirZone{font-size:clamp(12px,calc((100dvh - 42px)*.0252),19px);gap:4px;padding:0 6px}
  .dirZone .darr{width:1.42em;height:1.42em;font-size:.84em}
@@ -686,12 +739,14 @@ footer a{color:#fff}
     <div id="revealBar"></div>
     <div id="diceFx" class="hidden"></div>
     <div id="cardUsePanel" class="hidden"></div>
+    <div id="treasureUseFx" class="hidden"></div>
     <div id="treasureFx" class="hidden"></div>
   </div>
   <div id="hintBar"></div>
   <div id="controls">
     <div class="row" id="dirRow" style="margin-bottom:6px"></div>
     <div id="chunkAnnounce" role="status" aria-live="polite"></div>
+    <div id="treasureUseAnnounce" role="status" aria-live="polite"></div>
     <div id="cards"></div>
     <div id="crackChoice" class="hidden"></div>
     <div id="chanceRow"></div>
@@ -907,7 +962,8 @@ function orcaPhase(G,events,forceFace,trace){
   while(moved<need&&guard++<60){
     face=forceFace!==undefined?forceFace:ri(8);
     events.push("🎲 シャチコロ："+DICE[face]);
-    const seg=trace?{face:DICE[face],steps:[[],[],[]]}:null;
+    const roller0=G.players[G.roller%G.players.length];
+    const seg=trace?{face:DICE[face],starTreasure:face===7&&!drum&&!!G.opts.chance&&!roller0.retired&&!roller0.finished,steps:[[],[],[]]}:null;
     if(seg)trace.push(seg);
     if(face===7){
       if(drum){events.push("🥁 怒りの太鼓で★は無効！振り直し");continue}
@@ -1164,9 +1220,10 @@ function declareChance(G,idx,id,opts){
   return true;
 }
 const CONFLICT_GROUPS=[["mirror","trumpet"],["ocarina","drum"]];
-function resolveChanceDeclarations(G,events){
+function resolveChanceDeclarations(G,events,useTrace){
   const decls=Object.keys(G.pendingChance).map(k=>({idx:+k,...G.pendingChance[k]}));
   G.pendingChance={};
+  G._declaredChance={};decls.forEach(d=>{G._declaredChance[d.idx]=d.id});
   decls.sort((a,b)=>{
     const pa=G.players[a.idx],pb=G.players[b.idx];
     return pa.stones-pb.stones||goalDist(pb)-goalDist(pa)||a.idx-b.idx;
@@ -1177,27 +1234,33 @@ function resolveChanceDeclarations(G,events){
     const conflict=CONFLICT_GROUPS.some(g=>g.includes(d.id)&&g.some(id=>applied.has(id)));
     if(conflict){
       events.push("💎 "+p.name+"の「"+name+"」は優先順位で使えなかった（次のターン以降に使える）");
+      if(useTrace)useTrace.push({idx:d.idx,id:d.id,status:"conflict",detail:"優先順位で使えなかった"});
       continue;
     }
     if(blizzardOn&&p.mode==="surface"){
       events.push("🌨️ 吹雪で"+p.name+"の「"+name+"」は使えなかった（次のターン以降に使える）");
+      if(useTrace)useTrace.push({idx:d.idx,id:d.id,status:"blizzard",detail:"吹雪で使えなかった"});
       continue;
     }
-    if(applyChance(G,d.idx,d.id,events,d.opts)){
+    const detail={};
+    if(applyChance(G,d.idx,d.id,events,d.opts,detail)){
       applied.add(d.id);p.chanceUsedTurn=G.turn;
       if(d.id==="ring")blizzardOn=true;
-    }
+      if(useTrace)useTrace.push({idx:d.idx,id:d.id,status:"used",detail:detail.text||""});
+    }else if(useTrace)useTrace.push({idx:d.idx,id:d.id,status:"unusable",detail:detail.text||"今は使えなかった"});
   }
+  delete G._declaredChance;
   return events;
 }
-function applyChance(G,idx,id,events,opts){
+function applyChance(G,idx,id,events,opts,detail){
   opts=opts||{};
   const p=G.players[idx];
-  const at=p.chance.findIndex(c=>c.id===id);if(at<0)return false;
+  if(p.retired||p.finished){if(detail)detail.text="今は使えなかった";return false}
+  const at=p.chance.findIndex(c=>c.id===id);if(at<0){if(detail)detail.text="カードがなくなっていた";return false}
   /* 使えない状況では消費しない */
-  if(id==="drill"&&(p.mode!=="surface"||p.pos===0)){events.push("🕳️ "+p.name+"の奇跡のドリルは今は使えない");return false}
-  if(id==="helmet"&&p.mode!=="water"){events.push("⛑️ "+p.name+"のダイヤのかぶとは今は使えない");return false}
-  if(id==="seven"&&p.hand.includes(7)){events.push("7️⃣ "+p.name+"はすでに７のカードを持っている");return false}
+  if(id==="drill"&&(p.mode!=="surface"||p.pos===0)){events.push("🕳️ "+p.name+"の奇跡のドリルは今は使えない");if(detail)detail.text="流氷の上で使う財宝";return false}
+  if(id==="helmet"&&p.mode!=="water"){events.push("⛑️ "+p.name+"のダイヤのかぶとは今は使えない");if(detail)detail.text="水中で使う財宝";return false}
+  if(id==="seven"&&p.hand.includes(7)){events.push("7️⃣ "+p.name+"はすでに７のカードを持っている");if(detail)detail.text="すでに７のカードがある";return false}
   p.chance.splice(at,1);G.discard.push(id);
   events.push("💎 "+p.name+"は「"+chanceById(id).name+"」を使った！");
   switch(id){
@@ -1215,19 +1278,26 @@ function applyChance(G,idx,id,events,opts){
     case "clock":p.mod.clock=true;break;
     case "harp":{const others=G.players.filter((q,i)=>i!==idx&&!q.retired&&q.stones>0);
       if(others.length){const m=Math.max(...others.map(q=>q.stones));
-        others.filter(q=>q.stones===m).forEach(q=>{q.stones--;events.push("🎵 "+q.name+"の石が1つなくなった！")});}
-      else events.push("🎵 …石を持った相手がいなかった");break}
-    case "orb":{const others=G.players.filter((q,i)=>i!==idx&&!q.retired&&q.chance.length);
-      if(others.length){others.sort((a,b)=>b.chance.length-a.chance.length||b.stones-a.stones||goalDist(a)-goalDist(b));
-        const got=others[0].chance.pop();p.chance.push(got);
-        events.push("🔮 "+p.name+"は"+others[0].name+"から財宝カード「"+chanceById(got.id).name+"」を奪った！");}
-      else events.push("🔮 …奪える財宝カードがなかった");break}
+        const targets=others.filter(q=>q.stones===m);
+        targets.forEach(q=>{q.stones--;events.push("🎵 "+q.name+"の石が1つなくなった！")});
+        if(detail)detail.text=targets.map(q=>q.name).join("・")+"の石 −1";}
+      else{events.push("🎵 …石を持った相手がいなかった");if(detail)detail.text="石は減らなかった"}break}
+    case "orb":{const stealable=q=>{const qi=G.players.indexOf(q);
+        const declared=G._declaredChance?G._declaredChance[qi]:null;
+        return q.chance.filter(c=>c.id!==declared)};
+      const others=G.players.filter((q,i)=>i!==idx&&!q.retired&&stealable(q).length);
+      if(others.length){others.sort((a,b)=>stealable(b).length-stealable(a).length||b.stones-a.stones||goalDist(a)-goalDist(b));
+        const victim=others[0],pool=stealable(victim),got=pool[pool.length-1];
+        victim.chance.splice(victim.chance.indexOf(got),1);p.chance.push(got);
+        events.push("🔮 "+p.name+"は"+victim.name+"から財宝カード「"+chanceById(got.id).name+"」を奪った！");
+        if(detail)detail.text=victim.name+"から「"+chanceById(got.id).name+"」を奪った";}
+      else{events.push("🔮 …奪える財宝カードがなかった");if(detail)detail.text="奪える財宝なし"}break}
     case "trumpet":G.fx.tideBoost=5;break;
     case "oxygen":p.fatigue=0;breathe(G,p,events);break;
     case "drill":p.mode="water";
       events.push("🕳️ 氷に穴を開けて水中へ！（飛び込みと同じ扱い）");
       breathe(G,p,events);break;
-    case "elixir":p.lives=Math.min(4,p.lives+1);events.push("🧪 家族が元気になった（"+p.lives+"匹）");break;
+    case "elixir":{const before=p.lives;p.lives=Math.min(4,p.lives+1);events.push("🧪 家族が元気になった（"+p.lives+"匹）");if(detail)detail.text=p.lives>before?"家族 +1（"+p.lives+"匹）":"家族は元気いっぱい（"+p.lives+"匹）";break}
     case "helmet":p.mod.helmet=true;p.mode="surface";
       events.push("⛑️ 流氷を突き破って水上へ！氷の塊も突き抜けられる");breathe(G,p,events);break;
     case "flute":{
@@ -1414,6 +1484,27 @@ function tone(f,t0,dur,type,vol,glideTo){if(!soundOn)return;
       return}
     scheduleTone(f,t0,dur,type,vol,glideTo);
   }catch(e){/* SE例外でUI遷移を止めない */}}
+const TREASURE_SE={
+ wing:[[523,0,.34,"sine",.05,880],[1175,.22,.35,"sine",.045]],
+ shoes:[[392,0,.16,"triangle",.05,330],[494,.16,.18,"triangle",.05,392]],
+ fin6:[[440,0,.28,"sine",.05,330],[587,.1,.28,"sine",.05,494],[784,.2,.3,"sine",.05,659]],
+ fin3:[[440,0,.28,"sine",.05,330],[587,.1,.28,"sine",.05,494]],
+ collar:[[392,0,.5,"sine",.05,262],[523,.12,.45,"sine",.04,392]],
+ drum:[[147,0,.24,"triangle",.07],[147,.16,.24,"triangle",.07],[98,.32,.38,"triangle",.07,82]],
+ mirror:[[988,0,.6,"sine",.045],[659,.08,.65,"sine",.04],[1175,.16,.5,"sine",.04]],
+ ring:[[1175,0,.45,"sine",.04,880],[880,.18,.45,"sine",.04,659]],
+ ocarina:[[659,0,.32,"sine",.05],[587,.18,.32,"sine",.05],[523,.36,.45,"sine",.05,440]],
+ scroll:[[523,0,.2,"triangle",.045],[659,.09,.2,"triangle",.045],[784,.18,.32,"triangle",.045]],
+ harp:[[784,0,.35],[880,.07,.35],[988,.14,.35],[1175,.21,.35],[659,.32,.5,"sine",.045]],
+ orb:[[1175,0,.3],[988,.09,.3],[784,.18,.3],[659,.27,.45]],
+ trumpet:[[523,0,.22,"triangle",.055],[523,.12,.22,"triangle",.055],[784,.24,.42,"triangle",.06],[330,0,.55,"sine",.04,659]],
+ clock:[[880,0,.07,"triangle",.035],[659,.14,.07,"triangle",.035],[880,.28,.07,"triangle",.035],[659,.42,.07,"triangle",.035],[1046,.56,.3,"sine",.045]],
+ oxygen:[[392,0,.42,"sine",.045,587],[784,.18,.5,"sine",.04,988]],
+ drill:[[784,0,.24,"triangle",.05,523],[659,.12,.24,"triangle",.05,440],[523,.24,.34,"triangle",.05,330]],
+ elixir:[[523,0,.4,"sine",.05],[659,.14,.4,"sine",.05],[784,.28,.4,"sine",.05],[1046,.42,.55,"sine",.05]],
+ helmet:[[784,0,.2,"triangle",.05],[1175,.08,.55,"sine",.045],[988,.18,.5,"sine",.04]],
+ flute:[[880,0,.3,"sine",.045,988],[988,.2,.36,"sine",.045,880],[147,0,.5,"triangle",.04,123]],
+ seven:[[523,0,.14,"sine",.045,587],[784,.14,.3,"sine",.05],[1175,.26,.45,"sine",.05]]};
 const SE={bell:()=>{tone(659,0,.5,"sine",.09);tone(988,.1,.65,"sine",.06)},
   splash:()=>{tone(440,0,.35,"sine",.07,330);tone(587,.12,.4,"sine",.05,494)},
   tide:()=>{tone(330,0,.55,"sine",.055,494);tone(494,.2,.6,"sine",.045,659)},
@@ -1421,7 +1512,12 @@ const SE={bell:()=>{tone(659,0,.5,"sine",.09);tone(988,.1,.65,"sine",.06)},
   orca:()=>{tone(98,0,.8,"triangle",.07,82);tone(147,.05,.7,"sine",.035,123)},
   stone:()=>{tone(784,0,.4,"sine",.08);tone(1175,.14,.55,"sine",.06)},
   treasure:()=>[659,784,988,1175].forEach((f,i)=>tone(f,i*.11,.6,"sine",.06)),
-  diceTick:()=>{tone(196,0,.09,"triangle",.045,147);tone(880,.01,.05,"sine",.018,660)},
+  diceTick:(step)=>{const k=Math.min(9,step||0),f=196-k*8;
+    tone(f,0,.09+k*.006,"triangle",.035+k*.003,f*.75);
+    tone(880-k*22,.01,.05,"sine",Math.max(.008,.018-k*.0012),660-k*18)},
+  treasureUse:(id,scale,delay)=>{const sig=TREASURE_SE[id];scale=scale||1;delay=delay||0;
+    if(!sig){[659,784,988].forEach((f,i)=>tone(f,delay+i*.1,.5,"sine",.05*scale));return}
+    sig.forEach(n=>tone(n[0],delay+n[1],n[2],n[3]||"sine",(n[4]||.05)*scale,n[5]))},
   diceStop:()=>{tone(147,0,.22,"triangle",.075,98);tone(523,.06,.3,"triangle",.06);tone(784,.13,.42,"sine",.055)},
   chunkTurn:()=>{tone(659,0,.35,"sine",.07);tone(988,.13,.5,"sine",.055)},
   goal:()=>[784,988,1175,1568].forEach((f,i)=>tone(f,i*.12,.65,"sine",.065)),
@@ -1832,7 +1928,7 @@ function showGlossary(){
 }
 $("storyBtn").onclick=()=>showPages(STORY);
 $("tutorialBtn").onclick=()=>showPages(TUTORIAL);
-$("rulesBtn").onclick=showRules;$("gRulesBtn").onclick=showRules;
+$("rulesBtn").onclick=showRules;$("gRulesBtn").onclick=()=>{if(!busy&&!orcaReplaying&&!turnResolving)showRules()};
 $("glossaryBtn").onclick=showGlossary;
 
 /* ---- ゲーム進行 ---- */
@@ -1843,7 +1939,76 @@ let flutePick=null; /* 操りの笛：null=未選択 / {orca:null}=シャチ選�
 let reveal={dice:null,cards:null},gameGen=0; /* 盤面上の開示 */
 let prevPieces={},prevOrcas=[],prevChunks=[]; /* 移動アニメ用 */
 let hurtFx={},shorePop={},tideFx={};let orcaReplaying=false,turnResolving=false; /* シャチ当たり表示／岸出現表示の期限 */
-const treasureQueue=[];let treasureShowing=false,treasureGen=0;
+const treasureQueue=[];let treasureShowing=false,treasureGen=0,treasureUseGen=0;
+const TREASURE_FX={
+ wing:{icon:"🪽",p:"🪶",motion:"rise",color:"#8fd0f0",short:"水中→流氷の向こう端へ"},
+ shoes:{icon:"👟",p:"🐾",motion:"drop",color:"#ffd35e",short:"氷上 −3なし"},
+ fin6:{icon:"🐬",p:"🫧",motion:"sweep",color:"#ffd35e",short:"水中 +6"},
+ collar:{icon:"🛟",p:"🫧",motion:"ring",color:"#62d6c8",short:"シャチと同マスOK"},
+ drum:{icon:"🥁",p:"💢",motion:"ring",color:"#ff8a3d",short:"次ターン シャチ2回"},
+ fin3:{icon:"🦶",p:"🫧",motion:"sweep",color:"#e0a458",short:"水中 +3"},
+ mirror:{icon:"🪞",p:"✨",motion:"ring",color:"#bfe6f7",short:"潮流なし"},
+ ring:{icon:"💍",p:"❄️",motion:"sweep",color:"#ffffff",short:"氷上みんな1回休み"},
+ ocarina:{icon:"🎶",p:"💤",motion:"rise",color:"#c9b8ff",short:"次ターン シャチ眠る"},
+ scroll:{icon:"📜",p:"🌊",motion:"sweep",color:"#8fd0f0",short:"通り過ぎても財宝GET"},
+ harp:{icon:"🎵",p:"✨",motion:"rise",color:"#ffb3c8",short:"いちばん石が多い相手の石 −1"},
+ orb:{icon:"🔮",p:"✨",motion:"orbit",color:"#c9b8ff",short:"相手の財宝を1枚奪う"},
+ trumpet:{icon:"🎺",p:"🌊",motion:"ring",color:"#ffd35e",short:"潮流 +5"},
+ clock:{icon:"⏰",p:"🃏",motion:"orbit",color:"#ffd35e",short:"カード2枚で2回行動"},
+ oxygen:{icon:"🫧",p:"🫧",motion:"rise",color:"#8fd0f0",short:"カード全回収！"},
+ drill:{icon:"🕳️",p:"🧊",motion:"drop",color:"#bfe6f7",short:"穴を開けて水中へ"},
+ elixir:{icon:"🧪",p:"💗",motion:"rise",color:"#ffb3c8",short:"家族 +1"},
+ helmet:{icon:"⛑️",p:"✨",motion:"drop",color:"#ffffff",short:"水上へ！氷塊も突破"},
+ flute:{icon:"🪈",p:"🎵",motion:"orbit",color:"#c9b8ff",short:"シャチを2マス動かした"},
+ seven:{icon:"7️⃣",p:"✨",motion:"orbit",color:"#ffd35e",short:"7のカード追加"}};
+function hideTreasureUse(){
+ const a=$("treasureUseAnnounce"),fx=$("treasureUseFx"),c=$("controls");
+ if(a){a.className="";a.innerHTML="";a.onclick=null}
+ if(fx){fx.className="hidden";fx.innerHTML=""}
+ if(c&&c.classList)c.classList.remove("treasure-announcing");
+}
+function showTreasureUses(uses,gen,cb){
+ if(!uses||!uses.length)return cb();
+ const myGen=++treasureUseGen;
+ const reduced=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+ let at=0;
+ const next=()=>{
+  if(!G||gen!==gameGen||myGen!==treasureUseGen)return;
+  if(at>=uses.length){hideTreasureUse();cb();return}
+  const u=uses[at],card=chanceById(u.id),meta=TREASURE_FX[u.id]||{icon:"💎",p:"✨",motion:"ring",color:"#ffd35e",short:card?card.desc:""};
+  const player=G.players[u.idx],used=u.status==="used";
+  const a=$("treasureUseAnnounce"),fx=$("treasureUseFx"),controls=$("controls");
+  if(controls&&controls.classList)controls.classList.add("treasure-announcing");
+  const desc=used?(u.detail||meta.short):(u.detail||"使えなかった")+"／カードは残る";
+  a.className="on"+(used?"":" blocked");
+  a.innerHTML='<span class="tuProg">'+(at+1)+"/"+uses.length+'</span>'+
+   '<div class="tuWho"><span style="color:'+player.color+';text-shadow:0 0 3px #7d99aa">●</span> '+
+   player.name+(used?" が使った！":" は使えなかった")+'</div>'+
+   '<div class="tuName">'+meta.icon+" "+card.name+'</div>'+
+   '<div class="tuDesc">'+desc+'</div>';
+  /* 種別エフェクトは使った人の駒の近くに。盤面操作は塞がない */
+  let x="50%",y="50%";
+  const piece=document.querySelector&&document.querySelector('.piece[data-player="'+u.idx+'"]');
+  const wrap=$("boardWrap");
+  if(piece&&wrap&&piece.getBoundingClientRect&&wrap.getBoundingClientRect){
+   const pr=piece.getBoundingClientRect(),wr=wrap.getBoundingClientRect();
+   if(wr.width&&wr.height){x=(pr.left-wr.left+pr.width/2)+"px";y=(pr.top-wr.top+pr.height/2)+"px"}
+  }
+  const parts=(reduced||!used)?"":Array.from({length:9},(_,i)=>{
+   const ang=i/9*Math.PI*2,dx=Math.round(Math.cos(ang)*68),dy=Math.round(Math.sin(ang)*58);
+   return '<span class="tuP" style="--dx:'+dx+'px;--dy:'+dy+'px;animation-delay:'+(i*.035)+'s">'+meta.p+'</span>'}).join("");
+  fx.dataset.motion=meta.motion;fx.className=used?"":"blocked";
+  fx.innerHTML='<div class="tuBurst" style="left:'+x+';top:'+y+';--tu:'+meta.color+'">'+
+   (used?'<span class="tuRing"></span>':"")+parts+'<span class="tuIcon">'+meta.icon+'</span></div>';
+  if(used)SE.treasureUse(u.id,uses.length>2?1/Math.sqrt(uses.length):1);
+  else SE.card();
+  const t0=Date.now();let gone=false;
+  const go=()=>{if(gone||myGen!==treasureUseGen||gen!==gameGen)return;gone=true;at++;next()};
+  a.onclick=()=>{if(Date.now()-t0>500)go()};
+  setTimeout(go,reduced?1000:1400);
+ };
+ next();
+}
 const landscape=()=>window.innerWidth>window.innerHeight;
 function logLines(lines){const el=$("log");
   for(const l of lines){
@@ -1864,10 +2029,9 @@ function drawReveal(){const bar=$("revealBar");if(!bar)return;let h="";
 function queueTreasureFx(line){
   let m=line.match(/^💎 (.+?)は財宝カード「(.+?)」を手に入れた/);
   if(!m)m=line.match(/^💪 (.+?)はシャチの胴体に止まった！.*財宝カード「(.+?)」をもらった/);
-  if(!m)m=line.match(/^🔮 (.+?)は.+?から財宝カード「(.+?)」を奪った/);
   if(!m)return;
   const card=CHANCE.find(c=>c.name===m[2]);
-  treasureQueue.push({who:m[1],name:m[2],desc:card?card.desc:""});
+  treasureQueue.push({who:m[1],id:card?card.id:"",name:m[2],desc:card?card.desc:""});
   if(!treasureShowing&&!busy)showNextTreasureFx(); /* 動きの最中は隠さない */
 }
 function waitTreasure(gen,cb){ /* アナウンスを見せてから次へ（その間busyで入力ロック） */
@@ -1877,7 +2041,8 @@ function waitTreasure(gen,cb){ /* アナウンスを見せてから次へ（そ�
 function showNextTreasureFx(){
   const fx=$("treasureFx");
   if(!$("modal").classList.contains("hidden")){
-    treasureShowing=true;setTimeout(showNextTreasureFx,500);return}
+    treasureShowing=true;const genWait=treasureGen;
+    setTimeout(()=>{if(genWait===treasureGen)showNextTreasureFx()},500);return}
   const item=treasureQueue.shift();
   if(!item){treasureShowing=false;fx.classList.add("hidden");fx.innerHTML="";return}
   treasureShowing=true;
@@ -1887,7 +2052,7 @@ function showNextTreasureFx(){
     '<div class="tDesc">なにか見つけたみたい！</div></div>';
   fx.classList.remove("hidden");SE.breathe();
   const gen0=treasureGen;let revealed=false;
-  const revealCard=()=>{if(revealed||gen0!==treasureGen)return;revealed=true;SE.treasure();
+  const revealCard=()=>{if(revealed||gen0!==treasureGen)return;revealed=true;SE.treasure();SE.treasureUse(item.id,.7,.48);
   const sparks=["✨","⭐","💎","✨","🌟","✨","💫","✨"].map((e,i)=>{
     const a=i/8*Math.PI*2,dx=Math.round(Math.cos(a)*150),dy=Math.round(Math.sin(a)*105);
     return '<span class="spark" style="left:50%;top:50%;--dx:'+dx+'px;--dy:'+dy+'px">'+e+'</span>'}).join("");
@@ -1926,7 +2091,7 @@ function startGame(){
   $("home").classList.add("hidden");$("gameScreen").classList.remove("hidden");
   $("log").innerHTML="";busy=false;gameGen++;reveal={dice:null,cards:null};placeSel=[];chunkMoved=new Set();
   cardUseOpen=false;prevPieces={};prevOrcas=[];prevChunks=[];
-  treasureQueue.length=0;treasureShowing=false;treasureGen++;$("treasureFx").classList.add("hidden");
+  treasureQueue.length=0;treasureShowing=false;treasureGen++;treasureUseGen++;hideTreasureUse();$("treasureFx").classList.add("hidden");
   hurtFx={};shorePop={};tideFx={};orcaReplaying=false;turnResolving=false;goalCelebrated.clear();goalFxBusy=false;hideGoalFx();const _b=$("board");if(_b&&_b.classList)_b.classList.remove("orca-phase");$("diceFx").className="hidden";$("diceFx").innerHTML="";
   logLines(["🏁 レース開始！小石を"+cfg.stones+"個、岸へ運ぼう。"+(cfg.chance?"財宝カードあり💎":"財宝カードなしモード"),
     "🎲 最初のシャチコロ係は"+G.players[G.roller].name+"。氷の塊の配置は"+G.players[G.placer].name+"。"]);
@@ -1939,7 +2104,7 @@ function startGame(){
   beginTurn();
 }
 $("startBtn").onclick=startGame;
-$("quitBtn").onclick=()=>{G=null;gameGen++;busy=false;reveal={dice:null,cards:null};cardUseOpen=false;flutePick=null;treasureQueue.length=0;treasureShowing=false;treasureGen++;
+$("quitBtn").onclick=()=>{G=null;gameGen++;busy=false;reveal={dice:null,cards:null};cardUseOpen=false;flutePick=null;treasureQueue.length=0;treasureShowing=false;treasureGen++;treasureUseGen++;hideTreasureUse();
   $("treasureFx").classList.add("hidden");$("diceFx").className="hidden";$("diceFx").innerHTML="";hurtFx={};shorePop={};tideFx={};orcaReplaying=false;turnResolving=false;goalCelebrated.clear();goalFxBusy=false;hideGoalFx();const _b=$("board");if(_b&&_b.classList)_b.classList.remove("orca-phase");$("gameScreen").classList.add("hidden");
   $("home").classList.remove("hidden");startBGM("home")};
 function beginTurn(){
@@ -1979,36 +2144,57 @@ function spinDiceFaces(faces,gen,cb){
   if(!faces.length)faces=["😴"];
   const reduced=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   let fi=0;
+  const svg='<svg viewBox="0 0 200 200" aria-hidden="true">'+
+    /* 面で静止した正八面体を真上から：外形は正六角形、上面は大きな三角形、残り3隅が側面 */
+    '<polygon points="100,12 24,56 24,144" fill="#dff3fd"/>'+
+    '<polygon points="100,12 176,56 176,144" fill="#a8dcf2"/>'+
+    '<polygon points="24,144 176,144 100,188" fill="#6fb9dd"/>'+
+    '<polygon class="octaTop" points="100,12 176,144 24,144" fill="#f4fbff"/>'+
+    '<polygon points="100,12 176,56 176,144 100,188 24,144 24,56" fill="none" stroke="#083f63" stroke-width="5" stroke-linejoin="round"/>'+
+    '<path d="M100 12 L24 144 M100 12 L176 144 M24 144 L176 144" stroke="#083f63" stroke-width="3" opacity=".65"/></svg>';
   const show=(label,cls,note)=>{
-    if(cls==="spinning"&&fx.querySelector&&fx.querySelector(".octaLabel")){
-      fx.querySelector(".octaLabel").textContent=label;return}
-    fx.className=cls;
-    fx.innerHTML='<div class="diceBox"><div class="octaWrap"><div class="octaShadow"></div><div class="octa">'+
-      '<svg viewBox="0 0 100 100" aria-hidden="true">'+
-      '<polygon points="50,2 98,50 50,50" fill="#ffffff"/>'+
-      '<polygon points="50,2 50,50 2,50" fill="#bfe6f7"/>'+
-      '<polygon points="2,50 50,50 50,98" fill="#7fc6e8"/>'+
-      '<polygon points="98,50 50,98 50,50" fill="#dff3fd"/>'+
-      '<polygon points="50,2 98,50 50,98 2,50" fill="none" stroke="#083f63" stroke-width="3" stroke-linejoin="round"/>'+
-      '<path d="M50 2 L50 98 M2 50 L98 50" stroke="#083f63" stroke-width="2" opacity=".55"/></svg>'+
+    fx.className=cls;fx.style.pointerEvents=cls==="spinning"?"auto":"none";
+    fx.innerHTML='<div class="diceBox"><div class="octaWrap"><div class="octaShadow"></div>'+
+      '<div class="octa'+(label==="★"&&cls==="stopped"?" star":"")+'">'+svg+
       '<span class="octaLabel">'+label+'</span></div></div>'+
       (note?'<div class="diceNote">'+note+'</div>':"")+'</div>'};
   const spinOne=()=>{
-    if(!G||gen!==gameGen){fx.className="hidden";fx.innerHTML="";return}
-    if(fi>=faces.length){fx.className="hidden";fx.innerHTML="";cb();return}
-    const face=faces[fi],total=(reduced||face==="😴")?0:8;let step=0;
+    if(!G||gen!==gameGen){fx.className="hidden";fx.innerHTML="";fx.onclick=null;return}
+    if(fi>=faces.length){fx.className="hidden";fx.innerHTML="";fx.onclick=null;cb();return}
+    const item=faces[fi],face=typeof item==="string"?item:item.face;
+    const starTreasure=typeof item==="string"?(face==="★"&&G.opts.chance):!!item.starTreasure;
+    if(reduced||face==="😴"){
+      show(face,"stopped",starTreasure?"★ 財宝の予感…💎":face==="😴"?"シャチは眠っている":face==="★"?"★":"ピタッ！");
+      SE.diceStop();fi++;
+      setTimeout(spinOne,reduced?800:900);return;
+    }
+    /* 約2秒：1.36秒転がって面が入れ替わり、着地して出目を静止表示 */
+    const delays=[70,80,90,100,115,130,150,175,205,245];
+    let step=0,last="",stopped=false;
+    const t0=Date.now();
+    const stop=()=>{
+      if(stopped||!G||gen!==gameGen)return;stopped=true;fx.onclick=null;
+      show(face,"stopped",starTreasure?"★ 財宝の予感…💎":face==="★"?"★":"ピタッ！");
+      SE.diceStop();fi++;
+      setTimeout(spinOne,starTreasure?750:650);
+    };
+    fx.onclick=()=>{if(Date.now()-t0>300)stop()};
     const tick=()=>{
-      if(!G||gen!==gameGen){fx.className="hidden";fx.innerHTML="";return}
-      if(step<total){
-        show(DICE[(step*3+fi*5)%DICE.length],"spinning","シャチコロ…");
-        if(step%2===0)SE.diceTick();
-        const delay=reduced?15:28+step*step*.8;step++;
-        setTimeout(tick,delay);
-      }else{
-        show(face,"stopped",face==="★"&&G.opts.chance?"★ 財宝の予感…💎":face==="😴"?"シャチは眠っている":"ピタッ！");
-        SE.diceStop();fi++;
-        setTimeout(spinOne,reduced?60:face==="★"&&G.opts.chance?420:face==="😴"?420:170);
-      }};
+      if(stopped||!G||gen!==gameGen){if(!G||gen!==gameGen){fx.className="hidden";fx.innerHTML=""}return}
+      if(step>=delays.length){stop();return}
+      const pool=DICE.filter(x=>x!==face&&x!==last);
+      const label=pool[Math.floor(Math.random()*pool.length)];
+      last=label;
+      if(step===0)show(label,"spinning","シャチコロ…");
+      else{
+        const lab=fx.querySelector&&fx.querySelector(".octaLabel");
+        const octa=fx.querySelector&&fx.querySelector(".octa");
+        if(lab)lab.textContent=label;
+        if(octa&&octa.classList&&octa.classList.toggle)octa.classList.toggle("flip",step%2===1);
+      }
+      SE.diceTick(step);
+      setTimeout(tick,delays[step++]);
+    };
     tick();
   };
   spinOne();
@@ -2050,7 +2236,7 @@ function proceedTurn(ev){
     if(!G||gen!==gameGen)return;
     if(si>=trace.length){finish();return}
     const seg=trace[si];
-    spinDiceFaces([seg.face],gen,()=>{
+    spinDiceFaces([{face:seg.face,starTreasure:seg.starTreasure}],gen,()=>{
       if(!G||gen!==gameGen)return;
       if(!logged){logged=true;logLines(ev)}
       reveal={dice:faces.slice(0,si+1).join(" → "),cards:null};
@@ -2105,14 +2291,18 @@ function proceedTurn(ev){
   playSeg(0);
 }
 /* 全員のカード開示→全員カード分移動→潮流の人だけ音＋🌊+2で流れる、の順に見せる */
-function playResolvedTurn(choices,ev,gen,finish){
+function playResolvedTurn(choices,ev,gen,finish,treasureUses,preState,postState){
   reveal={dice:null,cards:choices,tide:null};render(); /* 全員のカードを盤面で開示 */
   const reduced=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   const moveMs=reduced?380:1000; /* 駒のtransition .95sに合わせる */
   const sounds=lines=>{
     if(lines.some(l=>/(呼吸|元気回復)/.test(l)))SE.breathe();
     if(lines.some(l=>l.includes("小石を拾った")||l.includes("岸に運んだ")))SE.stone();};
-  setTimeout(()=>{if(!G||gen!==gameGen)return;
+  const beginMove=()=>{
+    if(!G||gen!==gameGen)return;
+    if(postState){G.players=clone(postState.players);G.orcas=clone(postState.orcas);G.fx=clone(postState.fx);
+      G.deck=clone(postState.deck);G.discard=clone(postState.discard);render()}
+    setTimeout(()=>{if(!G||gen!==gameGen)return;
     const trace={},res=resolveTurn(G,choices,trace);
     const finalPlayers=clone(G.players);
     const cardEv=ev.concat(trace.cardEvents||res),tideEv=trace.tideEvents||[];
@@ -2133,33 +2323,42 @@ function playResolvedTurn(choices,ev,gen,finish){
       setTimeout(()=>{if(!G||gen!==gameGen)return;
         reveal={dice:null,cards:null,tide:null};render();finish()},moveMs);
     }
-  },950);
+    },postState?400:0);
+  };
+  setTimeout(()=>{if(!G||gen!==gameGen)return;
+    showTreasureUses(treasureUses,gen,beginMove)},950);
 }
+function snapshotChanceState(){return{players:clone(G.players),orcas:clone(G.orcas),fx:clone(G.fx),
+ deck:clone(G.deck),discard:clone(G.discard)}}
+function restoreChanceState(st){G.players=clone(st.players);G.orcas=clone(st.orcas);G.fx=clone(st.fx);
+ G.deck=clone(st.deck);G.discard=clone(st.discard)}
 function executeTurn(myC){
   if(turnResolving||orcaReplaying)return;
   turnResolving=true;busy=true;
   cardUseOpen=false;flutePick=null;
-  const ev=[];
+  const ev=[],uses=[],preState=snapshotChanceState();
   if(myC&&sel.treasure)declareChance(G,0,sel.treasure.id,sel.treasure.opts);
   for(let i=1;i<G.players.length;i++)cpuDeclareChance(G,i);
-  resolveChanceDeclarations(G,ev);
+  resolveChanceDeclarations(G,ev,uses);
   const choices=G.players.map((p,i)=>i===0&&myC?myC:cpuChoice(G,i,G.opts.level));
+  const postState=snapshotChanceState();restoreChanceState(preState);
   const gen=gameGen;
   playResolvedTurn(choices,ev,gen,()=>{
     waitTreasure(gen,()=>{if(!G||gen!==gameGen)return;
-      turnResolving=false;afterTurnFx(gen)})});
+      turnResolving=false;afterTurnFx(gen)})},uses,preState,postState);
 }
 function cpuOnlyTurn(){
   if(!G||turnResolving||orcaReplaying)return;
   turnResolving=true;busy=true;
-  const ev=[];
+  const ev=[],uses=[],preState=snapshotChanceState();
   for(let i=0;i<G.players.length;i++)cpuDeclareChance(G,i);
-  resolveChanceDeclarations(G,ev);
+  resolveChanceDeclarations(G,ev,uses);
   const choices=G.players.map((p,i)=>cpuChoice(G,i,G.opts.level));
+  const postState=snapshotChanceState();restoreChanceState(preState);
   const gen=gameGen;
   playResolvedTurn(choices,ev,gen,()=>{
     waitTreasure(gen,()=>{if(!G||gen!==gameGen)return;
-      turnResolving=false;afterTurnFx(gen)})});
+      turnResolving=false;afterTurnFx(gen)})},uses,preState,postState);
 }
 function askContinue(){
   $("modalBox").innerHTML='<span class="big-emoji">🏆🐧</span>'+
@@ -2506,7 +2705,7 @@ function drawBoard(follow){
     const d=document.createElement("div");
     const underIce=p.mode==="water"&&!isCrack(p.pos)&&p.pos>0&&p.pos<MAXPOS;
     const pvUnder=pv?pv.mode==="water"&&!isCrack(pv.pos)&&pv.pos>0&&pv.pos<MAXPOS:underIce;
-    d.className="piece "+p.mode+(p.dir<0?" dirback":"")+act+(tideFx[i]?" act-tide":"")+(pvUnder?" under-ice":"");
+    d.dataset.player=i;d.className="piece "+p.mode+(p.dir<0?" dirback":"")+act+(tideFx[i]?" act-tide":"")+(pvUnder?" under-ice":"");
     d.style.zIndex=underIce?(i===0?4:3):(i===0?7:5);d.style.setProperty("--phase",(-i*.23)+"s");
     d.innerHTML='<div class="body">'+
       '<span class="pengIcon">'+pengSvg(p.color,p.mode,p.dir)+'</span>'+
@@ -2797,11 +2996,11 @@ function drawControls(){
       if(selected){sel.treasure=null;sel.card2=null;flutePick=null;render();return}
       if(!usable){treasureHelp(c,reason);return}
       if(item.id==="flute"){startFlutePick();return}
-      flutePick=null;sel.treasure={id:item.id,opts:{}};SE.stone();render()};
+      flutePick=null;sel.treasure={id:item.id,opts:{}};SE.card();render()};
     const info=document.createElement("button");
     info.className="tinfo";info.textContent="ⓘ";info.title=c.name+"の説明";
     info.setAttribute&&info.setAttribute("aria-label",c.name+"の説明");
-    info.onclick=()=>treasureHelp(c,reason);
+    info.disabled=busy;info.onclick=()=>{if(!busy)treasureHelp(c,reason)};
     wrap.appendChild(b);wrap.appendChild(info);cr.appendChild(wrap)}
   const maxCard=(me.hand.includes(7)||(sel.treasure&&sel.treasure.id==="seven"))?7:6;
   for(let n=1;n<=maxCard;n++){const b=document.createElement("button");
