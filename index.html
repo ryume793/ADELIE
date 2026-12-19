@@ -396,6 +396,83 @@ body.gate-open{overflow:hidden}
  padding:3px 7px;text-align:center;font-size:18px;box-shadow:inset 0 -2px 0 rgba(8,63,99,.18)}
 .dirZone.on .dnum{background:#c75a12;color:#fff}
 .dirZone:disabled .dnum{background:#d7e6ef;color:#33475a}
+
+/* ===== 氷塊アナウンス（操作欄の空きスペース） ===== */
+#chunkAnnounce{display:none;text-align:center;border-radius:16px;padding:12px 10px;
+ background:linear-gradient(180deg,#fff4d6,#ffd98a);border:3px solid #ff8a3d;color:#5c3d00;
+ box-shadow:0 5px 0 #c75a12,0 10px 20px rgba(90,45,0,.25);animation:chunkAnnPop .45s cubic-bezier(.2,1.6,.4,1) both}
+#chunkAnnounce.on{display:block}
+#chunkAnnounce .caMain{font-size:clamp(18px,5.6vw,22px);font-weight:900;line-height:1.3;white-space:nowrap}
+#chunkAnnounce .caSub{font-size:15px;font-weight:800;margin-top:3px;white-space:nowrap}
+@keyframes chunkAnnPop{from{transform:scale(.9) translateY(8px);opacity:0}to{transform:none;opacity:1}}
+/* ===== ゴールお祝い（タイトル絵＋色別ペンギン） ===== */
+#goalFx{position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;
+ background:rgba(4,38,60,.55);padding:14px max(14px,env(safe-area-inset-right,0px)) 14px max(14px,env(safe-area-inset-left,0px));cursor:pointer}
+#goalFx.hidden{display:none!important}
+.goalCard{position:relative;width:min(350px,100%);border-radius:22px;overflow:hidden;background:#eaf7ff;
+ box-shadow:0 18px 44px rgba(0,30,55,.5);animation:goalPop .38s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes goalPop{from{transform:scale(.92) rotate(-1deg);opacity:0}to{transform:none;opacity:1}}
+.goalArt{height:205px;background-image:var(--titleArt);background-size:cover;background-position:50% 30%}
+.goalWord{position:absolute;top:10px;left:14px;font-family:Georgia,"Times New Roman",serif;font-weight:900;
+ font-size:19px;letter-spacing:.06em;color:#fff;text-shadow:0 1px 0 #144a73,0 0 6px rgba(20,74,115,.8)}
+.goalRank{position:absolute;top:10px;right:12px;background:#ffd35e;color:#5c3d00;font-weight:900;
+ border:2px solid #b97e00;border-radius:999px;padding:3px 12px;font-size:16px;transform:rotate(4deg)}
+.goalHero{position:absolute;left:50%;top:150px;width:118px;height:118px;margin-left:-59px;border-radius:50%;
+ background:radial-gradient(circle at 50% 38%,#2ea6cf,#0e5d80 72%);border:5px solid var(--gc,#2471c9);
+ box-shadow:0 8px 18px rgba(0,40,70,.45);display:flex;align-items:center;justify-content:center}
+.goalHero img{width:96px;height:96px;filter:drop-shadow(0 4px 5px rgba(0,30,55,.55));
+ animation:goalHop .62s ease-in-out .35s 2}
+@keyframes goalHop{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-14px) rotate(-5deg)}
+ 70%{transform:translateY(0) rotate(4deg)}}
+.goalBody{padding:74px 16px 18px;text-align:center}
+.goalStamp{display:inline-block;background:var(--gr,#2471c9);color:var(--gt,#fff);font-weight:900;
+ font-size:clamp(26px,9vw,34px);letter-spacing:.02em;border-radius:14px;padding:6px 18px;white-space:nowrap;
+ box-shadow:0 5px 0 rgba(0,40,70,.35);animation:goalStamp .34s cubic-bezier(.2,1.8,.4,1) .3s both}
+@keyframes goalStamp{from{transform:scale(1.6) rotate(-7deg);opacity:0}to{transform:scale(1) rotate(-2deg);opacity:1}}
+.goalWho{margin-top:12px;font-weight:900;font-size:19px;color:#08324d}
+.goalNest{margin-top:8px;display:flex;align-items:flex-end;justify-content:center;gap:8px}
+.goalNest .stone{width:44px;display:inline-flex;animation:goalDrop .55s cubic-bezier(.3,1.6,.5,1) .4s both}
+.goalNest .stone svg{width:100%;height:auto}
+@keyframes goalDrop{from{transform:translateY(-34px);opacity:0}to{transform:none;opacity:1}}
+.goalNest .slot{width:20px;height:20px;border-radius:50%;border:2.5px solid #7fb6cf;background:#fff}
+.goalNest .slot.full{background:#8b9aa2;border-color:#5d6d75}
+.goalHint{margin-top:10px;font-size:12.5px;color:#5b7d92;font-weight:700}
+.goalSpark{position:absolute;top:-12px;pointer-events:none;z-index:2;animation:goalFall 1.7s ease-in var(--d,0s) both}
+@keyframes goalFall{0%{transform:translate(0,0) rotate(0);opacity:0}12%{opacity:1}
+ 100%{transform:translate(var(--x,0),70dvh) rotate(260deg);opacity:0}}
+@media (orientation:landscape){
+ .goalCard{width:min(680px,100%);height:min(342px,calc(100dvh - 28px));display:flex}
+ .goalArt{width:270px;height:auto;flex:none;background-position:50% 35%}
+ .goalHero{left:76px;top:auto;bottom:14px;margin-left:0}
+ .goalBody{flex:1;display:flex;flex-direction:column;justify-content:center;padding:16px 22px}
+ .goalStamp{font-size:clamp(24px,6vw,40px)}
+ #chunkAnnounce{grid-area:cards}
+ #chunkAnnounce .caMain{font-size:20px}
+}
+@media (prefers-reduced-motion:reduce){
+ .goalCard,.goalStamp,.goalHero img,.goalNest .stone,#chunkAnnounce{animation:none}
+ .goalSpark{display:none}
+}
+/* ===== シャチコロ正八面体 ===== */
+#diceFx .octaWrap{position:relative;width:min(190px,88%);height:190px;display:flex;align-items:center;justify-content:center}
+#diceFx .octaShadow{position:absolute;left:50%;bottom:8px;width:110px;height:22px;margin-left:-55px;border-radius:50%;
+ background:rgba(0,30,55,.35);filter:blur(3px)}
+#diceFx.spinning .octaShadow{animation:octaShadow .9s ease-in-out 1}
+@keyframes octaShadow{0%{transform:translateX(-70px) scale(.7);opacity:.5}55%{transform:translateX(25px) scale(1.05);opacity:.9}100%{transform:none}}
+#diceFx .octa{position:relative;width:150px;height:150px;filter:drop-shadow(0 12px 16px rgba(0,40,70,.45))}
+#diceFx.spinning .octa{animation:octaRoll .34s cubic-bezier(.25,.7,.35,1) 1}
+#diceFx.stopped .octa{animation:octaSettle .2s cubic-bezier(.2,1.8,.35,1) 1}
+@keyframes octaRoll{0%{transform:translate(-42px,-30px) rotate(-260deg) scale(.82)}
+ 45%{transform:translate(28px,18px) rotate(55deg) scale(1.04)}
+ 72%{transform:translate(-10px,-14px) rotate(-28deg) scale(.97)}
+ 100%{transform:none}}
+@keyframes octaSettle{0%{transform:scale(1.14) rotate(-4deg)}55%{transform:scale(.96) rotate(2deg)}100%{transform:none}}
+#diceFx .octa svg{width:100%;height:100%;display:block}
+#diceFx .octaLabel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+ font-size:40px;font-weight:900;color:#08324d;text-shadow:0 1px 0 #fff;letter-spacing:.03em}
+#diceFx.stopped .octaLabel{color:#c75a12}
+@media (prefers-reduced-motion:reduce){#diceFx.spinning .octa,#diceFx.stopped .octa,#diceFx.spinning .octaShadow{animation:none}}
+
 @media (orientation:portrait){.dirZone{font-size:clamp(12px,calc((100dvh - 42px)*.0252),19px);gap:4px;padding:0 6px}
  .dirZone .darr{width:1.42em;height:1.42em;font-size:.84em}
  .dirZone .dnum{font-size:.95em;padding:2px 5px}}
@@ -614,6 +691,7 @@ footer a{color:#fff}
   <div id="hintBar"></div>
   <div id="controls">
     <div class="row" id="dirRow" style="margin-bottom:6px"></div>
+    <div id="chunkAnnounce" role="status" aria-live="polite"></div>
     <div id="cards"></div>
     <div id="crackChoice" class="hidden"></div>
     <div id="chanceRow"></div>
@@ -628,6 +706,7 @@ footer a{color:#fff}
 </div>
 
 <div id="modal" class="modal hidden"><div class="box" id="modalBox"></div></div>
+<div id="goalFx" class="hidden" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
@@ -1342,8 +1421,10 @@ const SE={bell:()=>{tone(659,0,.5,"sine",.09);tone(988,.1,.65,"sine",.06)},
   orca:()=>{tone(98,0,.8,"triangle",.07,82);tone(147,.05,.7,"sine",.035,123)},
   stone:()=>{tone(784,0,.4,"sine",.08);tone(1175,.14,.55,"sine",.06)},
   treasure:()=>[659,784,988,1175].forEach((f,i)=>tone(f,i*.11,.6,"sine",.06)),
-  diceTick:()=>tone(740,0,.07,"sine",.025,660),
-  diceStop:()=>{tone(523,0,.28,"triangle",.07);tone(784,.07,.42,"sine",.06)},
+  diceTick:()=>{tone(196,0,.09,"triangle",.045,147);tone(880,.01,.05,"sine",.018,660)},
+  diceStop:()=>{tone(147,0,.22,"triangle",.075,98);tone(523,.06,.3,"triangle",.06);tone(784,.13,.42,"sine",.055)},
+  chunkTurn:()=>{tone(659,0,.35,"sine",.07);tone(988,.13,.5,"sine",.055)},
+  goal:()=>[784,988,1175,1568].forEach((f,i)=>tone(f,i*.12,.65,"sine",.065)),
   breathe:()=>{tone(392,0,.42,"sine",.045,587);tone(784,.18,.5,"sine",.04,988)},
   win:()=>[523,659,784,1046].forEach((f,i)=>tone(f,i*.16,.7,"triangle",.08))};
 /* ADELIE BGM「南極のペンギンレース」: タイトル80BPM→ゲーム112BPM、位置を保ってモーフ。終了でフェード停止。 */
@@ -1846,12 +1927,12 @@ function startGame(){
   $("log").innerHTML="";busy=false;gameGen++;reveal={dice:null,cards:null};placeSel=[];chunkMoved=new Set();
   cardUseOpen=false;prevPieces={};prevOrcas=[];prevChunks=[];
   treasureQueue.length=0;treasureShowing=false;treasureGen++;$("treasureFx").classList.add("hidden");
-  hurtFx={};shorePop={};tideFx={};orcaReplaying=false;turnResolving=false;const _b=$("board");if(_b&&_b.classList)_b.classList.remove("orca-phase");$("diceFx").className="hidden";$("diceFx").innerHTML="";
+  hurtFx={};shorePop={};tideFx={};orcaReplaying=false;turnResolving=false;goalCelebrated.clear();goalFxBusy=false;hideGoalFx();const _b=$("board");if(_b&&_b.classList)_b.classList.remove("orca-phase");$("diceFx").className="hidden";$("diceFx").innerHTML="";
   logLines(["🏁 レース開始！小石を"+cfg.stones+"個、岸へ運ぼう。"+(cfg.chance?"財宝カードあり💎":"財宝カードなしモード"),
     "🎲 最初のシャチコロ係は"+G.players[G.roller].name+"。氷の塊の配置は"+G.players[G.placer].name+"。"]);
   startBGM("game");
   if(cfg.chunkMode==="manual"&&G.placer===0&&!G.chunks.length){
-    uiPhase="place";render();return;
+    uiPhase="place";SE.chunkTurn();render();return;
   }
   if(!G.chunks.length){autoPlaceChunks(G);
     logLines(["🧊 "+G.players[G.placer].name+"が氷の塊を2個置いた"]);}
@@ -1859,7 +1940,7 @@ function startGame(){
 }
 $("startBtn").onclick=startGame;
 $("quitBtn").onclick=()=>{G=null;gameGen++;busy=false;reveal={dice:null,cards:null};cardUseOpen=false;flutePick=null;treasureQueue.length=0;treasureShowing=false;treasureGen++;
-  $("treasureFx").classList.add("hidden");$("diceFx").className="hidden";$("diceFx").innerHTML="";hurtFx={};shorePop={};tideFx={};orcaReplaying=false;turnResolving=false;const _b=$("board");if(_b&&_b.classList)_b.classList.remove("orca-phase");$("gameScreen").classList.add("hidden");
+  $("treasureFx").classList.add("hidden");$("diceFx").className="hidden";$("diceFx").innerHTML="";hurtFx={};shorePop={};tideFx={};orcaReplaying=false;turnResolving=false;goalCelebrated.clear();goalFxBusy=false;hideGoalFx();const _b=$("board");if(_b&&_b.classList)_b.classList.remove("orca-phase");$("gameScreen").classList.add("hidden");
   $("home").classList.remove("hidden");startBGM("home")};
 function beginTurn(){
   cardUseOpen=false;
@@ -1870,7 +1951,7 @@ function beginTurn(){
     uiPhase="chunk";chunkSel=0;chunkMoved=new Set();
     const me=G.players[0];
     flutePick=null;sel={card:null,card2:null,dir:me.carrying?-1:1,crack:null,crackAt:null,treasure:null,climb:false,swimFromCrack:false};
-    render();return;
+    SE.chunkTurn();render();return;
   }
   const ev=[];autoChunkPhase(G,ev);proceedTurn(ev);
 }
@@ -1899,8 +1980,18 @@ function spinDiceFaces(faces,gen,cb){
   const reduced=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   let fi=0;
   const show=(label,cls,note)=>{
+    if(cls==="spinning"&&fx.querySelector&&fx.querySelector(".octaLabel")){
+      fx.querySelector(".octaLabel").textContent=label;return}
     fx.className=cls;
-    fx.innerHTML='<div class="diceBox"><span class="diceFace">🎲 '+label+'</span>'+
+    fx.innerHTML='<div class="diceBox"><div class="octaWrap"><div class="octaShadow"></div><div class="octa">'+
+      '<svg viewBox="0 0 100 100" aria-hidden="true">'+
+      '<polygon points="50,2 98,50 50,50" fill="#ffffff"/>'+
+      '<polygon points="50,2 50,50 2,50" fill="#bfe6f7"/>'+
+      '<polygon points="2,50 50,50 50,98" fill="#7fc6e8"/>'+
+      '<polygon points="98,50 50,98 50,50" fill="#dff3fd"/>'+
+      '<polygon points="50,2 98,50 50,98 2,50" fill="none" stroke="#083f63" stroke-width="3" stroke-linejoin="round"/>'+
+      '<path d="M50 2 L50 98 M2 50 L98 50" stroke="#083f63" stroke-width="2" opacity=".55"/></svg>'+
+      '<span class="octaLabel">'+label+'</span></div></div>'+
       (note?'<div class="diceNote">'+note+'</div>':"")+'</div>'};
   const spinOne=()=>{
     if(!G||gen!==gameGen){fx.className="hidden";fx.innerHTML="";return}
@@ -2056,10 +2147,7 @@ function executeTurn(myC){
   const gen=gameGen;
   playResolvedTurn(choices,ev,gen,()=>{
     waitTreasure(gen,()=>{if(!G||gen!==gameGen)return;
-      turnResolving=false;busy=false;
-      if(G.gameOver)showResult();
-      else if(G.winner>=0&&!G.askedContinue)askContinue();
-      else beginTurn()})});
+      turnResolving=false;afterTurnFx(gen)})});
 }
 function cpuOnlyTurn(){
   if(!G||turnResolving||orcaReplaying)return;
@@ -2071,10 +2159,7 @@ function cpuOnlyTurn(){
   const gen=gameGen;
   playResolvedTurn(choices,ev,gen,()=>{
     waitTreasure(gen,()=>{if(!G||gen!==gameGen)return;
-      turnResolving=false;busy=false;
-      if(G.gameOver)showResult();
-      else if(G.winner>=0&&!G.askedContinue)askContinue();
-      else beginTurn()})});
+      turnResolving=false;afterTurnFx(gen)})});
 }
 function askContinue(){
   $("modalBox").innerHTML='<span class="big-emoji">🏆🐧</span>'+
@@ -2151,7 +2236,7 @@ function render(follow){
   if(sel.card===7&&!me0.hand.includes(7)&&!(sel.treasure&&sel.treasure.id==="seven"))sel.card=null;
   if(sel.card2&&!(sel.treasure&&sel.treasure.id==="clock"))sel.card2=null;
   currentPlan=plannedMove();
-  drawBoard(follow);drawControls();drawCrackChoice();drawHint();drawCardUse();drawReveal();
+  drawChunkAnnounce();drawBoard(follow);drawControls();drawCrackChoice();drawHint();drawCardUse();drawReveal();
 }
 /* 予定計算：潮流に流れなかった場合（潮流+0）の到達先を、実ロジックの複製で先読みする */
 function simulatePlan(crackVal){
@@ -2593,6 +2678,66 @@ function treasureBlockReason(me,item){
   if(item.id==="helmet"&&me.mode!=="water")return"今は使えません（水中にいるときに使えます）";
   if(item.id==="seven"&&me.hand.includes(7))return"すでに７のカードを持っています";
   return"";
+}
+
+/* 氷塊フェイズのアナウンス：操作欄の空きスペースに大きく出す */
+function drawChunkAnnounce(){
+  const el=$("chunkAnnounce");if(!el)return;
+  if(uiPhase==="place"){
+    el.className="on";
+    el.innerHTML='<div class="caMain">🧊 あなたの番！<br>氷を2つ置こう</div>'+
+      '<div class="caSub">光るマスをタップ　'+placeSel.length+'/2</div>';
+  }else if(uiPhase==="chunk"){
+    el.className="on";
+    const stuck=chunkStuck()&&chunkMoved.size<2;
+    el.innerHTML=stuck?'<div class="caMain">🧊 そのまま！</div><div class="caSub">動かせる所がないよ</div>'
+      :'<div class="caMain">🧊 あなたの番！<br>氷を1マス動かそう</div>'+
+      '<div class="caSub">光る矢印をタップ　'+chunkMoved.size+'/2</div>';
+  }else{el.className="";el.innerHTML=""}
+}
+/* ゴールお祝い：タイトル絵＋その色のペンギンで「石運び達成！！」 */
+const GOAL_STYLE={black:["#222222","#222222","#ffffff"],white:["#7fb6cf","#144a73","#ffffff"],
+ blue:["#2471c9","#2471c9","#ffffff"],yellow:["#f1b90c","#f1b90c","#4a3400"],red:["#e74c3c","#e74c3c","#ffffff"]};
+let goalCelebrated=new Set(),goalFxTimer=null,goalFxBusy=false;
+function hideGoalFx(){clearTimeout(goalFxTimer);const fx=$("goalFx");if(!fx)return;
+  fx.classList.add("hidden");fx.innerHTML="";fx.onclick=null}
+function showGoalFx(gen,done){
+  if(!G||gen!==gameGen)return done();
+  const q=G.players.map((p,i)=>i).filter(i=>G.players[i].finished&&!goalCelebrated.has(i))
+    .sort((a,b)=>(G.players[a].rank||99)-(G.players[b].rank||99));
+  if(!q.length)return done();
+  const idx=q[0],p=G.players[idx];goalCelebrated.add(idx);
+  const name=PENG_PAL[p.color]||"blue",st=GOAL_STYLE[name];
+  const stoneGoal=p.stones>=G.opts.stones;
+  const reduced=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cols=[st[0],"#ffffff","#ffd35e","#8fd0f0"];
+  const sparks=reduced?"":Array.from({length:18},(_,i)=>
+    '<span class="goalSpark" style="left:'+(4+i*5.3)+'%;color:'+cols[i%4]+
+    ';font-size:'+(13+(i%3)*6)+'px;--x:'+((i%5-2)*26)+'px;--d:'+(i%6*.13)+'s">'+(i%3?"✦":"●")+'</span>').join("");
+  const slots=Array.from({length:G.opts.stones},(_,k)=>
+    '<span class="slot'+(k<p.stones?" full":"")+'"></span>').join("");
+  const fx=$("goalFx");
+  fx.innerHTML='<div class="goalCard" style="--gc:'+st[0]+';--gr:'+st[1]+';--gt:'+st[2]+'">'+sparks+
+    '<div class="goalArt"></div><div class="goalWord">ADELIE</div>'+
+    '<div class="goalRank">'+p.rank+'位</div>'+
+    '<div class="goalHero"><img src="'+PENG_IMG.walk[name]+'" alt=""></div>'+
+    '<div class="goalBody"><div><span class="goalStamp">'+(stoneGoal?"石運び達成！！":"最後まで残った！")+'</span></div>'+
+    '<div class="goalWho"><span style="color:'+p.color+';text-shadow:0 0 3px #7d99aa">●</span> '+p.name+
+    '　🪨'+p.stones+'個</div>'+
+    '<div class="goalNest"><span class="stone">'+STONE_SVG+'</span>'+slots+'</div>'+
+    '<div class="goalHint">タップでつづける</div></div></div>';
+  fx.classList.remove("hidden");SE.goal();
+  const t0=Date.now();let gone=false;
+  const next=()=>{if(gone)return;gone=true;hideGoalFx();showGoalFx(gen,done)};
+  fx.onclick=()=>{if(Date.now()-t0>600)next()};
+  goalFxTimer=setTimeout(next,reduced?1400:2600);
+}
+function afterTurnFx(gen){
+  if(goalFxBusy)return;goalFxBusy=true;
+  showGoalFx(gen,()=>{goalFxBusy=false;if(!G||gen!==gameGen)return;busy=false;
+    if(G.gameOver)showResult();
+    else if(G.winner>=0&&!G.askedContinue)askContinue();
+    else beginTurn()});
 }
 function drawControls(){
   const me=G.players[0],drift=me.mode==="water"&&!me.hand.length&&!sel.climb;
