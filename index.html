@@ -54,6 +54,9 @@ body.gate-open{overflow:hidden}
  background:rgba(255,255,255,.96);color:#144a73;border:.55cqw solid #144a73;border-radius:999px;
  padding:2.6cqw 8.5cqw;font-size:5.4cqw;font-weight:900;letter-spacing:.04em;
  box-shadow:0 1.2cqw 3cqw rgba(0,50,90,.35);animation:gatePulse 1.8s ease-in-out infinite}
+#gateSound{position:absolute;left:50%;bottom:11.5%;transform:translateX(-50%);white-space:nowrap;
+ background:rgba(10,50,80,.55);color:#fff;border-radius:999px;
+ padding:1.2cqw 4cqw;font-size:3.6cqw;font-weight:800}
 @keyframes gatePulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.045)}}
 @media (prefers-reduced-motion:reduce){#gateBtn{animation:none}}
 /* ===== game layout ===== */
@@ -537,6 +540,7 @@ footer a{color:#fff}
 <div id="gate" role="button" tabindex="0" aria-label="タップしてスタート">
   <div id="gateArt">
     <h1>ADELIE</h1>
+    <div id="gateSound">🔊 音ON</div>
     <button id="gateBtn" type="button">タップしてスタート</button>
   </div>
 </div>
@@ -1186,26 +1190,91 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON
              set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let soundOn=store.get("adelie_sound",true);
 let AC=null,bgmTimer=null,bgmMode=null,masterIn=null;
+let bgmBus=null,bgmWetGain=null,bgmNoiseBuf=null;
+/* 「鳴らしたい曲」(bgmDesiredMode) と「スケジューラが実際に動いているか」(bgm.running) を分ける。
+   iOSでは resume() が非同期に失敗したり割り込みで interrupted になったりするので、
+   desired が残っていれば次のタップ／復帰で必ず再試行する（無音のまま固定しない）。 */
+let bgmDesiredMode=null,audioUnlockPending=false,audioResumeInFlight=null,audioResumeRetry=false,audioDeferredTones=[];
+const BGM_BUS_GAIN=0.9,BGM_WET_GAIN=0.2; /* 旋律ピーク約-18dBFS（旧-24）。耳心地はコンプ＋ローパスで保つ */
 /* 音は耳に心地よく：マスター音量＋コンプレッサー＋ローパスで角を取り、
    立ち上がりはなめらかに（クリック音なし）。矩形波・のこぎり波は使わない。 */
-function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();
-    const comp=AC.createDynamicsCompressor();
-    comp.threshold.value=-20;comp.ratio.value=6;comp.attack.value=.01;comp.release.value=.25;
-    const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=4800;lp.Q.value=.4;
-    masterIn=AC.createGain();masterIn.gain.value=.8;
-    masterIn.connect(lp);lp.connect(comp);comp.connect(AC.destination);
-  }catch(e){}}
-  if(AC&&AC.state==="suspended")AC.resume();return AC}
-function tone(f,t0,dur,type,vol,glideTo){if(!soundOn||!audio())return;
+function resetAudioGraph(){ /* closed の AudioContext は再利用できないので全て作り直す */
+  if(bgmTimer)clearInterval(bgmTimer);
+  bgmTimer=null;AC=null;masterIn=null;bgmBus=null;bgmWetGain=null;bgmNoiseBuf=null;
+  audioResumeInFlight=null;audioResumeRetry=false;bgmMode=null;bgm.running=false}
+function onAudioRunning(){audioUnlockPending=false;flushDeferredTones();
+  if(bgmDesiredMode&&soundOn&&!document.hidden)startBGM(bgmDesiredMode)}
+function onAudioStateChange(){if(!AC)return;
+  if(AC.state==="running"){onAudioRunning();return}
+  if(bgm.running)bgmHalt(); /* interrupted/suspended/closed 共通。desired は保持 */
+  if(AC.state==="closed"){const want=bgmDesiredMode;resetAudioGraph();
+    audioUnlockPending=!!want;
+    if(want&&soundOn&&!document.hidden)startBGM(want);return}
+  audioUnlockPending=true;
+  /* 割り込み終了で suspended に戻る端末ではここで一度だけ再開を試す。
+     失敗しても状態は変わらないのでループせず、次のタップ待ちになる。 */
+  if(bgmDesiredMode&&soundOn&&!document.hidden)audio()}
+function playSilentUnlock(){ /* iOS: ジェスチャ内で無音バッファを鳴らして確実にアンロック */
+  try{const src=AC.createBufferSource();
+    src.buffer=AC.createBuffer(1,1,AC.sampleRate);
+    src.connect(AC.destination);src.start(0)}catch(e){}}
+function audio(){
+  /* サイレントスイッチでも鳴るよう playback セッションを宣言（対応端末のみ）。
+     無音audio要素ループは Now Playing と衝突するので使わない。 */
+  try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")
+    navigator.audioSession.type="playback"}catch(e){}
+  if(AC&&AC.state==="closed")resetAudioGraph();
+  if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();
+      const ctx=AC; /* 旧コンテキストの遅延イベントで新グラフを止めない */
+      AC.onstatechange=()=>{if(AC===ctx)onAudioStateChange()};
+      const comp=AC.createDynamicsCompressor();
+      comp.threshold.value=-20;comp.knee.value=20;comp.ratio.value=6;
+      comp.attack.value=.01;comp.release.value=.25;
+      const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=4800;lp.Q.value=.4;
+      const mi=AC.createGain();mi.gain.value=.9;
+      mi.connect(lp);lp.connect(comp);comp.connect(AC.destination);
+      masterIn=mi; /* 接続成功後にだけ公開（部分失敗で無音固定しない） */
+    }catch(e){masterIn=null /* ACだけ生きていれば destination 直結で鳴らす */}}
+  if(!AC){audioUnlockPending=true;return null}
+  if(AC.state!=="running"){audioUnlockPending=true;playSilentUnlock();
+    if(audioResumeInFlight)audioResumeRetry=true; /* 飛行中の旧resumeに潰されず、完了後にもう一度試す */
+    else{try{const ctx=AC,p=AC.resume();
+        if(p&&p.then){audioResumeInFlight=p;
+          const settle=()=>{if(AC!==ctx)return; /* 作り直し済みなら旧resumeは無視 */
+            const retry=audioResumeRetry;
+            audioResumeRetry=false;audioResumeInFlight=null;
+            if(AC&&AC.state==="running")onAudioRunning();
+            else{audioUnlockPending=true;
+              if(retry&&soundOn&&!document.hidden)audio()}};
+          p.then(settle,settle)}
+      }catch(e){audioUnlockPending=true}}}
+  else audioUnlockPending=false;
+  return AC}
+function scheduleTone(f,t0,dur,type,vol,glideTo){
   const t=AC.currentTime+t0,o=AC.createOscillator(),g=AC.createGain();
   o.type=type||"sine";o.frequency.setValueAtTime(f,t);
   if(glideTo)o.frequency.exponentialRampToValueAtTime(glideTo,t+dur);
-  const v=vol||.08,atk=Math.min(.035,dur*.3);
+  const v=(vol||.08)*1.15,atk=Math.min(.035,dur*.3);
   g.gain.setValueAtTime(.0001,t);
   g.gain.exponentialRampToValueAtTime(v,t+atk);
   g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   o.connect(g);g.connect(masterIn||AC.destination);
   o.start(t);o.stop(t+dur+.05)}
+function flushDeferredTones(){const list=audioDeferredTones;audioDeferredTones=[];
+  if(!soundOn)return;
+  const nowMs=Date.now();
+  list.forEach(x=>{if(x.expires>nowMs)
+    try{scheduleTone(x.f,x.t0,x.dur,x.type,x.vol,x.glideTo)}catch(e){}})}
+function tone(f,t0,dur,type,vol,glideTo){if(!soundOn)return;
+  try{if(!audio())return;
+    if(AC.state!=="running"){ /* 凍結中に溜めて一斉発音しない。1.5秒以内のものだけ復帰時に鳴らす */
+      const nowMs=Date.now();
+      audioDeferredTones=audioDeferredTones.filter(x=>x.expires>nowMs);
+      if(audioDeferredTones.length<12)
+        audioDeferredTones.push({f,t0,dur,type,vol,glideTo,expires:nowMs+1500});
+      return}
+    scheduleTone(f,t0,dur,type,vol,glideTo);
+  }catch(e){/* SE例外でUI遷移を止めない */}}
 const SE={bell:()=>{tone(659,0,.5,"sine",.09);tone(988,.1,.65,"sine",.06)},
   splash:()=>{tone(440,0,.35,"sine",.07,330);tone(587,.12,.4,"sine",.05,494)},
   card:()=>tone(523,0,.14,"sine",.04,587),
@@ -1248,7 +1317,7 @@ const BGM_SCORE=/*SCORE_JSON_START*/{
 }/*SCORE_JSON_END*/;
 /* melody の各音は [開始ステップ(8分音符単位), 長さ(ステップ), 主旋律MIDI, ハモリMIDI] */
 
-let bgmBus=null,bgmWetGain=null,bgmNoiseBuf=null,bgmResumeMode=null;
+/* bgmBus/bgmWetGain/bgmNoiseBuf は音声コア側で宣言（closed時にまとめてリセット） */
 const bgm={running:false,mode:null,lastMode:null,step:0,nextTime:0,
            bpm:BGM_SCORE.titleBpm,inten:0,
            targetBpm:BGM_SCORE.titleBpm,targetInten:0};
@@ -1261,9 +1330,12 @@ const bgmSmooth=x=>{x=bgmClamp01(x);return x*x*(3-2*x)};
 function bgmEnsureGraph(){
   if(!audio())return false;
   if(bgmBus)return true;
-  try{
-    bgmBus=AC.createGain();bgmBus.gain.value=0;
-    bgmBus.connect(masterIn||AC.destination);
+  try{ /* ドライ経路がつながってからだけ公開。失敗したら次回再試行できる */
+    const bus=AC.createGain();bus.gain.value=0;
+    bus.connect(masterIn||AC.destination);
+    bgmBus=bus;
+  }catch(e){bgmBus=null;return false}
+  try{ /* リバーブは任意。失敗してもドライで鳴らす */
     const len=Math.floor(AC.sampleRate*1.7);
     const ir=AC.createBuffer(2,len,AC.sampleRate);
     for(let ch=0;ch<2;ch++){
@@ -1275,16 +1347,17 @@ function bgmEnsureGraph(){
       }
     }
     const conv=AC.createConvolver();conv.buffer=ir;
-    bgmWetGain=AC.createGain();bgmWetGain.gain.value=0;
-    bgmBus.connect(conv);conv.connect(bgmWetGain);
-    bgmWetGain.connect(masterIn||AC.destination);
-    bgmNoiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);
-    const nd=bgmNoiseBuf.getChannelData(0);
+    const wet=AC.createGain();wet.gain.value=0;
+    conv.connect(wet);wet.connect(masterIn||AC.destination);
+    bgmBus.connect(conv);
+    bgmWetGain=wet;
+  }catch(e){bgmWetGain=null}
+  try{
+    const buf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);
+    const nd=buf.getChannelData(0);
     for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
-  }catch(e){ /* リバーブが作れなくてもドライで鳴らす */
-    if(!bgmBus){bgmBus=AC.createGain();bgmBus.gain.value=0;
-      bgmBus.connect(masterIn||AC.destination)}
-  }
+    bgmNoiseBuf=buf;
+  }catch(e){bgmNoiseBuf=null}
   return true;
 }
 function bgmOut(pan){
@@ -1401,7 +1474,7 @@ function bgmScheduleStep(step,t,stepDur,inten){
   BGM_SCORE.melody[bar].forEach(n=>{
     if(n[0]!==s)return;
     const dur=n[1]*stepDur*0.94+0.08;
-    bgmWood(n[2],t,dur,0.145+0.02*inten,-0.06);
+    bgmWood(n[2],t,dur,0.155+0.015*inten,-0.06);
     if(bar>=4&&inten>0.4) /* 後半でハモリが入る */
       bgmWood(n[3],t,dur,0.065*bgmSmooth((inten-0.4)/0.6),0.14);
   });
@@ -1427,47 +1500,55 @@ function bgmScheduleStep(step,t,stepDur,inten){
   if(bar===7&&s===6)bgmGlide(74,69,t,stepDur*2,0.03*waddle,-0.1);
   if(s%2===1)bgmNoiseHit(t,0.07,0.007*waddle,5600,s%4===1?-0.2:0.2);
 }
-function bgmTick(){
-  if(!bgm.running)return;
-  if(document.hidden){bgmResumeMode=bgm.mode;bgmHalt();return}
-  if(bgm.nextTime<AC.currentTime-0.25)bgm.nextTime=AC.currentTime+0.06; /* 時間ジャンプで過去音を一斉に出さない */
-  while(bgm.nextTime<AC.currentTime+0.14){
-    const stepDur=30/bgm.bpm; /* 8分音符 */
-    bgmScheduleStep(bgm.step,bgm.nextTime,stepDur,bgm.inten);
-    bgm.step++;bgm.nextTime+=stepDur;
-    bgm.bpm+=(bgm.targetBpm-bgm.bpm)*0.10;
-    bgm.inten+=(bgm.targetInten-bgm.inten)*0.09;
-    if(Math.abs(bgm.targetBpm-bgm.bpm)<0.05)bgm.bpm=bgm.targetBpm;
-    if(Math.abs(bgm.targetInten-bgm.inten)<0.005)bgm.inten=bgm.targetInten;
-  }
-}
+function bgmTick(){if(!bgm.running)return;
+  try{
+    if(document.hidden){bgmHalt();return} /* desired保持、visibleで再開 */
+    if(!AC||AC.state!=="running"){bgmHalt();audioUnlockPending=true;audio();return}
+    if(bgm.nextTime<AC.currentTime-0.25)bgm.nextTime=AC.currentTime+0.06; /* 時間ジャンプで過去音を一斉に出さない */
+    while(bgm.nextTime<AC.currentTime+0.22){ /* lookahead拡大：タイマー遅延でも途切れにくく */
+      const stepDur=30/bgm.bpm; /* 8分音符 */
+      bgmScheduleStep(bgm.step,bgm.nextTime,stepDur,bgm.inten);
+      bgm.step++;bgm.nextTime+=stepDur;
+      bgm.bpm+=(bgm.targetBpm-bgm.bpm)*0.10;
+      bgm.inten+=(bgm.targetInten-bgm.inten)*0.09;
+      if(Math.abs(bgm.targetBpm-bgm.bpm)<0.05)bgm.bpm=bgm.targetBpm;
+      if(Math.abs(bgm.targetInten-bgm.inten)<0.005)bgm.inten=bgm.targetInten;
+    }
+  }catch(e){bgmHalt();audioUnlockPending=true; /* 例外でrunning固定死にしない。desired保持で次タップ再試行 */
+    if(AC&&AC.state==="closed")resetAudioGraph()}}
 function startBGM(mode){
-  if(!soundOn)return;
-  if(!bgmEnsureGraph())return;
-  const game=mode==="game";
-  bgm.targetBpm=game?BGM_SCORE.gameBpm:BGM_SCORE.titleBpm;
-  bgm.targetInten=game?1:0;
-  bgm.mode=mode;bgmMode=mode;
-  if(bgm.running){bgm.lastMode=mode;return} /* 再生中はモーフだけ（途切れない） */
-  if(bgm.lastMode!==mode){ /* 停止後に別画面から始める時は主題の頭から */
-    bgm.step=0;bgm.bpm=bgm.targetBpm;bgm.inten=bgm.targetInten;
-  }
-  bgm.lastMode=mode;bgm.running=true;
-  const now=AC.currentTime;
-  bgmBus.gain.cancelScheduledValues(now);
-  bgmBus.gain.setTargetAtTime(0.55,now,0.18);
-  if(bgmWetGain){
-    bgmWetGain.gain.cancelScheduledValues(now);
-    bgmWetGain.gain.setTargetAtTime(0.16,now,0.18);
-  }
-  bgm.nextTime=now+0.06;
-  bgmTick();
-  bgmTimer=setInterval(bgmTick,25);
-}
-function bgmHalt(){
+  try{
+    if(!soundOn){bgmDesiredMode=null;return}
+    bgmDesiredMode=mode; /* まず希望を記録。いま鳴らせなくても復帰時にこれを鳴らす */
+    if(document.hidden)return; /* hiddenでタイマーを作らない（孤児防止） */
+    if(!bgmEnsureGraph()){audioUnlockPending=true;return}
+    if(!AC||AC.state!=="running"){audioUnlockPending=true;return} /* resume完了時にonAudioRunningが開始 */
+    const game=mode==="game";
+    bgm.targetBpm=game?BGM_SCORE.gameBpm:BGM_SCORE.titleBpm;
+    bgm.targetInten=game?1:0;
+    bgm.mode=mode;bgmMode=mode;
+    if(bgm.running&&bgmTimer)return; /* 二重起動防止：再生中はモーフだけ（途切れない） */
+    if(bgm.lastMode!==mode){ /* 停止後に別画面から始める時は主題の頭から */
+      bgm.step=0;bgm.bpm=bgm.targetBpm;bgm.inten=bgm.targetInten;
+    }
+    bgm.lastMode=mode;bgm.running=true;
+    if(bgmTimer)clearInterval(bgmTimer);
+    const now=AC.currentTime;
+    bgmBus.gain.cancelScheduledValues(now);
+    bgmBus.gain.setTargetAtTime(BGM_BUS_GAIN,now,0.18);
+    if(bgmWetGain){
+      bgmWetGain.gain.cancelScheduledValues(now);
+      bgmWetGain.gain.setTargetAtTime(BGM_WET_GAIN,now,0.18);
+    }
+    bgm.nextTime=now+0.08;
+    bgmTimer=setInterval(bgmTick,25); /* tickより先に張る：tick内haltで確実に止まる */
+    bgmTick();
+  }catch(e){audioUnlockPending=true; /* 音声例外でUI遷移を止めない */
+    if(bgm.running&&!bgmTimer)bgm.running=false}}
+function bgmHalt(){ /* スケジューラだけ止める。desiredは保持（復帰で再開） */
   if(bgmTimer)clearInterval(bgmTimer);
   bgmTimer=null;bgm.running=false;bgmMode=null;
-  if(AC&&bgmBus){
+  try{if(AC&&bgmBus){
     const now=AC.currentTime;
     bgmBus.gain.cancelScheduledValues(now);
     bgmBus.gain.setTargetAtTime(0,now,0.09); /* 約0.3秒で消える */
@@ -1475,17 +1556,26 @@ function bgmHalt(){
       bgmWetGain.gain.cancelScheduledValues(now);
       bgmWetGain.gain.setTargetAtTime(0,now,0.09);
     }
-  }
-}
-function stopBGM(){bgmResumeMode=null;bgmHalt()}
+  }}catch(e){}}
+function stopBGM(){bgmDesiredMode=null;bgmHalt()} /* 終了/OFF：復帰しても鳴らさない */
+function retryAudioUnlock(){ /* 次のタップ／復帰で desired を必ず鳴らし直す */
+  if(!soundOn)return;
+  if(AC&&AC.state==="running"){
+    if(bgmDesiredMode&&!bgm.running&&!document.hidden)startBGM(bgmDesiredMode);
+    return}
+  if(audioUnlockPending||bgmDesiredMode){
+    audio();
+    if(bgmDesiredMode&&AC&&AC.state==="running"&&!document.hidden)
+      startBGM(bgmDesiredMode)}}
 document.addEventListener("visibilitychange",()=>{
-  if(document.hidden){
-    if(bgm.running){bgmResumeMode=bgm.mode;bgmHalt()}
-  }else if(bgmResumeMode){
-    const m=bgmResumeMode;bgmResumeMode=null;startBGM(m);
-  }
-});
-
+  if(document.hidden){if(bgm.running)bgmHalt()}
+  else retryAudioUnlock()});
+document.addEventListener("pointerdown",retryAudioUnlock,{passive:true,capture:true});
+document.addEventListener("touchend",retryAudioUnlock,{passive:true,capture:true});
+document.addEventListener("click",retryAudioUnlock,{passive:true,capture:true}); /* 端末により有効なジェスチャが違うので全部拾う */
+document.addEventListener("keydown",retryAudioUnlock,true);
+window.addEventListener("pageshow",retryAudioUnlock);
+window.addEventListener("focus",retryAudioUnlock);
 /* ---- 設定 ---- */
 const cfg={players:3,level:1,stones:3,chance:true,chunkMode:"manual",
   align:store.get("adelie_board_align","left")==="right"?"right":"left"}; /* 旧「中央」は左に読み替え */
@@ -1518,10 +1608,12 @@ $("alignBtn").onclick=()=>{cfg.align=cfg.align==="left"?"right":"left";
   store.set("adelie_board_align",cfg.align);SE.card();applyAlign(true)};
 updateChanceHint();
 function soundLabel(){$("soundBtn").textContent=soundOn?"🔊 音ON":"🔇 音OFF";
-  $("gSoundBtn").textContent=soundOn?"🔊":"🔇"}
+  $("gSoundBtn").textContent=soundOn?"🔊":"🔇";
+  const gs=$("gateSound");if(gs)gs.textContent=soundOn?"🔊 音ON":"🔇 音OFF"}
 soundLabel();
 function toggleSound(){soundOn=!soundOn;store.set("adelie_sound",soundOn);soundLabel();
-  if(!soundOn)stopBGM();else startBGM(G&&!$("gameScreen").classList.contains("hidden")?"game":"home")}
+  if(!soundOn){audioDeferredTones=[];stopBGM()}
+  else startBGM(G&&!$("gameScreen").classList.contains("hidden")?"game":"home")}
 $("soundBtn").onclick=toggleSound;$("gSoundBtn").onclick=toggleSound;
 $("copyCodeBtn").onclick=async e=>{try{await navigator.clipboard.writeText("QAKRNR");
   e.target.textContent="コピー済み"}catch(_){e.target.textContent="QAKRNR"}};
@@ -2527,11 +2619,14 @@ if(window.matchMedia)matchMedia("(orientation: portrait)").addEventListener?.("c
 /* ---- 入口 ---- */
 let gateEntered=false;
 function enterGate(){if(gateEntered)return;gateEntered=true;
-  audio();SE.bell();$("gate").classList.add("hidden");document.body.classList.remove("gate-open");
+  try{if(soundOn)audio();SE.bell()}catch(e){}
+  $("gate").classList.add("hidden");document.body.classList.remove("gate-open");
   $("home").classList.remove("hidden");
-  if(!store.get("adelie_seen_story",false)){store.set("adelie_seen_story",true);
-    showPages(STORY,()=>showPages(TUTORIAL,()=>startBGM("home")))}
-  else startBGM("home")}
+  startBGM("home"); /* 初回ストーリー中もタイトルBGM。無音12頁にしない */
+  if(!store.get("adelie_seen_story",false))
+    showPages(STORY,()=>showPages(TUTORIAL,()=>{
+      store.set("adelie_seen_story",true); /* 読み終えてから保存。途中離脱なら次回も表示 */
+      startBGM("home")}))}
 $("gate").addEventListener("click",enterGate);
 $("gate").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();enterGate()}});
 /* 遊んだ人数カウンタ（他アプリと共通） */
