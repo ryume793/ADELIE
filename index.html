@@ -309,7 +309,20 @@ body.gate-open{overflow:hidden}
 .rvDice{background:rgba(6,58,94,.92);color:#fff;border:3px solid #ffd35e;border-radius:999px;padding:3px 14px;font-size:21px;font-weight:900;box-shadow:0 6px 16px rgba(0,40,70,.45);animation:rvPop .45s cubic-bezier(.2,1.6,.4,1) 1;white-space:nowrap}
 .rvCard{background:#fff;border:4px solid #999;border-radius:11px;min-width:38px;height:48px;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:900;box-shadow:0 6px 14px rgba(0,40,70,.4);animation:rvPop .45s cubic-bezier(.2,1.6,.4,1) 1}
 @keyframes rvPop{0%{transform:translateY(-16px) rotateY(90deg) scale(.6);opacity:0}100%{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){#revealBar .rvDice,#revealBar .rvCard,.orca{animation:none}}
+.rvTide{background:#0b6fa4;color:#fff;border:4px solid #ffd35e;border-radius:999px;
+ min-width:52px;height:48px;padding:0 10px;display:flex;align-items:center;justify-content:center;
+ font-size:22px;font-weight:900;box-shadow:0 6px 14px rgba(0,40,70,.45);
+ animation:rvPop .45s cubic-bezier(.2,1.6,.4,1) 1;white-space:nowrap}
+/* 潮流で流れるペンギンの目印：駒の上に🌊+2、色は本人の色 */
+.piece .tideBadge{position:absolute;left:50%;top:-24px;transform:translateX(-50%);z-index:10;
+ background:#0b6fa4;color:#fff;border:3px solid #ffd35e;border-radius:999px;padding:1px 8px;
+ font-size:15px;font-weight:900;line-height:1.25;white-space:nowrap;pointer-events:none;
+ box-shadow:0 4px 10px rgba(0,40,70,.5);animation:tidePop .5s cubic-bezier(.2,1.6,.4,1) 1}
+.piece.act-tide .body{filter:drop-shadow(0 0 7px rgba(255,211,94,.95))}
+@keyframes tidePop{0%{transform:translateX(-50%) translateY(8px) scale(.5);opacity:0}
+ 100%{transform:translateX(-50%);opacity:1}}
+@media (prefers-reduced-motion:reduce){#revealBar .rvDice,#revealBar .rvCard,.rvTide,.orca,
+ .piece .tideBadge{animation:none}.piece{transition-duration:.3s}}
 /* 氷の塊：上下左右の移動先マスを出してタップで動かす */
 .chunkTarget{position:absolute;z-index:9;transform:translate(-50%,-50%);border:2.5px dashed #ff8a3d;border-radius:10px;
  background:rgba(255,214,150,.55);color:#8a4a00;font-weight:900;display:flex;align-items:center;justify-content:center;
@@ -397,6 +410,7 @@ body.gate-open{overflow:hidden}
 #planBox{font-weight:900;text-align:center;color:#08324d;background:rgba(255,244,214,.96);
  border:2px dashed #e8a93c;border-radius:12px;padding:4px 8px;font-size:14px;line-height:1.35;max-width:100%}
 #planBox:empty{display:none}
+#planBox.shoreHint{font-size:17px;padding:7px 10px;border-color:#ff8a3d;background:rgba(255,238,205,.98)}
 #rethinkBtn{white-space:nowrap}
 /* modal */
 .modal{position:fixed;inset:0;z-index:50;background:rgba(4,38,60,.62);display:flex;align-items:center;justify-content:center;padding:14px var(--sar) 14px var(--sal)}
@@ -438,6 +452,7 @@ footer a{color:#fff}
  #revealBar{gap:3px;max-width:98%}
  .rvDice{font-size:16px;padding:2px 9px;border-width:2px}
  .rvCard{min-width:29px;height:38px;font-size:20px;border-width:3px;border-radius:9px}
+ .rvTide{min-width:42px;height:38px;font-size:17px;border-width:3px}
  #cardUsePanel{max-width:96%;right:2%;font-size:11px;padding:7px 8px;color:var(--ink)}
  .cuRow{flex-wrap:wrap;white-space:normal;row-gap:2px}
  .cuRow .cuName{width:auto;min-width:52px}
@@ -462,8 +477,10 @@ footer a{color:#fff}
  #waitBtn,#rethinkBtn{padding:9px 6px;font-size:13.5px;min-width:0;white-space:nowrap}
  #planBox{position:sticky;bottom:58px;z-index:3}
  .chcard{font-size:12px}
- #revealBar{top:40px}
+ #revealBar{top:40px;flex-wrap:wrap;justify-content:center;row-gap:3px} /* 5人＋潮流同点でもチップが切れない */
  .rvCard{min-width:24px;height:32px;font-size:17px}
+ .rvTide{min-width:36px;height:32px;font-size:14px;border-width:2.5px;padding:0 6px}
+ .piece .tideBadge{font-size:13px;top:-20px}
  .wrap{padding:max(8px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) calc(8px + var(--sab)) max(10px,env(safe-area-inset-left,0px))}
  #gate{padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
 }
@@ -686,9 +703,10 @@ function drawChance(G,p,events,why){
   return id;
 }
 function breathe(G,p,events,keepUsed){
+  const keep=Array.isArray(keepUsed)?keepUsed:[keepUsed];
   const max=6-p.fatigue,had7=p.hand.includes(7);
-  p.hand=[];for(let n=1;n<=max;n++)if(n!==keepUsed)p.hand.push(n);
-  if(had7&&keepUsed!==7)p.hand.push(7);
+  p.hand=[];for(let n=1;n<=max;n++)if(!keep.includes(n))p.hand.push(n);
+  if(had7&&!keep.includes(7))p.hand.push(7);
   events.push(p.name+"は呼吸して移動カードを回収した");
 }
 function injure(G,p,events,why){
@@ -832,22 +850,29 @@ function orcaPhase(G,events,forceFace,trace){
   return face;
 }
 /* ---- 1人の移動 ---- choice:{card,card2,dir,crack:'jump'|'swim'|'walk'|'dive',wait,drift,climb} */
-function movePlayer(G,idx,choice,tide,events){
-  const p=G.players[idx];if(p.retired||p.finished)return;
-  p.dir=choice.dir||p.dir;
+/* opts.tidePending: この後潮流で流される（カード分だけ先に移動）。
+   opts.tidePhase: 潮流分だけの移動。用語集どおり、流されるペンギンは
+   カード分でも潮流分でも流氷・岸へ跳べない。呼吸・財宝などの確定は
+   潮流分が終わるまで先送りする（途中停止で二重に得ないため）。 */
+function movePlayer(G,idx,choice,tide,events,opts){
+  opts=opts||{};
+  const p=G.players[idx];if(p.retired||p.finished)return{dead:true};
+  if(!opts.tidePhase)p.dir=choice.dir||p.dir;
   if(p.pos===0)p.dir=1; if(p.pos===MAXPOS)p.dir=-1;
   if(choice.climb){ /* すき間から流氷へ上がる */
     if(p.mode==="water"&&isCrack(p.pos)){
       const land=p.pos+p.dir;
       if(land>=1&&land<=MAXPOS-1){p.pos=land;p.mode="surface";
         events.push("🐬 "+p.name+"はすき間から流氷の上に上がった");breathe(G,p,events);
-        chunkTreasure(G,p,events);return}
+        chunkTreasure(G,p,events);return{}}
     }
-    events.push("🐧 "+p.name+"は上がれなかった");return;
+    events.push("🐧 "+p.name+"は上がれなかった");return{};
   }
-  if(choice.wait){breathe(G,p,events);events.push("😴 "+p.name+"は氷の上で休んだ");return}
+  if(choice.wait){breathe(G,p,events);events.push("😴 "+p.name+"は氷の上で休んだ");return{}}
   let steps;
-  if(choice.drift){steps=2;events.push("🌊 "+p.name+"は息切れで潮に流される…（2マス）")}
+  if(opts.tidePhase){steps=tide;
+    events.push("🌊 "+p.name+"は潮流＋"+tide+"で流される…（"+tide+"マス）")}
+  else if(choice.drift){steps=2;events.push("🌊 "+p.name+"は息切れで潮に流される…（2マス）")}
   else{
     const card=choice.card;
     p.hand=p.hand.filter(n=>n!==card);
@@ -858,35 +883,41 @@ function movePlayer(G,idx,choice,tide,events){
     if(tide>0)msg+="＋潮流"+tide;
     events.push(msg+" → "+steps+"マス");
   }
-  let rem=steps,enteredWater=false,surfaced=false,passedStone=false;
+  let rem=steps,enteredWater=false,surfaced=false,passedStone=false,blocked=false;
+  const noJump=tide>0||opts.tidePending; /* 流されると流氷へ跳べない（用語集） */
   while(rem>0){
     if(p.pos===0&&p.dir<0)p.dir=1;
     if(p.pos===MAXPOS&&p.dir>0)p.dir=-1;
     const next=p.pos+p.dir;
     /* 氷の塊は泳いで通れない（ダイヤのかぶとは突き抜ける） */
     if(p.mode==="water"&&!p.mod.helmet&&chunkAt(G,next,p.lane)){
-      events.push("🧊 "+p.name+"は氷の塊に阻まれて止まった");break;
+      if(!opts.quietChunk)events.push("🧊 "+p.name+"は氷の塊に阻まれて止まった");
+      blocked=true;break;
     }
     p.pos=next;rem--;
     if(p.pos===MAXPOS){ /* 小石の山 */
       if(!p.carrying){p.carrying=true;events.push("🪨 "+p.name+"は小石を拾った！岸へ運ぼう")}
-      if(rem===0){events.push("★ 小石の上でピッタリ止まった！");
+      if(rem===0&&!opts.tidePending){events.push("★ 小石の上でピッタリ止まった！");
         if(G.opts.chance)drawChance(G,p,events,"小石の山");}
-      else passedStone=true;
+      else passedStone=true; /* カード分ピッタリでも潮流で行き過ぎれば財宝なし */
       p.dir=-1;continue;
     }
-    if(p.pos===0){ /* 岸 */
-      if(rem===0&&tide===0&&!choice.drift){
-        landShore(G,p,idx,events);return;
+    if(p.pos===0){ /* 岸：ピッタリのカードでのみ上陸。潮流では上がれない */
+      if(rem===0&&tide===0&&!choice.drift&&!opts.tidePending){
+        landShore(G,p,idx,events);return{landed:true};
+      }
+      if(rem===0&&opts.tidePending){
+        events.push("🌊 "+p.name+"は岸にピッタリでも潮流で上がれず、折り返し！");
+        p.dir=1;break; /* この後の潮流分で沖へ流される */
       }
       if(rem===0){
         events.push("🌊 "+p.name+"は潮に流されて岸に上がれず、折り返し！");
-        p.pos=2;p.dir=1;return;
+        p.pos=2;p.dir=1;return{shoreBounce:true};
       }
       events.push("↩️ "+p.name+"は岸に上がれず折り返し（ピッタリのカードが必要）");
       p.dir=1;continue;
     }
-    if(p.mode==="water"&&isCrack(p.pos)&&rem>0&&choice.crack==="jump"&&!choice.drift){
+    if(p.mode==="water"&&isCrack(p.pos)&&rem>0&&choice.crack==="jump"&&!choice.drift&&!noJump){
       /* すき間から流氷へジャンプ。飛翔の翼は隣の流氷の向こう端まで */
       let land=p.pos+p.dir;
       if(p.mod.wing){const f=FLOES.find(f=>p.dir>0?f[0]===p.pos+1:f[1]===p.pos-1);
@@ -896,7 +927,9 @@ function movePlayer(G,idx,choice,tide,events){
       events.push("🐬 "+p.name+"は流氷の上にジャンプ！シャチから安全");
       break;}}
     if(p.mode==="surface"&&isCrack(p.pos)){
-      if(rem===0){p.mode="water";events.push("💧 "+p.name+"はすき間で呼吸した");breathe(G,p,events);return}
+      if(rem===0){p.mode="water";
+        if(opts.tidePending){enteredWater=true;break} /* 呼吸の確定は潮流分の後 */
+        events.push("💧 "+p.name+"はすき間で呼吸した");breathe(G,p,events);return{}}
       if(choice.crack==="walk"){
         p.pos=p.pos+p.dir;rem=0;surfaced=true;
         events.push("🚶 "+p.name+"は次の流氷へ歩いて渡った");
@@ -910,10 +943,15 @@ function movePlayer(G,idx,choice,tide,events){
     /* シャチの頭（眠っている間・潜水の首輪の間は安全） */
     if(p.mode==="water"&&p.immune<=0&&!p.mod.collar&&!G.fx.sleepTurn&&
        G.orcas.some(o=>o.pos===p.pos&&o.lane===p.lane)){
-      injure(G,p,events,"シャチの頭に進んでしまった");return;
+      injure(G,p,events,"シャチの頭に進んでしまった");return{injured:true};
     }
   }
-  if(p.pos===0&&p.mode==="surface"){landShore(G,p,idx,events);return}
+  if(opts.tidePending)return{passedStone:passedStone||!!opts.passedStone,
+    enteredWater:enteredWater||!!opts.enteredWater,surfaced:surfaced||!!opts.surfaced,
+    blocked,usedCards:(opts.usedCards||[]).concat(choice.card?[choice.card]:[])};
+  if(p.pos===0&&p.mode==="surface"){landShore(G,p,idx,events);return{landed:true}}
+  passedStone=passedStone||!!opts.passedStone;
+  enteredWater=enteredWater||!!opts.enteredWater;surfaced=surfaced||!!opts.surfaced;
   if(passedStone&&p.mod.scroll&&G.opts.chance)drawChance(G,p,events,"泳法の巻物");
   if(p.mode==="water"&&isCrack(p.pos)){
     breathe(G,p,events);
@@ -923,7 +961,7 @@ function movePlayer(G,idx,choice,tide,events){
   }else if(surfaced){
     breathe(G,p,events);chunkTreasure(G,p,events);
   }else if(enteredWater){
-    breathe(G,p,events,choice.card);
+    breathe(G,p,events,opts.keepUsed||choice.card);
   }else if(p.mode==="surface"){
     chunkTreasure(G,p,events);
     if(!p.hand.length)breathe(G,p,events);
@@ -942,6 +980,7 @@ function movePlayer(G,idx,choice,tide,events){
   }
   if(choice.drift&&p.mode==="water"&&!isCrack(p.pos)&&p.pos!==0)
     events.push("😮‍💨 "+p.name+"はまだ息切れ中…すき間か岸を目指そう");
+  return{blocked};
 }
 function landShore(G,p,idx,events){
   p.mode="surface";p.dir=1;p.fatigue=0;p.hand=[1,2,3,4,5,6];p.chunkGot=false;
@@ -956,36 +995,66 @@ function chunkTreasure(G,p,events){
   if(p.chunkGot){events.push("🧊 氷の塊の財宝は1往復に1回まで（今回はなし）");return}
   p.chunkGot=true;drawChance(G,p,events,"氷の塊の上");
 }
-/* ---- 全員の移動を解決（同時出し→潮流判定） ---- */
-function resolveTurn(G,choices){
-  const events=[];
+/* ---- 全員の移動を解決（同時出し→全員カード分→潮流分） ----
+   潮流は水中でいちばん小さいカード（同点全員）。水中が1人だけなら
+   6でもその人がいちばん小さいので流される（用語集どおり）。
+   trace を渡すと、カード分終了時点（mid）と潮流で流れる人（tide）を
+   記録し、UIが「全員移動→音＋🌊+2で流れる」の順に再生できる。 */
+function resolveTurn(G,choices,trace){
+  const cardEv=[],tideEv=[];
   const breathless=G.players.some((p,i)=>!p.retired&&!p.finished&&
     ((choices[i]&&choices[i].drift)||(p.mode==="water"&&!p.hand.length)));
   const waterCards=choices.map((c,i)=>({c,i})).filter(({c,i})=>{
     const p=G.players[i];return c&&c.card&&!p.retired&&!p.finished&&(p.mode==="water"||
-      (p.mode==="surface"&&c.crack==="dive"&&isCrack(p.pos+(c.dir||p.dir))));});
-  let tideFor={};
-  if(breathless&&waterCards.length)events.push("😮‍💨 息切れ中のペンギンがいるので、ほかの人は潮流を受けない");
+      /* 吹雪で氷上休みの人は飛び込めないので、潮流の候補にもならない */
+      (p.mode==="surface"&&!G.fx.blizzard&&c.crack==="dive"&&isCrack(p.pos+(c.dir||p.dir))));});
+  let tideFor={},tideLow=null;
+  if(breathless&&waterCards.length)cardEv.push("😮‍💨 息切れ中のペンギンがいるので、ほかの人は潮流を受けない");
   else if(waterCards.length&&!G.fx.noTide){
-    const low=Math.min(...waterCards.map(x=>x.c.card));
-    for(const x of waterCards)if(x.c.card===low)tideFor[x.i]=G.fx.tideBoost;
-    const names=waterCards.filter(x=>x.c.card===low).map(x=>G.players[x.i].name).join("・");
-    events.push("🌊 水中でいちばん小さいカード（"+low+"）の"+names+"は潮流＋"+G.fx.tideBoost+"！");
+    tideLow=Math.min(...waterCards.map(x=>x.c.card));
+    for(const x of waterCards)if(x.c.card===tideLow)tideFor[x.i]=G.fx.tideBoost;
   }
   G.fx.noTide=false;G.fx.tideBoost=2;
+  /* ① 全員が出したカード分だけ移動（潮流予定者は跳べない・確定は先送り） */
+  const pending={};
   for(let i=0;i<G.players.length;i++){
     const p=G.players[i];if(p.retired||p.finished)continue;
     if(G.fx.blizzard&&p.mode==="surface"){
-      events.push("🌨️ 吹雪で"+p.name+"は氷の上で1回休み");continue;
+      cardEv.push("🌨️ 吹雪で"+p.name+"は氷の上で1回休み");continue;
     }
     const c=choices[i]||{wait:true};
-    movePlayer(G,i,c,tideFor[i]||0,events);
-    /* 不思議な時計：カード2枚で2回行動 */
-    if(p.mod.clock&&c.card2&&!p.retired&&!p.finished&&p.hand.includes(c.card2)){
-      events.push("⏰ "+p.name+"は不思議な時計で2回目の行動！");
-      movePlayer(G,i,{card:c.card2,dir:c.dir2||c.dir,crack:c.crack},0,events);
+    let r=movePlayer(G,i,c,0,cardEv,{tidePending:!!tideFor[i]})||{};
+    /* 不思議な時計：カード2枚とも「出した分」として潮流より先に動く */
+    if(p.mod.clock&&c.card2&&!r.injured&&!p.retired&&!p.finished&&p.hand.includes(c.card2)){
+      cardEv.push("⏰ "+p.name+"は不思議な時計で2回目の行動！");
+      r=movePlayer(G,i,{card:c.card2,dir:c.dir2||c.dir,crack:c.crack},0,cardEv,
+        {tidePending:!!tideFor[i],passedStone:r.passedStone,enteredWater:r.enteredWater,
+         surfaced:r.surfaced,usedCards:r.usedCards})||r;
     }
+    if(tideFor[i])pending[i]=r;
   }
+  if(trace)trace.mid=clone(G.players);
+  /* ② 潮流分：カード分で大ケガした人は流されない（家族交代済み） */
+  const movers=Object.keys(tideFor).map(Number).filter(i=>{
+    const p=G.players[i],r=pending[i];
+    return r&&!r.injured&&!r.landed&&!p.retired&&!p.finished;});
+  if(movers.length){
+    const boost=tideFor[movers[0]];
+    const names=movers.map(i=>G.players[i].name).join("・");
+    tideEv.push("🌊 水中でいちばん小さいカード（"+tideLow+"）の"+names+"は潮流＋"+boost+"！");
+    if(trace)trace.tide=movers.map(i=>({idx:i,boost,
+      from:{pos:G.players[i].pos,lane:G.players[i].lane,mode:G.players[i].mode}}));
+    for(const i of movers){
+      const p=G.players[i],r=pending[i]||{};
+      movePlayer(G,i,{dir:p.dir},tideFor[i],tideEv,
+        {tidePhase:true,passedStone:r.passedStone,enteredWater:r.enteredWater,
+         surfaced:r.surfaced,keepUsed:r.usedCards,quietChunk:!!r.blocked});
+    }
+    if(trace)for(const t of trace.tide){
+      const p=G.players[t.idx];t.to={pos:p.pos,lane:p.lane,mode:p.mode};}
+  }else if(trace)trace.tide=[];
+  if(trace){trace.cardEvents=cardEv;trace.tideEvents=tideEv}
+  const events=cardEv.concat(tideEv);
   G.fx.blizzard=false;G.fx.sleepTurn=false;
   for(const p of G.players){p.mod={};if(p.immune>0)p.immune--}
   G.turn++;G.roller=(G.roller+1)%G.players.length;
@@ -1268,6 +1337,7 @@ function tone(f,t0,dur,type,vol,glideTo){if(!soundOn)return;
   }catch(e){/* SE例外でUI遷移を止めない */}}
 const SE={bell:()=>{tone(659,0,.5,"sine",.09);tone(988,.1,.65,"sine",.06)},
   splash:()=>{tone(440,0,.35,"sine",.07,330);tone(587,.12,.4,"sine",.05,494)},
+  tide:()=>{tone(330,0,.55,"sine",.055,494);tone(494,.2,.6,"sine",.045,659)},
   card:()=>tone(523,0,.14,"sine",.04,587),
   orca:()=>{tone(98,0,.8,"triangle",.07,82);tone(147,.05,.7,"sine",.035,123)},
   stone:()=>{tone(784,0,.4,"sine",.08);tone(1175,.14,.55,"sine",.06)},
@@ -1619,7 +1689,7 @@ const STORY=[
 const TUTORIAL=[
  {e:"🎯",t:"ゴール",p:"沖の大きな流氷の下にある<b>小石の山（★）</b>まで泳ぎ、小石を1つ拾って<b>岸</b>へ運びます。決めた数（1〜3人は3個、4・5人は2個が目安）を先に運んだペンギンから順位が決まります。小石は1つしか持てないので往復します。"},
  {e:"🃏",t:"移動カード 1〜6",p:"毎ターン、全員が同時に移動カード（1〜6）を1枚出します。使ったカードは手札から減ります。全部使い切る前に<b>呼吸</b>しましょう。ボードの「小石へ／岸へ」の看板をタップして方向を決め、ボードの横のカードを選ぶと、流れなかった場合の予定が出ます。「▶ 決定」で出します。"},
- {e:"🌊",t:"潮流に流される！",p:"水中でいちばん小さいカードを出したペンギンは、潮流で<b>＋2マス</b>余分に進みます（同点は全員）。小さいカードで一気に泳ぐチャンスにも、行き過ぎる罠にもなります。"},
+ {e:"🌊",t:"潮流に流される！",p:"水中でいちばん小さいカードを出したペンギンは、全員がカード分を進んだあと、潮流で<b>＋2マス</b>流されます（同点は全員。水中が1人だけなら<b>6でも流されます</b>）。流されている間は流氷・岸へ跳べません。"},
  {e:"",t:"呼吸と息切れ",p:"流氷の間の<b>すき間</b>で止まるか、流氷の上に上がると呼吸できて、カードを全部回収できます。水中でカードを使い切ると<b>息切れ</b>して、潮に2マス流されるだけに。息切れするたび、使える最大カードが1つずつ減ります（岸に戻れば回復）。"},
  {e:"🧊🚶",t:"氷の上は安全だけど遅い",p:"すき間を通過するとき「流氷へ跳ぶ」を選ぶと氷の上に上がれます。シャチに襲われませんが、歩く速さは<b>カード−3</b>（最低1）。氷の上では「休む」でカード回収もできます。海へ戻るときはすき間から飛び込みます。"},
  {e:"⚫⚪",t:"シャチに注意！",p:"毎ターン、シャチコロ係が氷の塊2個を1マスずつ動かしてからシャチコロを振り、3匹のシャチが動きます。シャチの<b>頭</b>に当たると大ケガして、家族の次のペンギンが<b>そのターンのカード出しから岸スタート</b>で引き継ぎます（家族は3匹）。胴体の上に止まると勇気がたたえられ、財宝をもらえます。"},
@@ -1691,7 +1761,7 @@ let cardUseOpen=false; /* みんなの移動カード使用状況パネル */
 let flutePick=null; /* 操りの笛：null=未選択 / {orca:null}=シャチ選択中 / {orca:i}=移動先選択中 */
 let reveal={dice:null,cards:null},gameGen=0; /* 盤面上の開示 */
 let prevPieces={},prevOrcas=[],prevChunks=[]; /* 移動アニメ用 */
-let hurtFx={},shorePop={};let orcaReplaying=false,turnResolving=false; /* シャチ当たり表示／岸出現表示の期限 */
+let hurtFx={},shorePop={},tideFx={};let orcaReplaying=false,turnResolving=false; /* シャチ当たり表示／岸出現表示の期限 */
 const treasureQueue=[];let treasureShowing=false,treasureGen=0;
 const landscape=()=>window.innerWidth>window.innerHeight;
 function logLines(lines){const el=$("log");
@@ -1705,6 +1775,9 @@ function drawReveal(){const bar=$("revealBar");if(!bar)return;let h="";
   if(reveal.cards&&G)h+=reveal.cards.map((c,i)=>{const p=G.players[i];
     const v=!c?"":c.wait?"😴":c.drift?"😮‍💨":c.climb?"🐬":(c.card+(c.card2?"+"+c.card2:""));
     return v===""?"": '<span class="rvCard c'+(c.card||1)+'" style="border-color:'+(p.color==="#ffffff"?"#9db6c4":p.color)+'">'+v+'</span>'}).join("");
+  if(reveal.tide&&G)h+=reveal.tide.map(t=>{const p=G.players[t.idx];
+    return '<span class="rvTide" style="border-color:'+(p.color==="#ffffff"?"#9db6c4":p.color)+
+      '" title="'+p.name+'が潮流＋'+t.boost+'">🌊+'+t.boost+'</span>'}).join("");
   bar.innerHTML=h}
 /* 財宝カード入手：エフェクト＋アナウンス（盤面オーバーレイ、順番に表示） */
 function queueTreasureFx(line){
@@ -1773,7 +1846,7 @@ function startGame(){
   $("log").innerHTML="";busy=false;gameGen++;reveal={dice:null,cards:null};placeSel=[];chunkMoved=new Set();
   cardUseOpen=false;prevPieces={};prevOrcas=[];prevChunks=[];
   treasureQueue.length=0;treasureShowing=false;treasureGen++;$("treasureFx").classList.add("hidden");
-  hurtFx={};shorePop={};orcaReplaying=false;turnResolving=false;const _b=$("board");if(_b&&_b.classList)_b.classList.remove("orca-phase");$("diceFx").className="hidden";$("diceFx").innerHTML="";
+  hurtFx={};shorePop={};tideFx={};orcaReplaying=false;turnResolving=false;const _b=$("board");if(_b&&_b.classList)_b.classList.remove("orca-phase");$("diceFx").className="hidden";$("diceFx").innerHTML="";
   logLines(["🏁 レース開始！小石を"+cfg.stones+"個、岸へ運ぼう。"+(cfg.chance?"財宝カードあり💎":"財宝カードなしモード"),
     "🎲 最初のシャチコロ係は"+G.players[G.roller].name+"。氷の塊の配置は"+G.players[G.placer].name+"。"]);
   startBGM("game");
@@ -1786,7 +1859,7 @@ function startGame(){
 }
 $("startBtn").onclick=startGame;
 $("quitBtn").onclick=()=>{G=null;gameGen++;busy=false;reveal={dice:null,cards:null};cardUseOpen=false;flutePick=null;treasureQueue.length=0;treasureShowing=false;treasureGen++;
-  $("treasureFx").classList.add("hidden");$("diceFx").className="hidden";$("diceFx").innerHTML="";hurtFx={};shorePop={};orcaReplaying=false;turnResolving=false;const _b=$("board");if(_b&&_b.classList)_b.classList.remove("orca-phase");$("gameScreen").classList.add("hidden");
+  $("treasureFx").classList.add("hidden");$("diceFx").className="hidden";$("diceFx").innerHTML="";hurtFx={};shorePop={};tideFx={};orcaReplaying=false;turnResolving=false;const _b=$("board");if(_b&&_b.classList)_b.classList.remove("orca-phase");$("gameScreen").classList.add("hidden");
   $("home").classList.remove("hidden");startBGM("home")};
 function beginTurn(){
   cardUseOpen=false;
@@ -1940,6 +2013,37 @@ function proceedTurn(ev){
   };
   playSeg(0);
 }
+/* 全員のカード開示→全員カード分移動→潮流の人だけ音＋🌊+2で流れる、の順に見せる */
+function playResolvedTurn(choices,ev,gen,finish){
+  reveal={dice:null,cards:choices,tide:null};render(); /* 全員のカードを盤面で開示 */
+  const reduced=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const moveMs=reduced?380:1000; /* 駒のtransition .95sに合わせる */
+  const sounds=lines=>{
+    if(lines.some(l=>/(呼吸|元気回復)/.test(l)))SE.breathe();
+    if(lines.some(l=>l.includes("小石を拾った")||l.includes("岸に運んだ")))SE.stone();};
+  setTimeout(()=>{if(!G||gen!==gameGen)return;
+    const trace={},res=resolveTurn(G,choices,trace);
+    const finalPlayers=clone(G.players);
+    const cardEv=ev.concat(trace.cardEvents||res),tideEv=trace.tideEvents||[];
+    logLines(cardEv);sounds(cardEv);
+    if(trace.tide&&trace.tide.length&&trace.mid){
+      G.players=clone(trace.mid);render(true); /* まず全員カード分だけ */
+      setTimeout(()=>{if(!G||gen!==gameGen)return;
+        logLines(tideEv);SE.tide(); /* 音を出してから流す */
+        tideFx={};for(const t of trace.tide)tideFx[t.idx]=t.boost;
+        reveal.tide=trace.tide;
+        G.players=finalPlayers;render(true);
+        sounds(tideEv);
+        setTimeout(()=>{if(!G||gen!==gameGen)return;
+          tideFx={};reveal={dice:null,cards:null,tide:null};render();finish()},moveMs);
+      },moveMs);
+    }else{
+      render(true); /* ペンギンがよちよち／スイスイ動く */
+      setTimeout(()=>{if(!G||gen!==gameGen)return;
+        reveal={dice:null,cards:null,tide:null};render();finish()},moveMs);
+    }
+  },950);
+}
 function executeTurn(myC){
   if(turnResolving||orcaReplaying)return;
   turnResolving=true;busy=true;
@@ -1949,20 +2053,13 @@ function executeTurn(myC){
   for(let i=1;i<G.players.length;i++)cpuDeclareChance(G,i);
   resolveChanceDeclarations(G,ev);
   const choices=G.players.map((p,i)=>i===0&&myC?myC:cpuChoice(G,i,G.opts.level));
-  const gen=gameGen;reveal={dice:null,cards:choices};render(); /* 全員のカードを盤面で開示 */
-  setTimeout(()=>{if(!G||gen!==gameGen)return;
-    const res=resolveTurn(G,choices);
-    logLines(ev.concat(res));
-    if(res.some(l=>/(呼吸|元気回復)/.test(l)))SE.breathe();
-    if(res.some(l=>l.includes("小石を拾った")||l.includes("岸に運んだ")))SE.stone();
-    render(true); /* ペンギンがよちよち／スイスイ動く */
-    setTimeout(()=>{if(!G||gen!==gameGen)return;reveal.cards=null;render();
-      waitTreasure(gen,()=>{if(!G||gen!==gameGen)return;
-        turnResolving=false;busy=false;
-        if(G.gameOver)showResult();
-        else if(G.winner>=0&&!G.askedContinue)askContinue();
-        else beginTurn()})},1000);
-  },950);
+  const gen=gameGen;
+  playResolvedTurn(choices,ev,gen,()=>{
+    waitTreasure(gen,()=>{if(!G||gen!==gameGen)return;
+      turnResolving=false;busy=false;
+      if(G.gameOver)showResult();
+      else if(G.winner>=0&&!G.askedContinue)askContinue();
+      else beginTurn()})});
 }
 function cpuOnlyTurn(){
   if(!G||turnResolving||orcaReplaying)return;
@@ -1971,18 +2068,13 @@ function cpuOnlyTurn(){
   for(let i=0;i<G.players.length;i++)cpuDeclareChance(G,i);
   resolveChanceDeclarations(G,ev);
   const choices=G.players.map((p,i)=>cpuChoice(G,i,G.opts.level));
-  const gen=gameGen;reveal={dice:null,cards:choices};render();
-  setTimeout(()=>{if(!G||gen!==gameGen)return;
-    const res2=resolveTurn(G,choices);logLines(ev.concat(res2));
-    if(res2.some(l=>/(呼吸|元気回復)/.test(l)))SE.breathe();
-    render(true);
-    setTimeout(()=>{if(!G||gen!==gameGen)return;reveal.cards=null;render();
-      waitTreasure(gen,()=>{if(!G||gen!==gameGen)return;
-        turnResolving=false;busy=false;
-        if(G.gameOver)showResult();
-        else if(G.winner>=0&&!G.askedContinue)askContinue();
-        else beginTurn()})},1000);
-  },950);
+  const gen=gameGen;
+  playResolvedTurn(choices,ev,gen,()=>{
+    waitTreasure(gen,()=>{if(!G||gen!==gameGen)return;
+      turnResolving=false;busy=false;
+      if(G.gameOver)showResult();
+      else if(G.winner>=0&&!G.askedContinue)askContinue();
+      else beginTurn()})});
 }
 function askContinue(){
   $("modalBox").innerHTML='<span class="big-emoji">🏆🐧</span>'+
@@ -2104,13 +2196,21 @@ function plannedMove(){
 }
 function planText(){
   if(flutePick)return flutePick.orca===null?"🪈 シャチをタップ":"🪈 移動先をタップ";
-  const pl=currentPlan,flute=flutePlanText();if(!pl)return flute?"予定 "+flute:"";
-  if(pl.needCrack)return"予定は2択で決まる"+(flute?"・"+flute:"");
-  if(pl.needCard2)return"🃏もう1枚"+(flute?"・"+flute:"");
+  const pl=currentPlan,flute=flutePlanText();
+  /* 岸へ向かっていて今ターン届く距離のときだけ、ピッタリ必須を大きく出す */
+  const me=G.players[0];
+  const shoreHint=uiPhase==="play"&&!busy&&sel.dir<0&&!me.retired&&!me.finished&&
+    !sel.climb&&!(me.mode==="water"&&!me.hand.length)&& /* 息切れ・上がる選択では上陸できない */
+    me.pos>0&&(me.pos<=6||(me.pos===7&&(me.hand.includes(7)||
+      (sel.treasure&&sel.treasure.id==="seven"))));
+  if(!pl)return flute?"予定 "+flute:shoreHint?"🏠 岸はピッタリ！":"";
+  if(pl.needCrack)return"予定は2択で決まる"+(flute?"・"+flute:"")+(shoreHint?"・🏠ピッタリ！":"");
+  if(pl.needCard2)return"🃏もう1枚"+(flute?"・"+flute:"")+(shoreHint?"・🏠ピッタリ！":"");
   const where=pl.pos===0?"🏠岸":pl.pos===MAXPOS?"🪨小石":isCrack(pl.pos)?"すき間"+pl.pos
     :(pl.mode==="water"?"🤿":"🧊")+pl.pos;
   const rest=pl.pos===0||pl.pos===MAXPOS?"":pl.carrying?"・岸へ"+pl.pos:"・小石へ"+(MAXPOS-pl.pos);
-  return"予定 "+where+rest+(flute?"・"+flute:"")+(pl.picked?"・🪨拾う":"")+(pl.landed?"・🪨置く":"")+(pl.danger?"・⚠️シャチ":"");
+  return"予定 "+where+rest+(flute?"・"+flute:"")+(pl.picked?"・🪨拾う":"")+(pl.landed?"・🪨置く":"")+
+    (pl.danger?"・⚠️シャチ":"")+(shoreHint&&!pl.landed&&pl.pos!==0?"・🏠ピッタリ！":"");
 }
 /* 5レーンは常に全部表示（拡大・スクロールなし）。表示や決定ボタンは盤面オーバーレイで */
 /* 盤面の比率は縦横で同じ：進行方向1マス : レーン方向1マス = 0.8 : 1。
@@ -2321,12 +2421,13 @@ function drawBoard(follow){
     const d=document.createElement("div");
     const underIce=p.mode==="water"&&!isCrack(p.pos)&&p.pos>0&&p.pos<MAXPOS;
     const pvUnder=pv?pv.mode==="water"&&!isCrack(pv.pos)&&pv.pos>0&&pv.pos<MAXPOS:underIce;
-    d.className="piece "+p.mode+(p.dir<0?" dirback":"")+act+(pvUnder?" under-ice":"");
+    d.className="piece "+p.mode+(p.dir<0?" dirback":"")+act+(tideFx[i]?" act-tide":"")+(pvUnder?" under-ice":"");
     d.style.zIndex=underIce?(i===0?4:3):(i===0?7:5);d.style.setProperty("--phase",(-i*.23)+"s");
     d.innerHTML='<div class="body">'+
       '<span class="pengIcon">'+pengSvg(p.color,p.mode,p.dir)+'</span>'+
       (p.carrying?'<span class="carry">🪨</span>':"")+
       ((hurtFx[i]&&Date.now()<hurtFx[i])?'<span class="hurtFx">💥</span>':"")+
+      (tideFx[i]?'<span class="tideBadge" style="border-color:'+(p.color==="#ffffff"?"#9db6c4":p.color)+'">🌊+'+tideFx[i]+'</span>':"")+
       '<span class="splash"></span></div><div class="nm">'+p.name+'</div>';
     if(pv&&(pv.pos!==p.pos||pv.lane!==p.lane)&&!act.includes("act-hurt")&&!act.includes("act-shore")){
       const pp=xy(g,pv.pos,pv.lane);
@@ -2504,7 +2605,7 @@ function drawControls(){
     b.onclick=fn;dirRow.appendChild(b);return b};
   if(uiPhase==="place"){
     $("waitBtn").style.display="none";
-    $("planBox").textContent="🧊 2つタップ "+placeSel.length+"/2";
+    $("planBox").textContent="🧊 2つタップ "+placeSel.length+"/2";if($("planBox").classList&&$("planBox").classList.remove)$("planBox").classList.remove("shoreHint");
     $("rethinkBtn").style.display=placeSel.length?"":"none";
     $("rethinkBtn").disabled=busy;
     $("rethinkBtn").onclick=()=>{placeSel=[];SE.card();render()};
@@ -2522,7 +2623,7 @@ function drawControls(){
         ()=>{chunkSel=i;render()},chunkMoved.has(i))});
     $("waitBtn").style.display="none";
     $("rethinkBtn").style.display="none";
-    $("planBox").textContent="🧊 上下左右タップ "+chunkMoved.size+"/2";
+    $("planBox").textContent="🧊 上下左右タップ "+chunkMoved.size+"/2";if($("planBox").classList&&$("planBox").classList.remove)$("planBox").classList.remove("shoreHint");
     const stuck=chunkStuck()&&chunkMoved.size<2;
     $("goBtn").disabled=!stuck;$("goBtn").textContent=stuck?"🧊▶ 決定":"🧊🧊";
     $("goBtn").onclick=()=>{if(!chunkStuck())return;
@@ -2571,7 +2672,8 @@ function drawControls(){
     cards.appendChild(b)}
   $("waitBtn").style.display=me.mode==="surface"&&!me.retired&&!me.finished?"":"none";
   $("waitBtn").disabled=busy||!!flutePick;
-  $("planBox").textContent=planText();
+  const _pt=planText();$("planBox").textContent=_pt;
+  if($("planBox").classList&&$("planBox").classList.toggle)$("planBox").classList.toggle("shoreHint",_pt.includes("ピッタリ"));
   const defDir=me.pos===0?1:me.carrying?-1:1;
   const hasSel=sel.card!==null||sel.treasure||flutePick||sel.climb||sel.crack||sel.swimFromCrack||sel.dir!==defDir;
   $("rethinkBtn").style.display=hasSel?"":"none";
